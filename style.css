@@ -273,34 +273,41 @@ h1 {
     white-space: nowrap; /* Prevent wrapping */
 }
 
-#current-track-value {
-    font-weight: bold;
-    color: #fff;
-}
-
 #windshield {
     position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: calc(100% - 60px); /* Cover view area EXCLUDING dashboard height - adjust 60px if dashboard height changes */
     pointer-events: none; /* Allow interaction with elements behind */
-    overflow: hidden;
+    overflow: hidden; /* Keep splat/wiper contained */
     z-index: 10; /* Ensure it's on top of windows, interior, and descriptions */
+    transition: left 0.3s ease-in-out, width 0.3s ease-in-out; /* Animate position change */
+}
+
+.windshield-state-a {
+  top: 5.37%;   /* (55 / 1024) * 100% */
+  left: 6.62%;  /* (89 / 1344) * 100% */
+  width: 55.73%; /* ((1344 - 89 - 506) / 1344) * 100% */
+  height: 75%;  /* ((1024 - 55 - 201) / 1024) * 100% */
+}
+
+.windshield-state-b {
+  top: 5.37%;   /* (55 / 1024) * 100% */
+  left: 37.65%;
+  width: 55.73%; /* Same width as A */
+  height: 75%;  /* Same height as A */
 }
 
 #splat-effect {
     position: absolute;
     top: 50%;
     left: 50%;
-    width: 200px; /* Slightly larger */
-    height: 200px;
+    width: 60%; /* Make it larger relative to the constrained windshield */
+    height: 80%; /* Adjust aspect ratio if needed */
+    max-width: 200px; /* Optional max size */
+    max-height: 200px;
     background-color: rgba(180, 0, 0, 0.7); /* Semi-transparent red */
     border-radius: 50%;
     transform: translate(-50%, -50%) scale(0); /* Start scaled down */
     opacity: 0;
     transition: transform 0.2s ease-out, opacity 0.2s ease-out;
-    /* More complex SVG/animation can replace this later */
 }
 
 #splat-effect.visible {
@@ -311,14 +318,13 @@ h1 {
 #wiper-arm {
     position: absolute;
     bottom: -5px; /* Position relative to bottom of windshield */
-    left: 50%;
-    width: 70%; /* Width of the base pivot area */
-    height: 60%; /* Height relative to windshield */
-    transform-origin: 50% 100%; /* Pivot from the center bottom */
+    left: 50%; /* Center pivot within windshield */
+    width: 100%; /* Arm base width relative to windshield */
+    height: 80%; /* Arm height relative to windshield */
+    transform-origin: 50% 100%; /* Pivot from the center bottom of the arm itself */
     transform: translateX(-50%) rotate(-60deg); /* Initial position */
     z-index: 11; /* Above splat */
     pointer-events: none;
-    /* border: 1px solid red; */ /* For debugging */
 }
 
 #wiper {
@@ -330,7 +336,6 @@ h1 {
     background-color: #111;
     border: 2px solid #444;
     border-radius: 5px;
-    /* transform-origin already handled by arm */
 }
 
 /* Wiper Animation */
