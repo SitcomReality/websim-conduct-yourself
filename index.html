@@ -13,7 +13,8 @@
             "effects": "./modules/ui/effects.js",
             "player_state": "./modules/game_logic/player_state.js",
             "scenario_generator": "./modules/game_logic/scenario_generator.js",
-            "image_generator": "./modules/ai/image_generator.js"
+            "image_generator": "./modules/ai/image_generator.js",
+            "philosophy_engine": "./modules/game_logic/philosophy_engine.js"
         }
       }
     </script>
@@ -34,26 +35,32 @@
             <h1>Conduct Yourself</h1>
         </header>
         <main id="trolley-view">
-            <div id="track-images">
-                <div class="track" id="track-a">
-                    <div class="image-placeholder" id="image-a">Track A Image</div>
-                     <div class="victim-description" id="desc-a"></div>
-                </div>
-                <div class="track" id="track-b">
-                    <div class="image-placeholder" id="image-b">Track B Image</div>
-                     <div class="victim-description" id="desc-b"></div>
-                </div>
-            </div>
-            <div id="dashboard">
-                 <div id="timer">30</div>
-                 <button id="switch-button">Switch Track</button>
-                 <div id="current-track-indicator">Current: <span id="current-track-value">A</span></div>
-            </div>
+             <!-- Trolley Interior Background -->
+             <div id="trolley-interior"></div>
+
+             <!-- Window Overlays for Track Content -->
+             <div class="window-view" id="window-left">
+                 <div class="window-image" id="image-left">Left Image</div>
+                 <div class="window-description" id="desc-left"></div>
+             </div>
+             <div class="window-view" id="window-right">
+                 <div class="window-image" id="image-right">Right Image</div>
+                 <div class="window-description" id="desc-right"></div>
+             </div>
+
+             <!-- Windshield Effects (Must be above windows) -->
              <div id="windshield">
                 <div id="splat-effect" class="hidden"></div>
                 <div id="wiper-arm">
                     <div id="wiper"></div>
                 </div>
+            </div>
+
+            <!-- Dashboard (Positioned below the main view area) -->
+             <div id="dashboard">
+                 <div id="timer">30</div>
+                 <button id="switch-button">Switch Track</button>
+                 <div id="current-track-indicator">Heading Towards: <span id="current-track-value">A</span></div>
             </div>
         </main>
          <footer>

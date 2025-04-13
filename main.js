@@ -4,18 +4,18 @@ import * as Effects from 'effects';
 import * as PlayerState from 'player_state';
 import * as ScenarioGenerator from 'scenario_generator';
 import * as ImageGenerator from 'image_generator';
-import * as PhilosophyEngine from './modules/game_logic/philosophy_engine.js';
+import * as PhilosophyEngine from 'philosophy_engine';
 
 // --- Global Variables ---
 const splashScreen = document.getElementById('splash-screen');
 const gameContainer = document.getElementById('game-container');
 const startGameButton = document.getElementById('start-game-button');
 const toggleImagesCheckbox = document.getElementById('toggle-images-checkbox');
+const trolleyInterior = document.getElementById('trolley-interior');
 
 let currentScenario = null;
 let playerChoice = null;
-let initialTrackSetting = config.INITIAL_TRACK;
-let activeTrack = initialTrackSetting === 'RANDOM' ? (Math.random() < 0.5 ? 'A' : 'B') : initialTrackSetting;
+let activeTrack = config.INITIAL_TRACK === 'RANDOM' ? (Math.random() < 0.5 ? 'A' : 'B') : config.INITIAL_TRACK;
 
 let gameInProgress = false;
 let roundStartTime = 0;
@@ -23,81 +23,90 @@ let generateImages = true;
 
 // --- Functions ---
 
-function updateTrackImages(scenario) {
-    // Only proceed if game container is visible (game has started)
-    if (gameContainer.classList.contains('hidden')) return;
+function updateTrackViews(scenario) {
+    if (gameContainer.classList.contains('hidden') || !scenario) return;
 
-    const imageA = document.getElementById('image-a');
-    const imageB = document.getElementById('image-b');
-    const descA = document.getElementById('desc-a');
-    const descB = document.getElementById('desc-b');
+    const imageLeft = document.getElementById('image-left');
+    const descLeft = document.getElementById('desc-left');
+    const imageRight = document.getElementById('image-right');
+    const descRight = document.getElementById('desc-right');
 
-    // Clear previous content and set descriptions
-    imageA.style.backgroundImage = 'none';
-    imageA.textContent = "";
-    imageB.style.backgroundImage = 'none';
-    imageB.textContent = "";
-    descA.textContent = scenario.track_a.description_prompt;
-    descB.textContent = scenario.track_b.description_prompt;
+    const primaryTrackData = (activeTrack === 'A') ? scenario.track_a : scenario.track_b;
+    const secondaryTrackData = (activeTrack === 'A') ? scenario.track_b : scenario.track_a;
 
-    if (generateImages) {
-        // Set placeholder text while generating
-        imageA.textContent = "Generating...";
-        imageB.textContent = "Generating...";
+    imageLeft.style.backgroundImage = 'none';
+    imageLeft.textContent = "";
+    descLeft.textContent = "";
+    imageRight.style.backgroundImage = 'none';
+    imageRight.textContent = "";
+    descRight.textContent = "";
 
-        // Request image generation for Track A
-        ImageGenerator.generate(scenario.track_a.description_prompt)
-          .then(url => {
-              // Check if the game is still running and the scenario is the current one
-              if (gameInProgress && currentScenario === scenario && url) {
-                  imageA.style.backgroundImage = `url(${url})`;
-                  imageA.textContent = '';
-              } else if (gameInProgress && currentScenario === scenario) {
-                  imageA.textContent = "Image Failed";
-              }
-          })
-          .catch(error => {
-               console.error("Error generating image A:", error);
-                if (gameInProgress && currentScenario === scenario) {
-                    imageA.textContent = "Image Error";
-               }
-          });
-
-        // Request image generation for Track B
-        ImageGenerator.generate(scenario.track_b.description_prompt)
-          .then(url => {
-              // Check if the game is still running and the scenario is the current one
-              if (gameInProgress && currentScenario === scenario && url) {
-                  imageB.style.backgroundImage = `url(${url})`;
-                  imageB.textContent = '';
-              } else if (gameInProgress && currentScenario === scenario) {
-                   imageB.textContent = "Image Failed";
-              }
-          })
-          .catch(error => {
-               console.error("Error generating image B:", error);
-               if (gameInProgress && currentScenario === scenario) {
-                   imageB.textContent = "Image Error";
-               }
-          });
+    if (primaryTrackData) {
+        descLeft.textContent = primaryTrackData.description_prompt;
+        if (generateImages) {
+            imageLeft.textContent = "Generating...";
+            ImageGenerator.generate(primaryTrackData.description_prompt)
+              .then(url => {
+                  if (gameInProgress && currentScenario === scenario && url) {
+                      imageLeft.style.backgroundImage = `url(${url})`;
+                      imageLeft.textContent = '';
+                  } else if (gameInProgress && currentScenario === scenario) {
+                      imageLeft.textContent = "Image Failed";
+                  }
+              })
+              .catch(error => {
+                   console.error("Error generating image for left window:", error);
+                    if (gameInProgress && currentScenario === scenario) {
+                        imageLeft.textContent = "Image Error";
+                   }
+              });
+        } else {
+            imageLeft.textContent = `[Image Disabled]\n${primaryTrackData.description_prompt}`;
+        }
     } else {
-        // If not generating images, show the description prompt in the image placeholder
-        imageA.textContent = `[Image Disabled]\n${scenario.track_a.description_prompt}`;
-        imageB.textContent = `[Image Disabled]\n${scenario.track_b.description_prompt}`;
+         descLeft.textContent = "Error: Missing track data";
+         imageLeft.textContent = "Error";
+    }
+
+    if (secondaryTrackData) {
+        descRight.textContent = secondaryTrackData.description_prompt;
+        if (generateImages) {
+            imageRight.textContent = "Generating...";
+            ImageGenerator.generate(secondaryTrackData.description_prompt)
+              .then(url => {
+                  if (gameInProgress && currentScenario === scenario && url) {
+                      imageRight.style.backgroundImage = `url(${url})`;
+                      imageRight.textContent = '';
+                  } else if (gameInProgress && currentScenario === scenario) {
+                       imageRight.textContent = "Image Failed";
+                  }
+              })
+              .catch(error => {
+                   console.error("Error generating image for right window:", error);
+                   if (gameInProgress && currentScenario === scenario) {
+                       imageRight.textContent = "Image Error";
+                   }
+              });
+        } else {
+             imageRight.textContent = `[Image Disabled]\n${secondaryTrackData.description_prompt}`;
+        }
+    } else {
+         descRight.textContent = "Error: Missing track data";
+         imageRight.textContent = "Error";
     }
 }
 
-function handlePlayerChoice(chosenTrackId) {
+function handlePlayerSwitch(targetTrackChoice) {
     if (!gameInProgress) return;
-    console.log(`Player chose track: ${chosenTrackId}`);
-    playerChoice = chosenTrackId;
+    console.log(`Player switched, targeting track: ${targetTrackChoice}`);
+    playerChoice = targetTrackChoice;
     Dashboard.stopTimer();
     endRound();
 }
 
 function handleTimeout() {
     if (!gameInProgress) return;
-    console.log("Time ran out!");
+    console.log("Time ran out! Staying on original track.");
     playerChoice = null;
     Dashboard.stopTimer();
     endRound();
@@ -108,21 +117,17 @@ function startRound() {
     gameInProgress = true;
     playerChoice = null;
     Effects.resetWiper();
-    // Reset active track randomly only if configured and it's the *very first* round
-    if (config.INITIAL_TRACK === 'RANDOM' && PlayerState.getScores().utilitarianism === 0) { // Check if it's the first round based on scores
-        activeTrack = (Math.random() < 0.5 ? 'A' : 'B');
+
+    if (activeTrack !== 'A' && activeTrack !== 'B') {
+         activeTrack = config.INITIAL_TRACK === 'RANDOM' ? (Math.random() < 0.5 ? 'A' : 'B') : config.INITIAL_TRACK;
     }
-    // Otherwise, activeTrack persists from the previous round's choice
+
+    console.log(`Starting round, heading towards: ${activeTrack}`);
+    Dashboard.updateCurrentTrack(activeTrack);
 
     currentScenario = ScenarioGenerator.getNextScenario(PlayerState.getScores());
 
-    console.log(`Starting on track: ${activeTrack}`);
-    Dashboard.updateCurrentTrack(activeTrack);
-
-    updateTrackImages(currentScenario);
-
-    roundStartTime = Date.now();
-    Dashboard.startTimer(config.TIMER_DURATION, handleTimeout);
+    updateTrackViews(currentScenario);
 }
 
 function endRound() {
@@ -135,11 +140,9 @@ function endRound() {
     const didSwitch = playerChoice !== null && playerChoice !== activeTrack;
     const timerRanOut = playerChoice === null;
 
-    // Ensure scenario data is valid before proceeding
     if (!currentScenario || !currentScenario.track_a || !currentScenario.track_b) {
         console.error("Scenario data missing in endRound. Aborting round end logic.");
-        // Potentially try to start a new round or show an error state
-        setTimeout(startRound, 1000); // Try starting a new round after a delay
+        setTimeout(startRound, 1000);
         return;
     }
 
@@ -161,15 +164,14 @@ function endRound() {
     PlayerState.updateScores(scoreChanges);
     Dashboard.updateScoreDisplay(PlayerState.getScores());
 
-    activeTrack = chosenTrackId; // Set the next round's starting track
+    activeTrack = chosenTrackId;
 
     Effects.triggerSplat();
     setTimeout(() => {
         Effects.triggerWipe(() => {
-            // Start the next round after the wipe animation completes
-            setTimeout(startRound, 500); // Short delay before the next round starts
+            setTimeout(startRound, 500);
         });
-    }, 300); // Delay before starting the wipe
+    }, 300);
 }
 
 function startGame() {
@@ -178,7 +180,7 @@ function startGame() {
     generateImages = toggleImagesCheckbox.checked;
     console.log(`Image Generation Enabled: ${generateImages}`);
     gameContainer.classList.remove('hidden');
-    Dashboard.init(handlePlayerChoice);
+    Dashboard.init(handlePlayerSwitch);
     PlayerState.init();
     Dashboard.updateScoreDisplay(PlayerState.getScores());
     setTimeout(() => {
@@ -186,13 +188,10 @@ function startGame() {
     }, 3000);
 }
 
-// --- Initialization ---
 document.addEventListener('DOMContentLoaded', () => {
     if (startGameButton) {
         startGameButton.addEventListener('click', startGame);
     } else {
         console.error("Start game button not found!");
-        // Fallback or error message display
     }
-     // Don't initialize or start the game loop here anymore
 });
