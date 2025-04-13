@@ -9,3 +9,16 @@ export const config = {
     POINTS_NIHILISM_TIMEOUT: 3,
     // Add more configuration values as needed
 };
+
+// Define weights for different philosophies
+// Keeping this here temporarily, but ideally, rules/weights would be loaded dynamically.
+const weights = {
+  utilitarianism: 1,
+  deontology: 1,
+  egoism: 1,
+  nihilism: 1,
+  deep_ecology: 1,
+  stoicism: 1,
+  absurdism: 1,
+};
+

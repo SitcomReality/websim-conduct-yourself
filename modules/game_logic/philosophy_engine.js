@@ -2,18 +2,6 @@
 
 import * as ScoringUtils from './scoring/scoring_utils.js'; // Import the new utils
 
-// Define weights for different philosophies (can be moved to config.js or external data)
-// Keeping this here temporarily, but ideally, rules/weights would be loaded dynamically.
-const weights = {
-  utilitarianism: 1,
-  deontology: 1,
-  egoism: 1,
-  nihilism: 1,
-  deep_ecology: 1,
-  stoicism: 1,
-  absurdism: 1,
-};
-
 
 // --- Main Scoring Function ---
 
