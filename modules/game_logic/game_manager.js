@@ -1,11 +1,11 @@
 // Handles the core game loop, state transitions, and coordination between modules.
 
-import { config } from '../config.js';
+import { config } from 'config'; 
 import * as Dashboard from '../ui/dashboard.js';
 import * as PlayerState from './player_state.js';
 import * as ScenarioGenerator from './scenario_generator.js';
 import * as PhilosophyEngine from './philosophy_engine.js';
-import * as ViewManager from '../ui/view_manager.js'; // Import the new ViewManager
+import * as ViewManager from '../ui/view_manager.js'; 
 
 // --- Game State Variables ---
 let currentScenario = null;

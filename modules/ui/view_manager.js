@@ -1,7 +1,7 @@
 // Manages updating the visual aspects of the game interface.
 
-import { config } from '../config.js'; // May need config for durations or constants
-import * as Effects from '../effects.js';
+import { config } from 'config'; // Use import map key
+import * as Effects from 'effects'; // Corrected import path using import map key
 import * as ImageGenerator from '../ai/image_generator.js';
 
 // --- DOM Element References ---
