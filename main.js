@@ -3,15 +3,18 @@ import * as Dashboard from 'dashboard';
 import * as Effects from 'effects';
 import * as PlayerState from 'player_state';
 import * as ScenarioGenerator from 'scenario_generator';
-// import * as ImageGenerator from 'image_generator'; // Import when ready to use
-// import * as PhilosophyEngine from './modules/game_logic/philosophy_engine.js'; // Import when ready
+import * as ImageGenerator from 'image_generator'; 
+import * as PhilosophyEngine from './modules/game_logic/philosophy_engine.js'; 
 
 console.log("Conduct Yourself - Initializing Game...");
 
 let currentScenario = null;
-let playerChoice = null; // 'A', 'B', or null (if timer runs out)
-let activeTrack = config.INITIAL_TRACK === 'RANDOM' ? (Math.random() < 0.5 ? 'A' : 'B') : config.INITIAL_TRACK;
+let playerChoice = null; 
+let initialTrackSetting = config.INITIAL_TRACK;
+let activeTrack = initialTrackSetting === 'RANDOM' ? (Math.random() < 0.5 ? 'A' : 'B') : initialTrackSetting;
+
 let gameInProgress = false;
+let roundStartTime = 0; 
 
 function updateTrackImages(scenario) {
     const imageA = document.getElementById('image-a');
@@ -19,25 +22,41 @@ function updateTrackImages(scenario) {
     const descA = document.getElementById('desc-a');
     const descB = document.getElementById('desc-b');
 
-    // Placeholder: Use descriptions for now
-    imageA.textContent = scenario.track_a.description_prompt;
-    imageA.style.backgroundImage = 'none'; // Reset background image
     descA.textContent = scenario.track_a.description_prompt;
-
-    imageB.textContent = scenario.track_b.description_prompt;
-    imageB.style.backgroundImage = 'none'; // Reset background image
     descB.textContent = scenario.track_b.description_prompt;
 
-    // TODO: Integrate ImageGenerator.generate(prompt) here
-    // Example:
-    // ImageGenerator.generate(scenario.track_a.description_prompt).then(url => {
-    //     imageA.style.backgroundImage = `url(${url})`;
-    //     imageA.textContent = ''; // Clear placeholder text
-    // });
-    // ImageGenerator.generate(scenario.track_b.description_prompt).then(url => {
-    //     imageB.style.backgroundImage = `url(${url})`;
-    //     imageB.textContent = ''; // Clear placeholder text
-    // });
+    imageA.textContent = "Generating...";
+    imageA.style.backgroundImage = 'none';
+    imageB.textContent = "Generating...";
+    imageB.style.backgroundImage = 'none';
+
+    ImageGenerator.generate(scenario.track_a.description_prompt)
+      .then(url => {
+          if (url) {
+              imageA.style.backgroundImage = `url(${url})`;
+              imageA.textContent = ''; 
+          } else {
+              imageA.textContent = "Image Failed"; 
+          }
+      })
+      .catch(error => {
+           console.error("Error generating image A:", error);
+           imageA.textContent = "Image Error";
+      });
+
+    ImageGenerator.generate(scenario.track_b.description_prompt)
+      .then(url => {
+          if (url) {
+              imageB.style.backgroundImage = `url(${url})`;
+              imageB.textContent = ''; 
+          } else {
+               imageB.textContent = "Image Failed"; 
+          }
+      })
+      .catch(error => {
+           console.error("Error generating image B:", error);
+           imageB.textContent = "Image Error";
+      });
 }
 
 function handlePlayerChoice(chosenTrackId) {
@@ -51,7 +70,8 @@ function handlePlayerChoice(chosenTrackId) {
 function handleTimeout() {
     if (!gameInProgress) return;
     console.log("Time ran out!");
-    playerChoice = null; // Indicate timeout
+    playerChoice = null; 
+    Dashboard.stopTimer(); 
     endRound();
 }
 
@@ -59,16 +79,15 @@ function startRound() {
     console.log("Starting new round...");
     gameInProgress = true;
     playerChoice = null;
-    currentScenario = ScenarioGenerator.getNextScenario(PlayerState.getScores()); // Pass scores for adaptive difficulty later
+    Effects.resetWiper(); 
+    currentScenario = ScenarioGenerator.getNextScenario(PlayerState.getScores()); 
 
-    // Determine default track for this round
-    // For now, just sticks to the previously chosen/assigned track
-    const defaultTrack = activeTrack;
-    console.log(`Starting on track: ${defaultTrack}`);
-    Dashboard.updateCurrentTrack(defaultTrack);
+    console.log(`Starting on track: ${activeTrack}`);
+    Dashboard.updateCurrentTrack(activeTrack);
 
     updateTrackImages(currentScenario);
 
+    roundStartTime = Date.now(); 
     Dashboard.startTimer(config.TIMER_DURATION, handleTimeout);
 }
 
@@ -77,54 +96,43 @@ function endRound() {
     gameInProgress = false;
     console.log("Ending round...");
 
-    const chosenTrackId = playerChoice || activeTrack; // If timeout, the chosen track is the active one
-    const impactedTrack = (chosenTrackId === 'A') ? currentScenario.track_a : currentScenario.track_b;
-    const sparedTrack = (chosenTrackId === 'A') ? currentScenario.track_b : currentScenario.track_a;
+    const hesitationTime = (Date.now() - roundStartTime) / 1000; 
+    const chosenTrackId = playerChoice !== null ? playerChoice : activeTrack; 
+    const didSwitch = playerChoice !== null && playerChoice !== activeTrack; 
+    const timerRanOut = playerChoice === null;
 
-    console.log(`Impact on Track ${chosenTrackId}:`, impactedTrack);
-    console.log(`Spared Track ${chosenTrackId === 'A' ? 'B' : 'A'}:`, sparedTrack);
+    const impactedTrackData = (chosenTrackId === 'A') ? currentScenario.track_a : currentScenario.track_b;
+    const sparedTrackData = (chosenTrackId === 'A') ? currentScenario.track_b : currentScenario.track_a;
 
-    // TODO: Calculate score updates using PhilosophyEngine
-    // PhilosophyEngine.updateScores(playerChoice, chosenTrackId, activeTrack, currentScenario, Dashboard.getElapsedTime());
-    // PlayerState.updateScores(calculatedScores);
-    // Dashboard.updateScoreDisplay(PlayerState.getScores());
+    console.log(`Impact on Track ${chosenTrackId}:`, impactedTrackData);
+    console.log(`Spared Track ${chosenTrackId === 'A' ? 'B' : 'A'}:`, sparedTrackData);
 
-    // Update the active track for the next round
+    const scoreChanges = PhilosophyEngine.updateScores(
+        playerChoice,
+        chosenTrackId,
+        activeTrack, 
+        currentScenario,
+        hesitationTime,
+        didSwitch,
+        timerRanOut
+    );
+    PlayerState.updateScores(scoreChanges);
+    Dashboard.updateScoreDisplay(PlayerState.getScores());
+
     activeTrack = chosenTrackId;
 
-    // Visual Effects
     Effects.triggerSplat();
     setTimeout(() => {
         Effects.triggerWipe(() => {
-            // Start next round after wipe animation completes
-            setTimeout(startRound, 500); // Small delay before next round
+            setTimeout(startRound, 500); 
         });
-    }, 300); // Delay splat before wiping
+    }, 300); 
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    const switchButton = document.getElementById('switch-button');
-    const timerDisplay = document.getElementById('timer');
-    const splatEffect = document.getElementById('splat-effect');
+    Dashboard.init(handlePlayerChoice); 
+    PlayerState.init(); 
+    Dashboard.updateScoreDisplay(PlayerState.getScores()); 
 
-    if (switchButton) {
-        switchButton.addEventListener('click', () => {
-            console.log('Switch button clicked!');
-            // Placeholder: Trigger splat effect for demonstration
-            splatEffect.classList.add('visible');
-            setTimeout(() => {
-                splatEffect.classList.remove('visible');
-            }, 500); // Hide splat after half a second
-            // Placeholder: Simulate timer reset
-            timerDisplay.textContent = '30';
-        });
-    }
-
-    Dashboard.init(handlePlayerChoice); // Pass the choice handler
-    PlayerState.init(); // Initialize player state
-    Dashboard.updateScoreDisplay(PlayerState.getScores()); // Show initial scores
-    // TODO: Add intro sequence or start screen
-
-    // Kick off the first round
-    setTimeout(startRound, 1000); // Start after a short delay
+    setTimeout(startRound, 1000); 
 });

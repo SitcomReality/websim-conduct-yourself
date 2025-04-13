@@ -13,15 +13,16 @@ const scoreDisplays = {
     deontology: document.getElementById('score-deontology'),
     egoism: document.getElementById('score-egoism'),
     nihilism: document.getElementById('score-nihilism'),
-    // Add others as needed
+    deep_ecology: document.getElementById('score-deep_ecology'),
+    stoicism: document.getElementById('score-stoicism'),
+    absurdism: document.getElementById('score-absurdism'),
 };
-
 
 function updateTimerDisplay() {
     if (timerDisplay) {
         timerDisplay.textContent = timeLeft;
     }
-     // Optional: Add visual urgency as time runs out
+    // Optional: Add visual urgency as time runs out
     if (timeLeft <= 5 && timerDisplay) {
         timerDisplay.style.color = '#ff0000'; // Intense red
         timerDisplay.style.transform = 'scale(1.1)';
@@ -62,8 +63,11 @@ export function stopTimer() {
 }
 
 export function getElapsedTime() {
-    // TODO: Implement if needed for scoring hesitation
-    return config.TIMER_DURATION - timeLeft;
+    // Return the actual elapsed time, not just the remaining time subtracted from duration
+    // This requires tracking the start time, which is now done in main.js
+    // This function might be less useful now, main.js calculates hesitationTime directly.
+    // Keeping it simple: return duration - timeLeft, assuming timer wasn't stopped early by choice.
+    return config.TIMER_DURATION - Math.max(0, timeLeft);
 }
 
 export function updateCurrentTrack(trackId) {
@@ -79,7 +83,6 @@ export function updateScoreDisplay(scores) {
         }
     }
 }
-
 
 export function init(onSwitch) {
     switchCallback = onSwitch;
