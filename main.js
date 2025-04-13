@@ -174,21 +174,16 @@ function endRound() {
 
 function startGame() {
     console.log("Conduct Yourself - Starting Game...");
-
-    // Read settings from splash screen *before* hiding it
+    splashScreen.classList.add('hidden');
     generateImages = toggleImagesCheckbox.checked;
     console.log(`Image Generation Enabled: ${generateImages}`);
-
-    splashScreen.classList.add('hidden');
     gameContainer.classList.remove('hidden');
-
-    // Initialize modules only when the game starts
     Dashboard.init(handlePlayerChoice);
     PlayerState.init();
     Dashboard.updateScoreDisplay(PlayerState.getScores());
-
-    // Start the first round
-    startRound();
+    setTimeout(() => {
+        startRound();
+    }, 3000);
 }
 
 // --- Initialization ---
