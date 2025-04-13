@@ -57,16 +57,16 @@ h1 {
     border: 2px dashed #555;
     margin: 10px;
     display: flex;
-    justify-content: center;
-    align-items: center;
+    flex-direction: column; /* Stack image and description */
+    justify-content: flex-start; /* Align image to top */
     position: relative; /* For image placeholders */
     overflow: hidden; /* Ensure images don't bleed out */
     background-color: #2a2a2a;
 }
 
 .image-placeholder {
-    width: 90%;
-    height: 90%;
+    width: 95%; /* Slightly smaller */
+    height: 80%; /* Leave space for description */
     background-color: #444;
     display: flex;
     justify-content: center;
@@ -74,15 +74,29 @@ h1 {
     color: #888;
     font-style: italic;
     border: 1px solid #666;
+    margin-top: 5%;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.victim-description {
+    color: #ccc;
+    font-size: 0.9rem;
+    margin-top: 10px;
+    text-align: center;
+    padding: 0 5px;
+    height: 15%; /* Allocate space */
+    overflow-y: auto; /* Add scroll if text is too long */
 }
 
 #dashboard {
     background-color: #1a1a1a;
-    padding: 15px;
+    padding: 15px 30px; /* More padding */
     border-top: 2px solid #444;
     display: flex;
-    justify-content: space-around;
-    align-items: center;
+    justify-content: space-between; /* Adjust alignment */
+    position: relative; /* For current track indicator positioning */
 }
 
 #timer {
@@ -119,12 +133,29 @@ h1 {
     transform: translateY(2px);
 }
 
+#current-track-indicator {
+    font-size: 1rem;
+    color: #ccc;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #2a2a2a;
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid #444;
+}
+
+#current-track-value {
+    font-weight: bold;
+    color: #fff;
+}
+
 #windshield {
     position: absolute;
     top: 0;
     left: 0;
     width: 100%;
-    height: calc(100% - 70px); /* Cover view area above dashboard */
+    height: calc(100% - 90px); /* Adjust height based on new dashboard padding */
     pointer-events: none; /* Allow interaction with elements behind */
     overflow: hidden;
     z-index: 10; /* Ensure it's above track images */
@@ -134,8 +165,8 @@ h1 {
     position: absolute;
     top: 50%;
     left: 50%;
-    width: 150px; /* Adjust size as needed */
-    height: 150px;
+    width: 200px; /* Slightly larger */
+    height: 200px;
     background-color: rgba(180, 0, 0, 0.7); /* Semi-transparent red */
     border-radius: 50%;
     transform: translate(-50%, -50%) scale(0); /* Start scaled down */
@@ -145,39 +176,63 @@ h1 {
 }
 
 #splat-effect.visible {
-    transform: translate(-50%, -50%) scale(1);
-    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.2); /* Slightly larger end scale */
+    opacity: 0.7; /* Keep it semi-transparent */
 }
 
+#wiper-arm {
+    position: absolute;
+    bottom: 0px;
+    left: 50%;
+    width: 60%; /* Adjust width of the arm's base */
+    height: 50%; /* Adjust height */
+    transform-origin: 50% 100%; /* Pivot from the center bottom */
+    transform: translateX(-50%) rotate(-60deg); /* Initial position */
+    z-index: 11; /* Above splat */
+    pointer-events: none;
+    /* border: 1px solid red; */ /* For debugging */
+}
 
 #wiper {
     position: absolute;
-    bottom: -10px; /* Start slightly below the visible dashboard line */
-    left: 50%;
-    width: 80%; /* Width of the wiper blade */
-    height: 20px; /* Thickness of the wiper */
+    bottom: 0;
+    left: 0; /* Align to the arm's start */
+    width: 100%; /* Blade is full width of the arm */
+    height: 25px; /* Thickness of the wiper blade */
     background-color: #111;
     border: 2px solid #444;
     border-radius: 5px;
-    transform-origin: 0% 100%; /* Pivot point at the bottom left (relative to its position) */
-    transform: translateX(-50%) rotate(0deg); /* Center it and set initial angle */
-    z-index: 11; /* Above splat */
-    /* Animation will be added via JS/CSS later */
+    /* transform-origin already handled by arm */
 }
 
+/* Wiper Animation */
+@keyframes wipe {
+    0% { transform: translateX(-50%) rotate(-60deg); }
+    50% { transform: translateX(-50%) rotate(60deg); }
+    100% { transform: translateX(-50%) rotate(-60deg); }
+}
+
+.wiping {
+    animation: wipe 1.5s ease-in-out forwards;
+}
 
 footer {
     background-color: #111;
     border-top: 2px solid #444;
-    padding: 5px 10px;
+    padding: 10px; /* More padding */
     min-height: 30px; /* Ensure space for scores */
 }
 
 #philosophy-scores {
     display: flex;
+    flex-wrap: wrap; /* Allow wrapping on smaller screens */
     justify-content: space-around;
     font-size: 0.8rem;
     color: #aaa;
+}
+
+.score-item {
+    margin: 2px 10px; /* Spacing for score items */
 }
 
 .hidden {

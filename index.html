@@ -8,7 +8,12 @@
     <script type="importmap">
       {
         "imports": {
-
+            "config": "./config.js",
+            "dashboard": "./modules/ui/dashboard.js",
+            "effects": "./modules/ui/effects.js",
+            "player_state": "./modules/game_logic/player_state.js",
+            "scenario_generator": "./modules/game_logic/scenario_generator.js",
+            "image_generator": "./modules/ai/image_generator.js"
         }
       }
     </script>
@@ -21,24 +26,33 @@
         <main id="trolley-view">
             <div id="track-images">
                 <div class="track" id="track-a">
-                    <div class="image-placeholder">Track A Image</div>
+                    <div class="image-placeholder" id="image-a">Track A Image</div>
+                     <div class="victim-description" id="desc-a"></div>
                 </div>
                 <div class="track" id="track-b">
-                    <div class="image-placeholder">Track B Image</div>
+                    <div class="image-placeholder" id="image-b">Track B Image</div>
+                     <div class="victim-description" id="desc-b"></div>
                 </div>
             </div>
             <div id="dashboard">
                  <div id="timer">30</div>
                  <button id="switch-button">Switch Track</button>
+                 <div id="current-track-indicator">Current: <span id="current-track-value">A</span></div>
             </div>
              <div id="windshield">
                 <div id="splat-effect" class="hidden"></div>
-                <div id="wiper"></div>
+                <div id="wiper-arm">
+                    <div id="wiper"></div>
+                </div>
             </div>
         </main>
          <footer>
             <div id="philosophy-scores">
                 <!-- Scores will be dynamically added here -->
+                 <div class="score-item">Utilitarianism: <span id="score-utilitarianism">0</span></div>
+                 <div class="score-item">Deontology: <span id="score-deontology">0</span></div>
+                 <div class="score-item">Egoism: <span id="score-egoism">0</span></div>
+                 <div class="score-item">Nihilism: <span id="score-nihilism">0</span></div>
             </div>
         </footer>
     </div>
