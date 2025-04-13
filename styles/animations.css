@@ -1,0 +1,12 @@
+/* styles/animations.css */
+
+/* Wiper Animation */
+@keyframes wipe {
+    0% { transform: translateX(-50%) rotate(-60deg); }
+    50% { transform: translateX(-50%) rotate(60deg); }
+    100% { transform: translateX(-50%) rotate(-60deg); }
+}
+
+#wiper-arm.wiping { /* Apply animation via class on the arm */
+    animation: wipe 1.5s ease-in-out forwards;
+}

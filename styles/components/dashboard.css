@@ -1,0 +1,80 @@
+/* styles/components/dashboard.css */
+#dashboard {
+    background-color: #1a1a1a;
+    padding: 10px 20px; 
+    border-top: 2px solid #444;
+    display: flex;
+    justify-content: space-between;
+    align-items: center; 
+    position: absolute; 
+    bottom: 0;        
+    left: 0;
+    width: 100%;      
+    box-sizing: border-box; 
+    z-index: 5; 
+    flex-shrink: 0; 
+}
+
+#timer {
+    font-size: 1.8rem; 
+    font-weight: bold;
+    color: #ff4d4d; 
+    background-color: #000;
+    padding: 3px 10px;
+    border-radius: 5px;
+    border: 1px solid #555;
+    transition: color 0.2s ease, transform 0.2s ease; 
+}
+
+/* Style for timer when time is low */
+#timer.low-time {
+    color: #ff0000; 
+    transform: scale(1.1);
+}
+
+
+#switch-button {
+    padding: 12px 25px; 
+    font-size: 1.1rem; 
+    font-weight: bold;
+    cursor: pointer;
+    background-color: #e60000; 
+    color: white;
+    border: none;
+    border-radius: 8px;
+    text-transform: uppercase;
+    box-shadow: 0 3px #990000; 
+    transition: background-color 0.1s ease, transform 0.1s ease, box-shadow 0.1s ease, color 0.1s ease;
+}
+
+#switch-button:hover {
+    background-color: #ff1a1a;
+}
+
+#switch-button:active {
+    background-color: #cc0000;
+    box-shadow: 0 1px #660000;
+    transform: translateY(1px); 
+}
+
+#switch-button:disabled {
+    background-color: #555;
+    color: #999;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+}
+
+#current-track-indicator {
+    font-size: 0.9rem; 
+    color: #ccc;
+    position: absolute;
+    left: 50%;
+    top: 50%; 
+    transform: translate(-50%, -50%); 
+    background-color: #2a2a2a;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid #444;
+    white-space: nowrap; 
+}

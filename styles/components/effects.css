@@ -1,0 +1,68 @@
+/* styles/components/effects.css */
+#windshield {
+    position: absolute;
+    pointer-events: none; /* Allow interaction with elements behind */
+    overflow: hidden; /* Keep splat/wiper contained */
+    z-index: 10; /* Ensure it's on top of windows, interior, descriptions, dashboard, header, footer */
+    transition: left 0.3s ease-in-out, right 0.3s ease-in-out, top 0.3s ease-in-out, bottom 0.3s ease-in-out; /* Animate position change smoothly */
+    /* Default position or initial state if needed */
+}
+
+/* Specific states for windshield positioning */
+.windshield-state-a {
+    top: 55px;
+    bottom: 201px;
+    left: 89px;
+    right: 506px;
+}
+
+.windshield-state-b {
+    top: 55px;
+    bottom: 201px;
+    left: 506px;
+    right: 89px;
+}
+
+#splat-effect {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 60%; /* Make it larger relative to the constrained windshield */
+    height: 80%; /* Adjust aspect ratio if needed */
+    max-width: 200px; /* Optional max size */
+    max-height: 200px;
+    background-color: rgba(180, 0, 0, 0.7); /* Semi-transparent red */
+    border-radius: 50%;
+    transform: translate(-50%, -50%) scale(0); /* Start scaled down */
+    opacity: 0;
+    transition: transform 0.2s ease-out, opacity 0.2s ease-out;
+    z-index: 10; /* Ensure splat is within windshield but potentially below wiper arm base */
+}
+
+#splat-effect.visible {
+    transform: translate(-50%, -50%) scale(1.2); /* Slightly larger end scale */
+    opacity: 0.7; /* Keep it semi-transparent */
+}
+
+#wiper-arm {
+    position: absolute;
+    bottom: -5px; /* Position relative to bottom of windshield */
+    left: 50%; /* Center pivot within windshield */
+    width: 100%; /* Arm base width relative to windshield */
+    height: 80%; /* Arm height relative to windshield */
+    transform-origin: 50% 100%; /* Pivot from the center bottom of the arm itself */
+    transform: translateX(-50%) rotate(-60deg); /* Initial position */
+    z-index: 11; /* Above splat */
+    pointer-events: none;
+}
+
+#wiper {
+    position: absolute;
+    bottom: 0;
+    left: 0; /* Align to the arm's start */
+    width: 100%; /* Blade is full width of the arm */
+    height: 20px; /* Thickness of the wiper blade */
+    background-color: #111;
+    border: 2px solid #444;
+    border-radius: 5px;
+}

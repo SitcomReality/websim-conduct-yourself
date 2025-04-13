@@ -1,0 +1,89 @@
+/* styles/components/windows.css */
+#trolley-interior {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%; /* Fill the main view area */
+    background-image: url('/trolley.png');
+    background-size: contain; /* Fit the image entirely */
+    background-repeat: no-repeat;
+    background-position: center center;
+    z-index: 3; /* Above window images, below descriptions/windshield */
+    pointer-events: none; /* Allow clicks/hovers to pass through transparent areas */
+    transition: transform 0.3s ease-in-out; /* Add transition for flipping */
+}
+
+#trolley-interior.flipped {
+    transform: scaleX(-1); /* Flip horizontally */
+}
+
+.window-view {
+    position: absolute;
+    z-index: 2; /* Behind the background image */
+    overflow: hidden;
+    box-sizing: border-box; /* Include padding/border in size */
+}
+
+#window-left {
+    top: 10%; /* Adjust as needed */
+    left: 5%;  /* Adjust as needed */
+    width: 43%; /* Adjust as needed */
+    height: 60%; /* Adjust as needed */
+}
+
+#window-right {
+    top: 10%;  /* Adjust as needed */
+    right: 5%; /* Use right positioning */
+    width: 43%; /* Adjust as needed */
+    height: 60%; /* Adjust as needed */
+}
+
+.window-image {
+    position: absolute; /* Fill the parent .window-view */
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #444; /* Placeholder color */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #888;
+    font-style: italic;
+    font-size: 0.9em;
+    text-align: center;
+    padding: 5px;
+    box-sizing: border-box;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    /* Zoom transition - make it smooth */
+    transform-origin: center center; /* Ensure scaling originates from the center */
+    transition: transform 0.2s linear; /* Apply transition to transform property */
+}
+
+.window-description {
+    position: absolute; /* Position independently */
+    z-index: 4; /* Above trolley interior, below windshield */
+    width: 43%; /* Match corresponding window width */
+    height: 18%; /* Space below the main window views */
+    bottom: 5%; /* Position near the bottom */
+    color: #ccc;
+    font-size: 0.85rem; /* Slightly smaller */
+    text-align: center;
+    padding: 5px;
+    background-color: rgba(0, 0, 0, 0.5); /* Optional subtle background */
+    border-radius: 3px;
+    overflow: hidden; /* Hide overflow text */
+    text-overflow: ellipsis; /* Add ellipsis if text overflows */
+    /* Removed transform from here, handled by .window-image */
+}
+
+#desc-left {
+    left: 5%; /* Align with left window */
+}
+
+#desc-right {
+    right: 5%; /* Align with right window */
+}

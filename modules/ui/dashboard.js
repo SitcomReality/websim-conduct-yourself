@@ -25,14 +25,13 @@ export function updateTimerDisplay(value = timeLeft) {
         // Ensure displayed value doesn't go below 0
         const displayValue = Math.max(0, value);
         timerDisplay.textContent = displayValue;
-    }
-    // Optional: Add visual urgency as time runs out
-    if (value <= 5 && timerDisplay) {
-        timerDisplay.style.color = '#ff0000'; // Intense red
-        timerDisplay.style.transform = 'scale(1.1)';
-    } else if(timerDisplay) {
-        timerDisplay.style.color = '#ff4d4d'; // Normal red
-        timerDisplay.style.transform = 'scale(1)';
+
+        // Optional: Add visual urgency as time runs out - using class now
+        if (value <= 5) {
+            timerDisplay.classList.add('low-time'); // Add class for styling low time
+        } else {
+            timerDisplay.classList.remove('low-time'); // Remove class otherwise
+        }
     }
 }
 
@@ -81,8 +80,7 @@ export function stopTimer() {
     tickCallback = null; // Clear tick callback on stop
     // timeoutCallback is not cleared here, it's used by handleTimeout
     if(timerDisplay) {
-         timerDisplay.style.color = '#ff4d4d'; // Reset color on stop
-         timerDisplay.style.transform = 'scale(1)'; // Reset scale
+        timerDisplay.classList.remove('low-time'); // Reset visual state on stop
     }
     if (switchButton) {
         switchButton.disabled = true; // Disable button when timer stops/round ends
@@ -131,6 +129,7 @@ export function init(onSwitch) { // onSwitch is main.js:switchActiveTrack
     }
      if (timerDisplay) {
         timerDisplay.textContent = config.TIMER_DURATION; // Show initial duration
+        timerDisplay.classList.remove('low-time'); // Ensure urgency class is removed initially
      } else {
         console.error("Timer display not found during dashboard initialization!");
      }

@@ -1,0 +1,10 @@
+/* styles/utilities.css */
+.hidden {
+    display: none !important; /* Use important to override other display styles if necessary */
+}
+
+/* Other utility classes can go here */
+.text-center {
+    text-align: center;
+}
+

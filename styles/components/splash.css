@@ -1,0 +1,78 @@
+/* styles/components/splash.css */
+#splash-screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.9); /* Dark overlay */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 100; /* Ensure it's on top */
+    color: #eee;
+    text-align: center;
+    padding: 20px;
+}
+
+#splash-screen h1 {
+    font-size: 3rem;
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 4px rgba(255,0,0,0.5);
+}
+
+#splash-screen p {
+    font-size: 1.2rem;
+    margin-bottom: 40px;
+    max-width: 600px;
+}
+
+#splash-screen .settings {
+    margin-bottom: 30px; /* Space between settings and button */
+    background-color: rgba(255, 255, 255, 0.1);
+    padding: 10px 20px;
+    border-radius: 5px;
+    border: 1px solid #555;
+}
+
+#splash-screen .settings label {
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+}
+
+#splash-screen .settings input[type="checkbox"] {
+    margin-right: 10px;
+    transform: scale(1.2); /* Make checkbox slightly larger */
+    cursor: pointer;
+}
+
+#start-game-button {
+    padding: 15px 40px;
+    font-size: 1.5rem;
+    font-weight: bold;
+    cursor: pointer;
+    background-color: #e60000; /* Bright red */
+    color: white;
+    border: none;
+    border-radius: 8px;
+    text-transform: uppercase;
+    box-shadow: 0 4px #990000;
+    transition: background-color 0.1s ease, transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+#start-game-button:hover {
+    background-color: #ff1a1a;
+}
+
+#start-game-button:active {
+    background-color: #cc0000;
+    box-shadow: 0 2px #660000;
+    transform: translateY(2px);
+}
+
+#splash-screen.hidden {
+    display: none !important; /* Keep hidden utility here too for completeness */
+}

@@ -1,0 +1,20 @@
+/* styles/components/scores.css */
+#philosophy-scores {
+    display: flex;
+    flex-wrap: wrap; /* Allow wrapping on smaller screens */
+    justify-content: center; /* Center scores */
+    font-size: 0.75rem; /* Smaller font */
+    color: #aaa;
+}
+
+.score-item {
+    margin: 1px 8px; /* Adjusted spacing */
+}
+
+.score-item span { /* Style the actual score value */
+    font-weight: bold;
+    color: #ddd; /* Slightly brighter than the label */
+    min-width: 20px; /* Ensure some space for score */
+    display: inline-block; /* Allow min-width */
+    text-align: right;
+}
