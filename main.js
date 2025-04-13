@@ -118,8 +118,10 @@ function startRound() {
     playerChoice = null;
     Effects.resetWiper();
 
+    // Ensure activeTrack is initialized if needed
     if (activeTrack !== 'A' && activeTrack !== 'B') {
          activeTrack = config.INITIAL_TRACK === 'RANDOM' ? (Math.random() < 0.5 ? 'A' : 'B') : config.INITIAL_TRACK;
+         console.log(`Active track was invalid, reset to: ${activeTrack}`);
     }
 
     console.log(`Starting round, heading towards: ${activeTrack}`);
@@ -127,12 +129,18 @@ function startRound() {
 
     currentScenario = ScenarioGenerator.getNextScenario(PlayerState.getScores());
 
+    // Update views *before* starting the timer
     updateTrackViews(currentScenario);
+
+    // Record start time and start the timer
+    roundStartTime = Date.now();
+    Dashboard.startTimer(config.TIMER_DURATION, handleTimeout);
 }
 
 function endRound() {
     if (!gameInProgress) return;
     gameInProgress = false;
+    Dashboard.stopTimer(); // Ensure timer is stopped immediately
     console.log("Ending round...");
 
     const hesitationTime = (Date.now() - roundStartTime) / 1000;
@@ -142,7 +150,9 @@ function endRound() {
 
     if (!currentScenario || !currentScenario.track_a || !currentScenario.track_b) {
         console.error("Scenario data missing in endRound. Aborting round end logic.");
-        setTimeout(startRound, 1000);
+        // Optionally attempt to restart or show an error state
+        // For now, just log and maybe wait before trying again
+        setTimeout(startRound, 1500); // Try starting a new round after a delay
         return;
     }
 
@@ -155,7 +165,7 @@ function endRound() {
     const scoreChanges = PhilosophyEngine.updateScores(
         playerChoice,
         chosenTrackId,
-        activeTrack,
+        activeTrack, // Pass the track we *started* on
         currentScenario,
         hesitationTime,
         didSwitch,
@@ -164,14 +174,16 @@ function endRound() {
     PlayerState.updateScores(scoreChanges);
     Dashboard.updateScoreDisplay(PlayerState.getScores());
 
+    // Set the *next* round's active track
     activeTrack = chosenTrackId;
 
     Effects.triggerSplat();
     setTimeout(() => {
         Effects.triggerWipe(() => {
+            // Start next round after wipe animation finishes
             setTimeout(startRound, 500);
         });
-    }, 300);
+    }, 300); // Delay between splat and wipe
 }
 
 function startGame() {
@@ -180,18 +192,32 @@ function startGame() {
     generateImages = toggleImagesCheckbox.checked;
     console.log(`Image Generation Enabled: ${generateImages}`);
     gameContainer.classList.remove('hidden');
-    Dashboard.init(handlePlayerSwitch);
-    PlayerState.init();
-    Dashboard.updateScoreDisplay(PlayerState.getScores());
+    Dashboard.init(handlePlayerSwitch); // Init dashboard controls
+    PlayerState.init(); // Reset scores
+    Dashboard.updateScoreDisplay(PlayerState.getScores()); // Show initial scores (all 0)
+    Effects.resetWiper(); // Ensure wiper is in start position
+
+    // Short delay before starting the first round to allow UI to settle
     setTimeout(() => {
         startRound();
-    }, 3000);
+    }, 500); // Reduced delay
 }
 
+// Ensure DOM is loaded before adding event listener
 document.addEventListener('DOMContentLoaded', () => {
     if (startGameButton) {
         startGameButton.addEventListener('click', startGame);
     } else {
         console.error("Start game button not found!");
     }
+    // Pre-initialize dashboard display elements if they exist, even if game hasn't started
+     if (Dashboard && Dashboard.updateScoreDisplay) {
+         Dashboard.updateScoreDisplay(PlayerState.getScores()); // Show initial zero scores
+     }
+     if (Dashboard && Dashboard.updateCurrentTrack) {
+         Dashboard.updateCurrentTrack('?'); // Show placeholder track initially
+     }
+      if (Dashboard && Dashboard.updateTimerDisplay) {
+         Dashboard.updateTimerDisplay(); // Show initial timer state
+     }
 });

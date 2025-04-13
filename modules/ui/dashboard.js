@@ -47,9 +47,14 @@ export function startTimer(duration, onTimeout) {
     stopTimer(); // Clear any existing timer
     timeLeft = duration;
     timerCallback = onTimeout;
-    updateTimerDisplay();
+    if (switchButton) {
+        switchButton.disabled = false; // Ensure button is enabled when timer starts
+    } else {
+        console.warn("Switch button not found when trying to enable it in startTimer.");
+    }
+    updateTimerDisplay(); // Display initial time immediately
     timerInterval = setInterval(countdown, 1000);
-    switchButton.disabled = false; // Ensure button is enabled
+    console.log("Timer started with duration:", duration);
 }
 
 export function stopTimer() {
@@ -59,7 +64,12 @@ export function stopTimer() {
          timerDisplay.style.color = '#ff4d4d'; // Reset color on stop
          timerDisplay.style.transform = 'scale(1)'; // Reset scale
     }
-    switchButton.disabled = true; // Disable button when timer stops/round ends
+    if (switchButton) {
+        switchButton.disabled = true; // Disable button when timer stops/round ends
+    } else {
+        console.warn("Switch button not found when trying to disable it in stopTimer.");
+    }
+    console.log("Timer stopped.");
 }
 
 export function getElapsedTime() {
@@ -89,13 +99,22 @@ export function init(onSwitch) {
     if (switchButton) {
         switchButton.addEventListener('click', () => {
              // Determine which track the player is switching *to*
-             const currentTrack = currentTrackDisplay.textContent;
+             const currentTrack = currentTrackDisplay?.textContent || 'A'; // Default to A if not found
              const targetTrack = (currentTrack === 'A') ? 'B' : 'A';
+            console.log(`Switch button clicked. Current: ${currentTrack}, Target: ${targetTrack}`);
             if (switchCallback) {
                 switchCallback(targetTrack); // Pass the track they are choosing
             }
         });
-         switchButton.disabled = true; // Initially disabled until round starts
+         switchButton.disabled = true; // Initially disabled until round starts via startTimer
+         console.log("Dashboard initialized, switch button initially disabled.");
+    } else {
+        console.error("Switch button not found during dashboard initialization!");
     }
-    updateTimerDisplay(); // Initialize display
+     if (timerDisplay) {
+        timerDisplay.textContent = config.TIMER_DURATION; // Show initial duration
+     } else {
+        console.error("Timer display not found during dashboard initialization!");
+     }
+    // updateTimerDisplay(); // Call this in startGame or startRound instead
 }
