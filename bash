@@ -9,13 +9,13 @@ mkdir -p conduct-yourself/styles/components # New styles directory
 
 # Create the files
 touch conduct-yourself/index.html
-# Remove old style.css creation
-# touch conduct-yourself/style.css
 touch conduct-yourself/main.js
 touch conduct-yourself/config.js
 touch conduct-yourself/modules/ui/dashboard.js
 touch conduct-yourself/modules/ui/effects.js
 touch conduct-yourself/modules/ui/view_manager.js
+touch conduct-yourself/modules/ui/trolley_view.js # Added
+touch conduct-yourself/modules/ui/window_manager.js # Added
 touch conduct-yourself/modules/game_logic/game_manager.js
 touch conduct-yourself/modules/game_logic/scenario_generator.js
 touch conduct-yourself/modules/game_logic/victim_generator.js
