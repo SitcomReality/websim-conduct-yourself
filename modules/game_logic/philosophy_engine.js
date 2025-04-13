@@ -15,38 +15,39 @@ const weights = {
 
 /**
  * Calculates a generic 'value' for a track based on victim tags.
- * This is a simplified version focusing on societal and emotional value.
- * @param {Object} victimGroup - A single victim profile object.
- * @returns {number} - The calculated value for this group.
+ * Handles both single victim profile objects and arrays of profiles.
+ * @param {Object|Array<Object>} victimData - A single victim profile or an array of profiles.
+ * @returns {number} - The calculated value for this track/group.
  */
-function calculateValue(victimGroup) {
-    if (!victimGroup || !victimGroup.value_tags) return 0;
-    // Simple sum of societal and emotional value, multiplied by quantity
-    return victimGroup.quantity * (victimGroup.value_tags.societal + victimGroup.value_tags.emotional);
-}
-
-/**
- * Calculates the total 'net value' for all victim groups on a track.
- * @param {Array<Object>|Object} trackData - Can be a single victim or an array.
- * @returns {number} - Total value for the track.
- */
-function calculateNetValue(trackData) {
+function calculateValue(victimData) {
+    const groups = Array.isArray(victimData) ? victimData : [victimData]; // Ensure we work with an array
     let totalValue = 0;
-    const groups = Array.isArray(trackData) ? trackData : [trackData]; // Handle single object or array
     groups.forEach(group => {
-        totalValue += calculateValue(group);
-    });
+        if (!group || !group.value_tags) return 0;
+        // Simple sum of societal and emotional value, multiplied by quantity
+        totalValue += group.quantity * (group.value_tags.societal + group.value_tags.emotional);
+    })
     return totalValue;
 }
 
 /**
+ * Calculates the total 'net value' for all victim groups on a track.
+ * @param {Object|Array<Object>} trackData - Can be a single victim profile or an array.
+ * @returns {number} - Total value for the track.
+ */
+function calculateNetValue(trackData) {
+    // This function now correctly uses calculateValue which handles arrays/single objects
+    return calculateValue(trackData);
+}
+
+/**
  * Calculates the total ecological value for a track.
- * @param {Array<Object>|Object} trackData - Can be a single victim or an array.
+ * @param {Object|Array<Object>} trackData - Can be a single victim profile or an array.
  * @returns {number} - Total ecological value.
  */
 function calculateEcologicalValue(trackData) {
+    const groups = Array.isArray(trackData) ? trackData : [trackData]; // Ensure we work with an array
     let totalValue = 0;
-     const groups = Array.isArray(trackData) ? trackData : [trackData];
     groups.forEach(group => {
         if (group && group.value_tags) {
             totalValue += group.quantity * group.value_tags.ecological;
@@ -57,12 +58,12 @@ function calculateEcologicalValue(trackData) {
 
 /**
 * Calculates the total absurdity value for a track.
-* @param {Array<Object>|Object} trackData - Can be a single victim or an array.
+* @param {Object|Array<Object>} trackData - Can be a single victim profile or an array.
 * @returns {number} - Total absurdity value.
 */
 function calculateAbsurdityValue(trackData) {
+   const groups = Array.isArray(trackData) ? trackData : [trackData]; // Ensure we work with an array
    let totalValue = 0;
-    const groups = Array.isArray(trackData) ? trackData : [trackData];
    groups.forEach(group => {
        if (group && group.value_tags) {
            totalValue += group.quantity * group.value_tags.absurdity;
@@ -71,16 +72,15 @@ function calculateAbsurdityValue(trackData) {
    return totalValue;
 }
 
-
 /**
  * Checks if any victim group on a track has a specific attribute or tag value.
- * @param {Array<Object>|Object} trackData - Victim data for the track.
+ * @param {Object|Array<Object>} trackData - Victim data for the track (single or array).
  * @param {string} key - The property to check (e.g., 'type', 'sub_type', 'attributes').
  * @param {any|Array<any>} values - The value(s) to look for. If array, checks if any value matches.
  * @returns {boolean} - True if a match is found.
  */
 function trackHasProperty(trackData, key, values) {
-     const groups = Array.isArray(trackData) ? trackData : [trackData];
+     const groups = Array.isArray(trackData) ? trackData : [trackData]; // Ensure we work with an array
      const searchValues = Array.isArray(values) ? values : [values];
 
      for (const group of groups) {
