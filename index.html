@@ -2,13 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Conduct Yourself</title>
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <!-- Include Limelight, Rye, Doto, and Bricolage Grotesque -->
-    <link href="https://fonts.googleapis.com/css2?family=Limelight&family=Rye&family=Doto:wght@100..900&family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap" rel="stylesheet">
-    <!-- Existing Stylesheets -->
     <link rel="stylesheet" href="styles/base.css">
     <link rel="stylesheet" href="styles/layout.css">
     <link rel="stylesheet" href="styles/components/splash.css">
@@ -16,10 +11,6 @@
     <link rel="stylesheet" href="styles/components/windows.css">
     <link rel="stylesheet" href="styles/components/effects.css">
     <link rel="stylesheet" href="styles/components/scores.css">
-    <link rel="stylesheet" href="styles/components/next_stop_sign.css">
-    <link rel="stylesheet" href="styles/components/console.css">
-    <link rel="stylesheet" href="styles/components/quiz_over.css">
-    <link rel="stylesheet" href="styles/components/help_modal.css">
     <link rel="stylesheet" href="styles/animations.css">
     <link rel="stylesheet" href="styles/utilities.css">
     <script type="importmap">
@@ -30,23 +21,12 @@
             "effects": "./modules/ui/effects.js",
             "trolley_view": "./modules/ui/trolley_view.js",
             "window_manager": "./modules/ui/window_manager.js",
-            "next_stop_sign": "./modules/ui/next_stop_sign.js",
-            "particle_system": "./modules/ui/particle_system.js",
-            "timer_display": "./modules/ui/console/timer_display.js",
-            "quiz_over_view": "./modules/ui/quiz_over_view.js",
             "player_state": "./modules/game_logic/player_state.js",
             "scenario_generator": "./modules/game_logic/scenario_generator.js",
             "image_generator": "./modules/ai/image_generator.js",
-            "pov_enhancer": "./modules/ai/prompt_engineering/pov_enhancer.js",
-            "subject_enhancer": "./modules/ai/prompt_engineering/subject_enhancer.js",
-            "personality_assessment": "./modules/ai/personality_assessment.js",
             "philosophy_engine": "./modules/game_logic/philosophy_engine.js",
-            "round_manager": "./modules/game_logic/round_manager.js",
-            "game_state": "./modules/game_logic/game_state.js",
-            "action_handler": "./modules/game_logic/action_handler.js",
-            "view_manager": "./modules/ui/view_manager.js",
-            "natural_language_generator": "./modules/game_logic/victim_generation/natural_language_generator.js",
-            "image_prompt_generator": "./modules/game_logic/victim_generation/image_prompt_generator.js"
+            "game_manager": "./modules/game_logic/game_manager.js",
+            "view_manager": "./modules/ui/view_manager.js"
         }
       }
     </script>
@@ -56,22 +36,9 @@
         <h1>Conduct Yourself</h1>
         <p>The ethical dilemma simulator. Make your choice.</p>
         <div class="settings">
-             <label for="quiz-length">
-                 Quiz Rounds:
-                 <input type="number" id="quiz-length" name="quiz-length" min="5" step="5" value="10">
-             </label>
-             <label for="toggle-images-checkbox">
-                 Generate Images
-                 <input type="checkbox" id="toggle-images-checkbox" checked> 
-             </label>
-             <label for="toggle-auto-plow-checkbox">
-                 Auto-Plow Mode (Auto Next Round)
-                 <input type="checkbox" id="toggle-auto-plow-checkbox"> 
-             </label>
-             <label for="toggle-keanu-bullock-checkbox">
-                Keanu Bullock Mode (Auto Step On It) 
-                <input type="checkbox" id="toggle-keanu-bullock-checkbox"> 
-             </label>
+            <label for="toggle-images-checkbox">
+                <input type="checkbox" id="toggle-images-checkbox" checked> Generate Images
+            </label>
         </div>
         <button id="start-game-button">Begin</button>
     </div>
@@ -80,8 +47,10 @@
             <h1>Conduct Yourself</h1>
         </header>
         <main id="trolley-view">
+             <!-- Trolley Interior Background -->
              <div id="trolley-interior"></div>
 
+             <!-- Window Image Containers (Behind Interior) -->
              <div class="window-view" id="window-left">
                  <div class="window-image" id="image-left">Left Image</div>
              </div>
@@ -89,100 +58,33 @@
                  <div class="window-image" id="image-right">Right Image</div>
              </div>
 
-             <div class="next-stop-sign-container" id="next-stop-left">
-                 <div class="next-stop-sign">
-                     <div class="next-stop-text-wrapper">
-                         <span class="next-stop-text"></span>
-                     </div>
-                 </div>
-             </div>
-             <div class="next-stop-sign-container" id="next-stop-right">
-                 <div class="next-stop-sign">
-                     <div class="next-stop-text-wrapper">
-                         <span class="next-stop-text"></span>
-                     </div>
-                 </div>
-             </div>
+             <!-- Window Description Containers (Below Interior View) -->
+             <div class="window-description" id="desc-left"></div>
+             <div class="window-description" id="desc-right"></div>
 
+             <!-- Windshield Effects (Must be above windows and interior) -->
              <div id="windshield">
-                <div id="particle-container"></div>
-                <div id="blood-drip-overlay"></div>
-                <div id="blood-drip-overlay-2"></div>
+                <div id="splat-effect" class="hidden"></div>
                 <div id="wiper-arm">
                     <div id="wiper"></div>
                 </div>
             </div>
 
-            <div id="console-area">
-              <button id="next-round-button" class="hidden">Next Round</button> 
-                <div id="caption-left" class="console-caption">
-                    <span class="caption-arrow caption-arrow-left">◀</span>
-                    <span class="caption-text">Left Caption Area</span>
-                </div>
-                <div class="console-center">
-                    <div id="timer">30</div>
-                    <div id="round-counter-display" class="hidden">Round: <span id="round-number">1</span>/<span id="total-rounds">10</span></div>
-                </div>
-                <div id="caption-right" class="console-caption">
-                    <span class="caption-text">Right Caption Area</span>
-                    <span class="caption-arrow caption-arrow-right">▶</span>
-                </div>
-            </div>
-
-            <div id="choice-result-left" class="choice-result left hidden"></div>
-            <div id="choice-result-right" class="choice-result right hidden"></div>
-        </main>
-         <footer>
-              <div id="dashboard">
+            <!-- Dashboard (Positioned below the main view area) -->
+             <div id="dashboard">
+                 <div id="timer">30</div>
                  <button id="switch-button">Switch Track</button>
-                 <button id="step-on-it-button">Step On It</button>
                  <div id="current-track-indicator">Heading Towards: <span id="current-track-value">A</span></div>
             </div>
+        </main>
+         <footer>
+            <!-- Score container - Scores will be dynamically added here by dashboard.js -->
             <div id="philosophy-scores-container">
+                <!-- Example structure generated by JS:
+                 <div class="score-item">Utilitarianism: <span id="score-utilitarianism">0</span></div>
+                 -->
             </div>
-            
         </footer>
-    </div>
-
-    <button id="help-button" class="help-button">?</button>
-
-    <div id="help-modal" class="help-modal hidden">
-        <div class="help-modal-content">
-            <button id="close-help-modal-button" class="close-button">&times;</button>
-            <h2>How to Play</h2>
-            <p>
-                Welcome to <strong>Conduct Yourself</strong>, the premiere (and possibly only) ethical dilemma trolley problem simulator!
-            </p>
-            <h3>The Goal</h3>
-            <p>
-                You are the conductor. Each round, you'll be presented with two choices displayed in the windows ahead.
-                Decide which track the trolley should proceed down before the timer runs out.
-            </p>
-            <h3>Controls</h3>
-            <ul>
-                <li><strong>Switch Track:</strong> Click the <kbd>Switch Track</kbd> button, click the description panels below the timer, or use <kbd>A</kbd>/<kbd>Left Arrow</kbd> or <kbd>D</kbd>/<kbd>Right Arrow</kbd> to select the track you want to head towards.</li>
-                <li><strong>Step On It:</strong> Click the <kbd>Step On It</kbd> button or press <kbd>Spacebar</kbd> to end the round immediately based on your current heading.</li>
-                <li><strong>Next Round:</strong> After a round ends (and if Auto-Plow is off), click the <kbd>Next Round</kbd> button or press <kbd>W</kbd>/<kbd>Up Arrow</kbd>/<kbd>Enter</kbd> to proceed.</li>
-            </ul>
-            <h3>Scoring</h3>
-            <p>
-                Your decisions influence your philosophical alignment scores, displayed below the main buttons. At the end of the quiz, you'll receive a sophisticated (and possibly insulting) diagnosis based on your conduct.
-            </p>
-            <p>Good luck, conductor. Try not to derail... morally.</p>
-        </div>
-    </div>
-
-    <div id="quiz-over-screen" class="hidden">
-        <div id="personality-assessment-container">
-            <h2>Philosophical Diagnosis</h2>
-            <p id="assessment-loading-text">Diagnosing your conduct...</p>
-            <div id="assessment-text-content">
-            </div>
-        </div>
-        <div id="final-scores-container">
-            <h3>Score Breakdown</h3>
-        </div>
-        <button id="return-to-menu-button">Return to Menu</button>
     </div>
 
     <script type="module" src="main.js"></script>

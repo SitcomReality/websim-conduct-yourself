@@ -26,7 +26,7 @@ First-person perspective from inside a speeding trolley. The dashboard features:
 - Modular architecture with discrete responsibility separation
 - Component-based design for manageable growth
 - JSON data structure for victim profiles and attributes
-- Philosophical scoring algorithms that evaluate multiple ethical frameworks
+- Dynamic philosophical scoring algorithms that evaluate multiple ethical frameworks, allowing easy addition of new philosophies.
 
 ## Technical Implementation Notes
 

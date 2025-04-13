@@ -9,15 +9,7 @@ let switchCallback = null; // Will point to main.js:switchActiveTrack
 const timerDisplay = document.getElementById('timer');
 const switchButton = document.getElementById('switch-button');
 const currentTrackDisplay = document.getElementById('current-track-value');
-const scoreDisplays = {
-    utilitarianism: document.getElementById('score-utilitarianism'),
-    deontology: document.getElementById('score-deontology'),
-    egoism: document.getElementById('score-egoism'),
-    nihilism: document.getElementById('score-nihilism'),
-    deep_ecology: document.getElementById('score-deep_ecology'),
-    stoicism: document.getElementById('score-stoicism'),
-    absurdism: document.getElementById('score-absurdism'),
-};
+const scoresContainer = document.getElementById('philosophy-scores-container'); // Container for scores
 
 // Modified to accept an optional value for initialization
 export function updateTimerDisplay(value = timeLeft) {
@@ -101,13 +93,56 @@ export function updateCurrentTrack(trackId) {
     }
 }
 
+/**
+ * Updates the score display area dynamically.
+ * Creates score elements if they don't exist.
+ * @param {Object} scores - The current scores object from PlayerState.
+ */
 export function updateScoreDisplay(scores) {
-    for (const philosophy in scores) {
-        if (scoreDisplays[philosophy]) {
-            scoreDisplays[philosophy].textContent = scores[philosophy].toFixed(0); // Display rounded score
-        }
+    if (!scoresContainer) {
+        console.error("Scores container not found!");
+        return;
     }
+
+    // Iterate through the scores received
+    for (const philosophy in scores) {
+        const scoreValue = scores[philosophy];
+        const elementId = `score-${philosophy.toLowerCase().replace(/ /g, '_')}`; // Create a safe ID
+        let scoreElement = document.getElementById(elementId);
+
+        // If the element doesn't exist, create it
+        if (!scoreElement) {
+            const scoreItemDiv = document.createElement('div');
+            scoreItemDiv.classList.add('score-item');
+
+            // Format the philosophy name (e.g., 'deep_ecology' -> 'Deep Ecology')
+            const displayName = philosophy.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+
+            scoreItemDiv.textContent = `${displayName}: `; // Add label text
+
+            scoreElement = document.createElement('span');
+            scoreElement.id = elementId;
+            scoreItemDiv.appendChild(scoreElement); // Append the span to the div
+            scoresContainer.appendChild(scoreItemDiv); // Append the div to the container
+            console.log(`Created score display for: ${philosophy}`);
+        }
+
+        // Update the score value
+        scoreElement.textContent = scoreValue.toFixed(0); // Display rounded score
+    }
+
+    // Optional: Remove score elements from the DOM if they are no longer in the scores object
+    // (Not strictly necessary if scores only ever increase or stay)
+    // const existingScoreItems = scoresContainer.querySelectorAll('.score-item span');
+    // existingScoreItems.forEach(span => {
+    //     const philosophyKey = span.id.replace('score-', '').replace(/_/g, ' '); // Derive key from ID
+    //     if (!scores.hasOwnProperty(philosophyKey) && !scores.hasOwnProperty(span.id.replace('score-', ''))) { // Check original and transformed key
+    //         span.parentElement.remove();
+    //         console.log(`Removed score display for: ${span.id.replace('score-', '')}`);
+    //     }
+    // });
 }
+
 
 export function init(onSwitch) { // onSwitch is main.js:switchActiveTrack
     switchCallback = onSwitch;
@@ -132,6 +167,12 @@ export function init(onSwitch) { // onSwitch is main.js:switchActiveTrack
         timerDisplay.classList.remove('low-time'); // Ensure urgency class is removed initially
      } else {
         console.error("Timer display not found during dashboard initialization!");
+     }
+     // Clear any stale scores from previous page loads (if any were hardcoded in HTML)
+     if (scoresContainer) {
+        scoresContainer.innerHTML = '';
+     } else {
+         console.error("Scores container not found during dashboard initialization!");
      }
     updateTimerDisplay(config.TIMER_DURATION); // Ensure initial display is set
 }
