@@ -1,9 +1,9 @@
 // Orchestrates the generation of victim groups using modular components.
 
-import * as ProfileGenerator from './profile_generator.js';
-import * as QuantityDeterminer from './quantity_determiner.js';
-import * as ValueAdjuster from './value_adjuster.js';
-import * as DescriptionGenerator from './description_generator.js';
+import * as ProfileGenerator from './victim_generation/profile_generator.js';
+import * as QuantityDeterminer from './victim_generation/quantity_determiner.js';
+import * as ValueAdjuster from './victim_generation/value_adjuster.js';
+import * as DescriptionGenerator from './victim_generation/description_generator.js';
 
 /**
  * Generates a complete "group" of victims, represented by a single profile object
