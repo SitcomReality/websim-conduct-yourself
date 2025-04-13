@@ -59,7 +59,7 @@ function getRandomInt(min, max) {
  * @param {Object} playerScores - Player scores, potentially used for biasing generation.
  * @returns {Object} - A generated victim profile.
  */
-export function generateVictimProfile(playerScores = {}) {
+export function generateBaseProfile(playerScores = {}) {
     const profile = {
         id: `victim_${Date.now()}_${Math.random().toString(16).slice(2)}`, // Unique enough
         quantity: 1, // Default quantity, can be changed by generateVictimGroup
@@ -135,102 +135,99 @@ export function generateVictimProfile(playerScores = {}) {
         profile.value_tags.ecological = Math.min(0, profile.value_tags.ecological -1);
     }
 
-
-    // Simple Description Prompt Generation
-    let healthDesc = (profile.health_status !== 'healthy' && profile.health_status !== 'n/a' && profile.health_status !== 'unknown') ? `${profile.health_status}` : "";
-    let attrDesc = profile.attributes.length > 0 ? getRandomElement(profile.attributes) : ""; // Pick one random attribute
-    let relationshipDesc = profile.relationship_to_player !== 'stranger' ? `your ${profile.relationship_to_player}` : "";
-
-    // Construct description based on available parts
-    let parts = [relationshipDesc, healthDesc, attrDesc, profile.sub_type || profile.type].filter(p => p !== ""); // Filter empty parts
-    profile.description_prompt = parts.join(" ");
-
-    // Post-processing adjustments (e.g., if family member, ensure higher emotional value)
-    if (profile.relationship_to_player === 'family' || profile.relationship_to_player === 'friend') {
-        profile.value_tags.emotional = Math.max(profile.value_tags.emotional, 7) + getRandomInt(0, 3);
-        // Update description specifically for relationships
-        profile.description_prompt = `your ${profile.attributes.includes('loved') ? 'beloved' : ''} ${profile.relationship_to_player} (${profile.sub_type || profile.type})`
-    }
-     if (profile.attributes.includes('endangered') || profile.attributes.includes('rare')) {
-        profile.value_tags.ecological = Math.max(profile.value_tags.ecological, 7) + getRandomInt(0, 3);
-    }
-    if (profile.sub_type === 'bomb') {
-         profile.description_prompt = "a ticking time bomb";
-    }
-
-
     return profile;
 }
 
 /**
- * Generates a "group" of victims. For now, this creates one profile
- * and sets its quantity, but could be expanded to return an array of profiles.
- * @param {Object} playerScores - Player scores for potential biasing.
- * @returns {Object} - A single victim profile object representing the group.
+ * Determines the quantity for a given victim profile.
+ * @param {Object} profile - Victim profile to determine quantity for.
+ * @returns {number} Quantity for the victim group.
  */
-export function generateVictimGroup(playerScores = {}) {
-    const groupProfile = generateVictimProfile(playerScores);
-
-    // Determine quantity (mostly 1, sometimes more for specific types)
+export function determineQuantity(profile) {
     let quantity = 1;
-    if (groupProfile.type === 'human' && (groupProfile.sub_type === 'adult' || groupProfile.sub_type === 'criminal')) {
+    if (profile.type === 'human' && (profile.sub_type === 'adult' || profile.sub_type === 'criminal')) {
         quantity = getRandomInt(1, 5); // Adults/criminals might appear in small groups
-    } else if (groupProfile.type === 'animal' && (groupProfile.sub_type === 'pigeon' || groupProfile.sub_type === 'rat')) {
+    } else if (profile.type === 'animal' && (profile.sub_type === 'pigeon' || profile.sub_type === 'rat')) {
         quantity = getRandomInt(3, 10); // Pests appear in groups
-    } else if (groupProfile.type === 'object' && groupProfile.sub_type === 'sentient_toaster') {
+    } else if (profile.type === 'object' && profile.sub_type === 'sentient_toaster') {
          quantity = getRandomInt(2, 5); // More toasters!
     }
      // Ensure single quantity for unique/abstract things or specific relationships
-     if (groupProfile.attributes.includes('unique') || groupProfile.attributes.includes('rare') || groupProfile.type === 'abstract_concept' || groupProfile.relationship_to_player !== 'stranger') { 
+     if (profile.attributes.includes('unique') || profile.attributes.includes('rare') || profile.type === 'abstract_concept' || profile.relationship_to_player !== 'stranger') { 
         quantity = 1;
      }
 
+    return quantity;
+}
 
-    groupProfile.quantity = quantity;
+/**
+ * Adjusts value_tags of a victim profile based on its attributes, relationships, etc.
+ * @param {Object} profile - Victim profile to adjust.
+ */
+export function adjustValues(profile) {
+    // Post-processing adjustments (e.g., if family member, ensure higher emotional value)
+    if (profile.relationship_to_player === 'family' || profile.relationship_to_player === 'friend') {
+        profile.value_tags.emotional = Math.max(profile.value_tags.emotional, 7) + getRandomInt(0, 3);
+    }
+    if (profile.attributes.includes('endangered') || profile.attributes.includes('rare')) {
+        profile.value_tags.ecological = Math.max(profile.value_tags.ecological, 7) + getRandomInt(0, 3);
+    }
+}
 
-    // Define relationshipDesc here based on the final groupProfile
-    let relationshipDesc = groupProfile.relationship_to_player !== 'stranger' ? `your ${groupProfile.relationship_to_player}` : "";
+/**
+ * Generates the final description prompt for a victim profile, including quantity.
+ * @param {Object} profile - Victim profile to generate description for.
+ * @returns {string} Description prompt for the victim group.
+ */
+export function generateDescription(profile) {
+    let relationshipDesc = profile.relationship_to_player !== 'stranger' ? `your ${profile.relationship_to_player}` : "";
+    let baseDesc = `${profile.sub_type || profile.type}`;
+    let words = baseDesc.split(' ');
+    let lastWordIndex = words.length - 1;
 
-    // Refine description prompt with quantity if > 1
-    if (groupProfile.quantity > 1) {
-        // Make plural (simple 's' addition, needs improvement for real plurals)
-        // Extract the core description generated by generateVictimProfile
-        let baseDesc = groupProfile.description_prompt;
-        // Basic pluralization: find the last word (likely the type/subtype) and add 's'
-        // This is very basic and won't work perfectly for all cases (e.g., child -> children)
-        let words = baseDesc.split(' ');
-        let lastWordIndex = words.length - 1;
-        // Avoid pluralizing already plural words or specific cases like 'money'
+    if (profile.quantity > 1) {
         if (words[lastWordIndex] && !words[lastWordIndex].endsWith('s') && words[lastWordIndex] !== 'money' && words[lastWordIndex] !== 'life' && words[lastWordIndex] !== 'hope' && words[lastWordIndex] !== 'bureaucracy') {
              words[lastWordIndex] += 's';
         }
-         groupProfile.description_prompt = `${groupProfile.quantity} ${words.join(' ')}`;
+        return `${profile.quantity} ${words.join(' ')}`;
     } else {
-         // Add "A single" or "One" or "The" for clarity if quantity is 1
-         let prefix = "";
-         // Determine prefix based on relationship or type
-         if (relationshipDesc) {
-            prefix = ""; // The description already includes "your ..."
-         } else if (groupProfile.type === 'abstract_concept') {
-             prefix = "The"; // "The concept of..."
-         } else {
-            // Default to "A" or "An" based on the first letter of the description
-            const firstChar = groupProfile.description_prompt.trim().toLowerCase()[0];
+        let prefix = "";
+        if (relationshipDesc) {
+            prefix = ""; 
+        } else if (profile.type === 'abstract_concept') {
+             prefix = "The"; 
+        } else {
+            const firstChar = baseDesc.trim().toLowerCase()[0];
             prefix = (['a', 'e', 'i', 'o', 'u'].includes(firstChar)) ? "An" : "A";
-         }
-
-          // Apply the prefix only if it's not empty
-         if (prefix) {
-            groupProfile.description_prompt = `${prefix} ${groupProfile.description_prompt}`;
-         }
+        }
+        if (prefix) {
+            return `${prefix} ${baseDesc}`;
+        } else {
+            return baseDesc;
+        }
     }
+}
 
-    // Add minor tweaks for specific cases after quantity adjustments
-     if (groupProfile.sub_type === 'pile_of_money') {
-         groupProfile.description_prompt = `A pile containing $${getRandomInt(1000, 100000)}`; // Overrides pluralization if needed
-     }
+/**
+ * Generates a complete "group" of victims, represented by a single profile object
+ * with properties like quantity, value_tags, and description_prompt fully populated.
+ *
+ * @param {Object} playerScores - Current player scores, used for potential generation biasing.
+ * @returns {Object} - A single victim profile object representing the generated group.
+ */
+export function generateVictimGroup(playerScores = {}) {
+    // 1. Generate the basic structure and initial attributes
+    const profile = generateBaseProfile(playerScores);
 
+    // 2. Determine the quantity for this group
+    profile.quantity = determineQuantity(profile);
 
-    console.log("Generated Victim Group:", groupProfile);
-    return groupProfile; // Return the single profile object representing the group
+    // 3. Adjust value_tags based on attributes, relationships, etc.
+    adjustValues(profile);
+
+    // 4. Generate the final description prompt, including quantity
+    profile.description_prompt = generateDescription(profile);
+
+    console.log("Generated Victim Group:", profile);
+    return profile;
 }

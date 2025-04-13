@@ -1,6 +1,6 @@
 // Generates the ethical dilemmas for each round by combining victim groups.
 
-import * as VictimGenerator from './victim_generator.js'; // Import the new victim generator
+import * as VictimGenerator from './victim_generator.js'; // Path remains the same
 
 let scenarioCounter = 0; // Simple counter for now
 
@@ -13,8 +13,10 @@ let scenarioCounter = 0; // Simple counter for now
 function areGroupsIdentical(groupA, groupB) {
     if (!groupA || !groupB) return false;
     // Simple check based on description prompt for now, could be more sophisticated
+    // Consider checking core properties like type/subtype/quantity if needed
     return groupA.description_prompt === groupB.description_prompt;
 }
+
 
 /**
  * Generates the next ethical dilemma scenario.
@@ -29,12 +31,12 @@ export function getNextScenario(playerScores) {
     // Example: If high Egoism, increase chance of 'family_member' appearing.
     // Example: If high Deep Ecology, increase chance of 'endangered' animals.
     // Example: If high Nihilism/Absurdism, increase chance of 'absurd' victims.
+    // (Some biasing is now handled within the victim generation modules)
 
     let trackAData, trackBData;
 
     // Generate victim groups until Track A and Track B are different
     do {
-        // For now, generate one group per track. Could be expanded later.
         // Pass player scores to potentially influence victim generation.
         trackAData = VictimGenerator.generateVictimGroup(playerScores);
         trackBData = VictimGenerator.generateVictimGroup(playerScores);
@@ -44,9 +46,6 @@ export function getNextScenario(playerScores) {
 
 
     // Structure the scenario - ensure track_a and track_b contain the generated group(s)
-    // NOTE: PhilosophyEngine expects track_a/track_b to be *either* a single victim profile object
-    // OR an array of victim profile objects. For simplicity now, we'll keep it as a single object.
-    // If generating multiple groups per track later, these would become arrays.
     return {
         id: `scenario_${scenarioCounter}`,
         track_a: trackAData, // Store the single generated group object
