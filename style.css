@@ -118,8 +118,6 @@ h1 {
     flex-grow: 1; /* Takes remaining vertical space */
     position: relative; /* Crucial for positioning children */
     overflow: hidden; /* Hide anything overflowing */
-    display: flex; /* Use flexbox for dashboard positioning */
-    flex-direction: column; /* Stack view and dashboard */
 }
 
 #trolley-interior {
@@ -132,40 +130,37 @@ h1 {
     background-size: contain; /* Fit the image entirely */
     background-repeat: no-repeat;
     background-position: center center;
-    z-index: 1; /* Behind windows but above background */
-    /* pointer-events: none; */ /* Allow clicking through if needed, maybe not */
+    z-index: 3; /* Above window images, below descriptions/windshield */
+    pointer-events: none; /* Allow clicks/hovers to pass through transparent areas */
 }
 
 .window-view {
     position: absolute;
-    z-index: 2; /* Above the background image */
-    background-color: rgba(40, 40, 40, 0.7); /* Slightly transparent dark background */
-    border: 1px solid #555;
-    display: flex;
-    flex-direction: column;
+    z-index: 2; /* Behind the background image */
     overflow: hidden;
     box-sizing: border-box; /* Include padding/border in size */
 }
 
-/* Positioning based on treollty.png (1344x1024) - Requires fine-tuning */
-/* These values depend heavily on how background-size: contain renders */
 #window-left {
-    top: 8%;
-    left: 4%;
-    width: 44%;
-    height: 68%;
+    top: 10%; /* Adjust as needed */
+    left: 5%;  /* Adjust as needed */
+    width: 43%; /* Adjust as needed */
+    height: 60%; /* Adjust as needed */
 }
 
 #window-right {
-    top: 8%;
-    right: 4%; /* Use right positioning */
-    width: 44%;
-    height: 68%;
+    top: 10%;  /* Adjust as needed */
+    right: 5%; /* Use right positioning */
+    width: 43%; /* Adjust as needed */
+    height: 60%; /* Adjust as needed */
 }
 
 .window-image {
-    flex-grow: 1; /* Take most space */
-    height: 80%; /* Explicit height for image area */
+    position: absolute; /* Fill the parent .window-view */
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
     background-color: #444; /* Placeholder color */
     display: flex;
     justify-content: center;
@@ -179,18 +174,31 @@ h1 {
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
-    border-bottom: 1px solid #555;
 }
 
 .window-description {
-    height: 20%; /* Remaining space for description */
+    position: absolute; /* Position independently */
+    z-index: 4; /* Above trolley interior, below windshield */
+    width: 43%; /* Match corresponding window width */
+    height: 18%; /* Space below the main window views */
+    bottom: 5%; /* Position near the bottom */
     color: #ccc;
     font-size: 0.8rem;
     text-align: center;
     padding: 5px;
     overflow-y: auto; /* Scroll if needed */
     box-sizing: border-box;
-    background-color: rgba(0, 0, 0, 0.3); /* Slightly darker background for text */
+    background-color: rgba(0, 0, 0, 0.7); /* Darker background for text */
+    border: 1px solid #555;
+    border-radius: 4px;
+}
+
+#desc-left {
+    left: 5%; /* Align with left window */
+}
+
+#desc-right {
+    right: 5%; /* Align with right window */
 }
 
 #dashboard {
@@ -200,10 +208,13 @@ h1 {
     display: flex;
     justify-content: space-between;
     align-items: center; /* Vertically align items */
-    position: relative; /* Needed for z-index and track indicator */
+    position: absolute; /* Position relative to game-container */
+    bottom: 0;        /* Stick to the bottom */
+    left: 0;
+    width: 100%;      /* Full width */
+    box-sizing: border-box; /* Include padding in width */
     z-index: 5; /* Above background, below windshield effects */
     flex-shrink: 0; /* Prevent dashboard from shrinking */
-    margin-top: auto; /* Push to bottom if using flexbox */
 }
 
 #timer {
@@ -272,10 +283,10 @@ h1 {
     top: 0;
     left: 0;
     width: 100%;
-    height: 100%; /* Cover entire view area */
+    height: calc(100% - 60px); /* Cover view area EXCLUDING dashboard height - adjust 60px if dashboard height changes */
     pointer-events: none; /* Allow interaction with elements behind */
     overflow: hidden;
-    z-index: 10; /* Ensure it's on top of windows and interior */
+    z-index: 10; /* Ensure it's on top of windows, interior, and descriptions */
 }
 
 #splat-effect {

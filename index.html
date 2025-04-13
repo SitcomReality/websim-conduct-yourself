@@ -38,17 +38,19 @@
              <!-- Trolley Interior Background -->
              <div id="trolley-interior"></div>
 
-             <!-- Window Overlays for Track Content -->
+             <!-- Window Image Containers (Behind Interior) -->
              <div class="window-view" id="window-left">
                  <div class="window-image" id="image-left">Left Image</div>
-                 <div class="window-description" id="desc-left"></div>
              </div>
              <div class="window-view" id="window-right">
                  <div class="window-image" id="image-right">Right Image</div>
-                 <div class="window-description" id="desc-right"></div>
              </div>
 
-             <!-- Windshield Effects (Must be above windows) -->
+             <!-- Window Description Containers (Below Interior View) -->
+             <div class="window-description" id="desc-left"></div>
+             <div class="window-description" id="desc-right"></div>
+
+             <!-- Windshield Effects (Must be above windows and interior) -->
              <div id="windshield">
                 <div id="splat-effect" class="hidden"></div>
                 <div id="wiper-arm">
