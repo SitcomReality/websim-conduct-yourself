@@ -1,5 +1,7 @@
 // Adjusts the value_tags of a given profile based on its properties.
 // Modifies the profile object directly.
+import { getRandomInt } from './utils.js'; 
+
 export function adjustValues(profile) {
     // Ensure value_tags exists
     if (!profile.value_tags) {
@@ -50,6 +52,13 @@ export function adjustValues(profile) {
     if (profile.sub_type === 'doctor') {
         profile.value_tags.societal = Math.max(profile.value_tags.societal, 8); // Ensure doctors are highly valued societally
     }
+    if (profile.sub_type === 'pile_of_money') { 
+        const moneyValue = parseInt(profile.description_prompt?.match(/\$(\d+)/)?.[1] || '0');
+        profile.value_tags.societal = Math.max(1, Math.min(10, Math.round(moneyValue / 10000))); // Scale societal value based on amount
+        profile.value_tags.emotional = 1;
+        profile.value_tags.absurdity = 2;
+    }
+
 
     // Ecological penalty for non-natural things
     if (profile.type === 'object' || profile.type === 'abstract_concept') {
