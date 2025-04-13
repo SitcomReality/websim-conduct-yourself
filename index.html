@@ -4,28 +4,46 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Conduct Yourself</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-            background-color: #f5f5f5;
+    <link rel="stylesheet" href="style.css">
+    <script type="importmap">
+      {
+        "imports": {
+
         }
-        h1 {
-            font-size: 3rem;
-            color: #333;
-            text-transform: uppercase;
-            letter-spacing: 0.2em;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
-        }
-    </style>
+      }
+    </script>
 </head>
 <body>
-    <h1>Conduct Yourself</h1>
+    <div id="game-container">
+        <header>
+            <h1>Conduct Yourself</h1>
+        </header>
+        <main id="trolley-view">
+            <div id="track-images">
+                <div class="track" id="track-a">
+                    <div class="image-placeholder">Track A Image</div>
+                </div>
+                <div class="track" id="track-b">
+                    <div class="image-placeholder">Track B Image</div>
+                </div>
+            </div>
+            <div id="dashboard">
+                 <div id="timer">30</div>
+                 <button id="switch-button">Switch Track</button>
+            </div>
+             <div id="windshield">
+                <div id="splat-effect" class="hidden"></div>
+                <div id="wiper"></div>
+            </div>
+        </main>
+         <footer>
+            <div id="philosophy-scores">
+                <!-- Scores will be dynamically added here -->
+            </div>
+        </footer>
+    </div>
+
+    <script type="module" src="main.js"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
 </html>
-
