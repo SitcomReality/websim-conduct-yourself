@@ -137,25 +137,28 @@ function calculateEcologicalValue(track) {
 function chosenTrackHasTag(track, tagName, tagValues) {
  // ... check if any victim group in the track has the specified tag/value ...
 }
-```
+
 **Directory Structure:**
 ```bash
 conduct-yourself/
 |-- index.html             # Main HTML file
 |-- style.css              # Main CSS file
-|-- main.js                # Main script, initializes game, manages loop
+|-- main.js                # Entry point, splash screen logic, initializes managers
 |-- config.js              # Game constants (timer duration, weights, API keys?)
 |-- modules/
 |   |-- ui/
 |   |   |-- dashboard.js   # Handles dashboard elements (button, timer, image displays)
-|   |   |-- effects.js     # Handles splat, wipers, zoom animations
+|   |   |-- effects.js     # Handles splat, wipers animations
+|   |   |-- view_manager.js # Handles updating visuals (trolley, windows, zoom, descriptions)
 |   |-- game_logic/
+|   |   |-- game_manager.js # Core game loop, state management, module coordination
 |   |   |-- scenario_generator.js # Logic for creating dilemmas
-|   |   |-- victim_generator.js   # Logic for creating victim profiles based on taxonomy
+|   |   |-- victim_generator.js   # (Not Implemented Yet) Logic for creating victim profiles based on taxonomy
 |   |   |-- philosophy_engine.js  # Calculates score updates
 |   |   |-- player_state.js       # Manages current track, scores, history
 |   |-- ai/
 |   |   |-- image_generator.js # Interface with websim.imageGen
 |   |   |-- scenario_adapter.js # (Optional) Use LLM to refine scenarios/prompts?
 |-- assets/                  # Store SVGs, etc. (if any)
+|   |-- trolley.png        # Trolley interior image
 |-- design.md              # This file
