@@ -10,6 +10,7 @@ import * as PhilosophyEngine from './modules/game_logic/philosophy_engine.js';
 const splashScreen = document.getElementById('splash-screen');
 const gameContainer = document.getElementById('game-container');
 const startGameButton = document.getElementById('start-game-button');
+const toggleImagesCheckbox = document.getElementById('toggle-images-checkbox');
 
 let currentScenario = null;
 let playerChoice = null;
@@ -18,6 +19,7 @@ let activeTrack = initialTrackSetting === 'RANDOM' ? (Math.random() < 0.5 ? 'A' 
 
 let gameInProgress = false;
 let roundStartTime = 0;
+let generateImages = true;
 
 // --- Functions ---
 
@@ -32,47 +34,57 @@ function updateTrackImages(scenario) {
 
     // Clear previous content and set descriptions
     imageA.style.backgroundImage = 'none';
-    imageA.textContent = "Generating...";
+    imageA.textContent = "";
     imageB.style.backgroundImage = 'none';
-    imageB.textContent = "Generating...";
+    imageB.textContent = "";
     descA.textContent = scenario.track_a.description_prompt;
     descB.textContent = scenario.track_b.description_prompt;
 
+    if (generateImages) {
+        // Set placeholder text while generating
+        imageA.textContent = "Generating...";
+        imageB.textContent = "Generating...";
 
-    // Request image generation
-    ImageGenerator.generate(scenario.track_a.description_prompt)
-      .then(url => {
-          // Check if the game is still running and the scenario is the current one
-          if (gameInProgress && currentScenario === scenario && url) {
-              imageA.style.backgroundImage = `url(${url})`;
-              imageA.textContent = '';
-          } else if (gameInProgress && currentScenario === scenario) {
-              imageA.textContent = "Image Failed";
-          }
-      })
-      .catch(error => {
-           console.error("Error generating image A:", error);
-            if (gameInProgress && currentScenario === scenario) {
-                imageA.textContent = "Image Error";
-           }
-      });
+        // Request image generation for Track A
+        ImageGenerator.generate(scenario.track_a.description_prompt)
+          .then(url => {
+              // Check if the game is still running and the scenario is the current one
+              if (gameInProgress && currentScenario === scenario && url) {
+                  imageA.style.backgroundImage = `url(${url})`;
+                  imageA.textContent = '';
+              } else if (gameInProgress && currentScenario === scenario) {
+                  imageA.textContent = "Image Failed";
+              }
+          })
+          .catch(error => {
+               console.error("Error generating image A:", error);
+                if (gameInProgress && currentScenario === scenario) {
+                    imageA.textContent = "Image Error";
+               }
+          });
 
-    ImageGenerator.generate(scenario.track_b.description_prompt)
-      .then(url => {
-          // Check if the game is still running and the scenario is the current one
-          if (gameInProgress && currentScenario === scenario && url) {
-              imageB.style.backgroundImage = `url(${url})`;
-              imageB.textContent = '';
-          } else if (gameInProgress && currentScenario === scenario) {
-               imageB.textContent = "Image Failed";
-          }
-      })
-      .catch(error => {
-           console.error("Error generating image B:", error);
-           if (gameInProgress && currentScenario === scenario) {
-               imageB.textContent = "Image Error";
-           }
-      });
+        // Request image generation for Track B
+        ImageGenerator.generate(scenario.track_b.description_prompt)
+          .then(url => {
+              // Check if the game is still running and the scenario is the current one
+              if (gameInProgress && currentScenario === scenario && url) {
+                  imageB.style.backgroundImage = `url(${url})`;
+                  imageB.textContent = '';
+              } else if (gameInProgress && currentScenario === scenario) {
+                   imageB.textContent = "Image Failed";
+              }
+          })
+          .catch(error => {
+               console.error("Error generating image B:", error);
+               if (gameInProgress && currentScenario === scenario) {
+                   imageB.textContent = "Image Error";
+               }
+          });
+    } else {
+        // If not generating images, show the description prompt in the image placeholder
+        imageA.textContent = `[Image Disabled]\n${scenario.track_a.description_prompt}`;
+        imageB.textContent = `[Image Disabled]\n${scenario.track_b.description_prompt}`;
+    }
 }
 
 function handlePlayerChoice(chosenTrackId) {
@@ -162,6 +174,11 @@ function endRound() {
 
 function startGame() {
     console.log("Conduct Yourself - Starting Game...");
+
+    // Read settings from splash screen *before* hiding it
+    generateImages = toggleImagesCheckbox.checked;
+    console.log(`Image Generation Enabled: ${generateImages}`);
+
     splashScreen.classList.add('hidden');
     gameContainer.classList.remove('hidden');
 
