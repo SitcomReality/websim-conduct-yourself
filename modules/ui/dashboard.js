@@ -1,4 +1,4 @@
-import { config } from '../../config';
+import { config } from 'config';
 
 let timerInterval = null;
 let timeLeft = 0;
