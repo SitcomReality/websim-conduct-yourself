@@ -2,7 +2,8 @@ import { config } from 'config';
 
 let timerInterval = null;
 let timeLeft = config.TIMER_DURATION; // Initialize with config value
-let timerCallback = null;
+let timeoutCallback = null; // Renamed from timerCallback for clarity
+let tickCallback = null; // Callback for each timer tick
 let switchCallback = null; // Will point to main.js:switchActiveTrack
 
 const timerDisplay = document.getElementById('timer');
@@ -19,9 +20,11 @@ const scoreDisplays = {
 };
 
 // Modified to accept an optional value for initialization
-function updateTimerDisplay(value = timeLeft) {
+export function updateTimerDisplay(value = timeLeft) {
     if (timerDisplay) {
-        timerDisplay.textContent = value;
+        // Ensure displayed value doesn't go below 0
+        const displayValue = Math.max(0, value);
+        timerDisplay.textContent = displayValue;
     }
     // Optional: Add visual urgency as time runs out
     if (value <= 5 && timerDisplay) {
@@ -35,28 +38,39 @@ function updateTimerDisplay(value = timeLeft) {
 
 function countdown() {
     timeLeft--;
-    updateTimerDisplay();
+    // Call tick callback BEFORE checking for timeout
+    if (tickCallback) {
+        tickCallback(timeLeft); // Pass current time left
+    }
+
+    // updateTimerDisplay is now called by tickCallback in main.js
+
     if (timeLeft <= 0) {
-        // stopTimer(); // Stop timer is called by handleTimeout now
-        if (timerCallback) {
-            timerCallback(); // Execute timeout callback (main.js:handleTimeout)
+        // Timer reaches zero
+        clearInterval(timerInterval); // Stop interval first
+        timerInterval = null;
+        if (timeoutCallback) {
+            timeoutCallback(); // Execute timeout callback (main.js:handleTimeout)
         }
-         // Don't stop interval here, let handleTimeout -> endRound manage state
-         clearInterval(timerInterval);
-         timerInterval = null;
     }
 }
 
-export function startTimer(duration, onTimeout) {
+export function startTimer(duration, onTimeout, onTick) {
     stopTimer(); // Clear any existing timer remnants (if any)
     timeLeft = duration;
-    timerCallback = onTimeout;
+    timeoutCallback = onTimeout;
+    tickCallback = onTick; // Store the tick callback
     if (switchButton) {
         switchButton.disabled = false; // Enable switching when round starts
     } else {
         console.warn("Switch button not found when trying to enable it in startTimer.");
     }
-    updateTimerDisplay(); // Display initial time immediately
+    // Initial display and tick call
+    updateTimerDisplay(timeLeft); // Display initial time immediately
+    if (tickCallback) {
+        tickCallback(timeLeft); // Call tick handler immediately for initial state (e.g., zoom)
+    }
+
     timerInterval = setInterval(countdown, 1000);
     console.log("Timer started with duration:", duration);
 }
@@ -64,6 +78,8 @@ export function startTimer(duration, onTimeout) {
 export function stopTimer() {
     clearInterval(timerInterval);
     timerInterval = null;
+    tickCallback = null; // Clear tick callback on stop
+    // timeoutCallback is not cleared here, it's used by handleTimeout
     if(timerDisplay) {
          timerDisplay.style.color = '#ff4d4d'; // Reset color on stop
          timerDisplay.style.transform = 'scale(1)'; // Reset scale
@@ -74,6 +90,11 @@ export function stopTimer() {
         console.warn("Switch button not found when trying to disable it in stopTimer.");
     }
     console.log("Timer stopped.");
+}
+
+// New function to get the current time left
+export function getTimeLeft() {
+    return timeLeft;
 }
 
 export function updateCurrentTrack(trackId) {

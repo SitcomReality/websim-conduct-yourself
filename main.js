@@ -12,6 +12,10 @@ const gameContainer = document.getElementById('game-container');
 const startGameButton = document.getElementById('start-game-button');
 const toggleImagesCheckbox = document.getElementById('toggle-images-checkbox');
 const trolleyInterior = document.getElementById('trolley-interior');
+const imageLeft = document.getElementById('image-left');
+const imageRight = document.getElementById('image-right');
+const descLeft = document.getElementById('desc-left');
+const descRight = document.getElementById('desc-right');
 
 let currentScenario = null;
 let activeTrack = '?'; // Track the trolley is currently heading towards
@@ -31,17 +35,56 @@ function setTrolleyFlipState() {
     }
 }
 
+// --- Zoom/Perspective Logic ---
+function updateWindowZoom(timeLeft, totalDuration) {
+    if (!gameInProgress || !imageLeft || !imageRight) return;
+
+    const progress = Math.max(0, Math.min(1, 1 - (timeLeft / totalDuration))); // Clamp progress between 0 and 1
+
+    // Ensure timeLeft doesn't go below 0 for calculation if timer overshoots
+    const clampedTimeLeft = Math.max(0, timeLeft);
+    const actualProgress = 1 - (clampedTimeLeft / totalDuration);
+
+    // Calculate base scale (zooms from 1x to 20x)
+    const baseScale = 1 + actualProgress * 19;
+
+    // Calculate additional horizontal stretch for the side view (e.g., stretches X by up to 4x extra at the end)
+    // Let's make side view zoom slightly less overall but stretch more
+    const activeScale = 1 + actualProgress * 19; // Full zoom towards active track
+    const sideScale = 1 + actualProgress * 10; // Less zoom overall for side track
+    const sideStretchX = 1 + actualProgress * 9; // Significant horizontal stretch for side track
+
+    const activeTransform = `scale(${activeScale})`;
+    // Apply base scale Y and stretched scale X
+    const sideTransform = `scaleX(${sideStretchX * sideScale}) scaleY(${sideScale})`;
+
+    if (activeTrack === 'A') {
+        // A is active (left window), B is side (right window)
+        imageLeft.style.transform = activeTransform;
+        imageRight.style.transform = sideTransform;
+    } else if (activeTrack === 'B') {
+        // B is active (right window), A is side (left window)
+        imageRight.style.transform = activeTransform;
+        imageLeft.style.transform = sideTransform;
+    } else {
+        // Reset if track is unknown (shouldn't happen during active game)
+        imageLeft.style.transform = 'scale(1)';
+        imageRight.style.transform = 'scale(1)';
+    }
+}
+
+function handleTimerTick(timeLeft) {
+    Dashboard.updateTimerDisplay(timeLeft);
+    updateWindowZoom(timeLeft, config.TIMER_DURATION);
+}
+
 function updateTrackViews(scenario) {
     if (gameContainer.classList.contains('hidden') || !scenario) return;
 
-    const imageLeft = document.getElementById('image-left');
-    const descLeft = document.getElementById('desc-left');
-    const imageRight = document.getElementById('image-right');
-    const descRight = document.getElementById('desc-right');
+    // Reset zoom immediately for new content
+    updateWindowZoom(config.TIMER_DURATION, config.TIMER_DURATION);
 
     // Determine which track data goes to which window
-    // If heading towards A (not flipped), A is left, B is right.
-    // If heading towards B (flipped), B is left, A is right.
     // Let's *always* put Track A on the left description/image and Track B on the right.
     // The flip state handles the visual perspective.
 
@@ -61,26 +104,27 @@ function updateTrackViews(scenario) {
         if (generateImages) {
             imageLeft.textContent = "Generating...";
             ImageGenerator.generate(trackAData.description_prompt)
-              .then(url => {
-                  if (gameInProgress && currentScenario === scenario && url) {
-                      imageLeft.style.backgroundImage = `url(${url})`;
-                      imageLeft.textContent = '';
-                  } else if (gameInProgress && currentScenario === scenario) {
-                      imageLeft.textContent = "Image Failed";
-                  }
-              })
-              .catch(error => {
-                   console.error("Error generating image for left window (Track A):", error);
-                    if (gameInProgress && currentScenario === scenario) {
+                .then(url => {
+                    // Check if the game is still in progress AND this scenario is still the current one
+                    if (gameInProgress && currentScenario && currentScenario.id === scenario.id && url) {
+                        imageLeft.style.backgroundImage = `url(${url})`;
+                        imageLeft.textContent = '';
+                    } else if (gameInProgress && currentScenario && currentScenario.id === scenario.id) {
+                        imageLeft.textContent = "Image Failed";
+                    }
+                })
+                .catch(error => {
+                    console.error("Error generating image for left window (Track A):", error);
+                    if (gameInProgress && currentScenario && currentScenario.id === scenario.id) {
                         imageLeft.textContent = "Image Error";
-                   }
-              });
+                    }
+                });
         } else {
             imageLeft.textContent = `[Image Disabled]\nTrack A: ${trackAData.description_prompt}`;
         }
     } else {
-         descLeft.textContent = "Error: Missing Track A data";
-         imageLeft.textContent = "Error";
+        descLeft.textContent = "Error: Missing Track A data";
+        imageLeft.textContent = "Error";
     }
 
     // Update Right Window (Track B)
@@ -89,26 +133,26 @@ function updateTrackViews(scenario) {
         if (generateImages) {
             imageRight.textContent = "Generating...";
             ImageGenerator.generate(trackBData.description_prompt)
-              .then(url => {
-                  if (gameInProgress && currentScenario === scenario && url) {
-                      imageRight.style.backgroundImage = `url(${url})`;
-                      imageRight.textContent = '';
-                  } else if (gameInProgress && currentScenario === scenario) {
-                       imageRight.textContent = "Image Failed";
-                  }
-              })
-              .catch(error => {
-                   console.error("Error generating image for right window (Track B):", error);
-                   if (gameInProgress && currentScenario === scenario) {
-                       imageRight.textContent = "Image Error";
-                   }
-              });
+                .then(url => {
+                    if (gameInProgress && currentScenario && currentScenario.id === scenario.id && url) {
+                        imageRight.style.backgroundImage = `url(${url})`;
+                        imageRight.textContent = '';
+                    } else if (gameInProgress && currentScenario && currentScenario.id === scenario.id) {
+                        imageRight.textContent = "Image Failed";
+                    }
+                })
+                .catch(error => {
+                    console.error("Error generating image for right window (Track B):", error);
+                    if (gameInProgress && currentScenario && currentScenario.id === scenario.id) {
+                        imageRight.textContent = "Image Error";
+                    }
+                });
         } else {
-             imageRight.textContent = `[Image Disabled]\nTrack B: ${trackBData.description_prompt}`;
+            imageRight.textContent = `[Image Disabled]\nTrack B: ${trackBData.description_prompt}`;
         }
     } else {
-         descRight.textContent = "Error: Missing Track B data";
-         imageRight.textContent = "Error";
+        descRight.textContent = "Error: Missing Track B data";
+        imageRight.textContent = "Error";
     }
 }
 
@@ -121,14 +165,15 @@ function switchActiveTrack(targetTrack) {
     activeTrack = targetTrack;
     Dashboard.updateCurrentTrack(activeTrack);
     setTrolleyFlipState();
-    // No need to update views here as the content (A/B) remains in the same window, only perspective changes
-    // updateTrackViews(currentScenario); // Re-enable if views should change content based on active track
+    // Update zoom immediately on track switch
+    const timeLeft = Dashboard.getTimeLeft(); // Get current time from dashboard
+    updateWindowZoom(timeLeft, config.TIMER_DURATION);
 }
 
 function handleTimeout() {
     if (!gameInProgress) return;
     console.log("Time ran out! Final decision locked.");
-    Dashboard.stopTimer();
+    Dashboard.stopTimer(); // Stop the timer and associated ticks
     endRound(roundStartTrack); // Pass the track we started the round on
 }
 
@@ -152,18 +197,18 @@ function startRound() {
     currentScenario = ScenarioGenerator.getNextScenario(PlayerState.getScores());
 
     // Update views *before* starting the timer
-    updateTrackViews(currentScenario);
+    updateTrackViews(currentScenario); // This also resets zoom
 
-    // Record start time and start the timer
+    // Record start time and start the timer, passing the tick handler
     roundStartTime = Date.now();
-    Dashboard.startTimer(config.TIMER_DURATION, handleTimeout);
+    Dashboard.startTimer(config.TIMER_DURATION, handleTimeout, handleTimerTick);
 }
 
-// Modified: Now only called by handleTimeout
+// Called only by handleTimeout
 function endRound(initialTrackId) {
     if (!gameInProgress) return; // Should technically be true if called by timeout
     gameInProgress = false; // Stop further interactions for this round
-    // Timer is already stopped by handleTimeout
+    // Timer is already stopped by handleTimeout (which calls Dashboard.stopTimer)
     console.log("Ending round...");
 
     const chosenTrackId = activeTrack; // The final track when timer ended
@@ -172,6 +217,8 @@ function endRound(initialTrackId) {
 
     if (!currentScenario || !currentScenario.track_a || !currentScenario.track_b) {
         console.error("Scenario data missing in endRound. Aborting round end logic.");
+        // Reset zoom state before attempting next round
+        updateWindowZoom(config.TIMER_DURATION, config.TIMER_DURATION);
         setTimeout(startRound, 1500);
         return;
     }
@@ -187,7 +234,6 @@ function endRound(initialTrackId) {
         chosenTrackId,
         initialTrackId, // Pass the track the round started on
         currentScenario,
-        // hesitationTime, // No longer relevant here
         didSwitch,
         timerRanOut // Always true
     );
@@ -200,6 +246,8 @@ function endRound(initialTrackId) {
     setTimeout(() => {
         Effects.triggerWipe(() => {
             // Start next round after wipe animation finishes
+            // Reset zoom for the brief moment before the next round starts drawing
+            updateWindowZoom(config.TIMER_DURATION, config.TIMER_DURATION);
             setTimeout(startRound, 500);
         });
     }, 300); // Delay between splat and wipe
@@ -218,6 +266,9 @@ function startGame() {
     Effects.resetWiper(); // Ensure wiper is in start position
     activeTrack = '?'; // Reset active track before first round starts
 
+    // Reset zoom state before first round
+    updateWindowZoom(config.TIMER_DURATION, config.TIMER_DURATION);
+
     // Short delay before starting the first round to allow UI to settle
     setTimeout(() => {
         startRound();
@@ -232,14 +283,19 @@ document.addEventListener('DOMContentLoaded', () => {
         console.error("Start game button not found!");
     }
     // Pre-initialize dashboard display elements if they exist, even if game hasn't started
-     if (Dashboard && Dashboard.updateScoreDisplay) {
-         Dashboard.updateScoreDisplay(PlayerState.getScores()); // Show initial zero scores
-     }
-     if (Dashboard && Dashboard.updateCurrentTrack) {
-         Dashboard.updateCurrentTrack('?'); // Show placeholder track initially
-     }
-      if (Dashboard && Dashboard.updateTimerDisplay) {
-         // Display initial timer value from config
-         Dashboard.updateTimerDisplay(config.TIMER_DURATION);
-     }
+    if (Dashboard && Dashboard.updateScoreDisplay) {
+        Dashboard.updateScoreDisplay(PlayerState.getScores()); // Show initial zero scores
+    }
+    if (Dashboard && Dashboard.updateCurrentTrack) {
+        Dashboard.updateCurrentTrack('?'); // Show placeholder track initially
+    }
+    if (Dashboard && Dashboard.updateTimerDisplay) {
+        // Display initial timer value from config
+        Dashboard.updateTimerDisplay(config.TIMER_DURATION);
+    }
+    // Reset initial zoom on load
+    if (imageLeft && imageRight) {
+        imageLeft.style.transform = 'scale(1)';
+        imageRight.style.transform = 'scale(1)';
+    }
 });
