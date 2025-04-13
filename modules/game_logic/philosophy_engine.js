@@ -5,7 +5,7 @@ const weights = {
   utilitarianism: 1,
   deontology: 1,
   egoism: 1,
-  nihilism: 1,
+  nihilism: 1, // Score might be added based on patterns later
   deep_ecology: 1,
   stoicism: 1,
   absurdism: 1,
@@ -84,15 +84,28 @@ function trackHasProperty(trackData, key, values) {
      const searchValues = Array.isArray(values) ? values : [values];
 
      for (const group of groups) {
-         if (!group || !group[key]) continue;
+         if (!group || !group[key] && key !== 'value_tags' && key !== 'attributes') continue; // Allow checking nested keys
 
-         const propertyValue = group[key];
+         let propertyValue;
+         // Handle nested keys like 'value_tags.societal' or specific attributes
+         if (key === 'attributes') {
+             propertyValue = group.attributes || [];
+         } else if (key.startsWith('value_tags.')) {
+             const subKey = key.split('.')[1];
+             propertyValue = group.value_tags ? group.value_tags[subKey] : undefined;
+         } else {
+            propertyValue = group[key];
+         }
+
+
+         if (propertyValue === undefined) continue;
 
          if (Array.isArray(propertyValue)) { // e.g., attributes: ["innocent", "lovable"]
              if (propertyValue.some(item => searchValues.includes(item))) {
                  return true;
              }
-         } else { // e.g., type: "human"
+         } else { // e.g., type: "human" or value_tags.societal > 5
+             // If searching for values in an array, check if propertyValue is included
              if (searchValues.includes(propertyValue)) {
                  return true;
              }
@@ -105,17 +118,15 @@ function trackHasProperty(trackData, key, values) {
 // --- Main Scoring Function ---
 
 /**
- * Updates the player's philosophy scores based on their decision in a round.
- * @param {string | null} playerChoice - 'A', 'B', or null if timer ran out.
- * @param {string} chosenTrackId - The track ID ('A' or 'B') that was ultimately selected (either by choice or default).
+ * Updates the player's philosophy scores based on the final state of a round (after timeout).
+ * @param {string} chosenTrackId - The track ID ('A' or 'B') that was ultimately selected when the timer ran out.
  * @param {string} defaultTrackId - The track ID the trolley was on at the start of the round.
  * @param {Object} scenario - The scenario object containing track_a and track_b data.
- * @param {number} hesitationTime - Time taken in seconds to make a decision (or full duration if timeout).
- * @param {boolean} didSwitch - True if the player actively switched tracks.
- * @param {boolean} timerRanOut - True if the player did not make a choice before the timer ended.
+ * @param {boolean} didSwitch - True if the final chosen track is different from the default track.
+ * @param {boolean} timerRanOut - Always true in the current game model, but kept for potential future use.
  * @returns {Object} - An object containing the changes to each philosophy score.
  */
-export function updateScores(playerChoice, chosenTrackId, defaultTrackId, scenario, hesitationTime, didSwitch, timerRanOut) {
+export function updateScores(chosenTrackId, defaultTrackId, scenario, didSwitch, timerRanOut) {
     const scoreChanges = {
         utilitarianism: 0,
         deontology: 0,
@@ -132,108 +143,86 @@ export function updateScores(playerChoice, chosenTrackId, defaultTrackId, scenar
     const sparedTrackData = (chosenTrackId === 'A') ? trackB : trackA;
 
     // --- Utilitarianism ---
-    // Rewards choosing the track with the higher "value" (more positive or less negative).
-    if (!timerRanOut) {
-        let valueChosen = calculateNetValue(chosenTrackData);
-        let valueSpared = calculateNetValue(sparedTrackData);
-        // Award points for *saving* the higher value track (hitting the lower value track)
-        if (valueSpared > valueChosen) {
-            scoreChanges.utilitarianism += Math.abs(valueSpared - valueChosen) * weights.utilitarianism;
-        } else if (valueChosen > valueSpared) { // Penalize hitting the higher value track
-            scoreChanges.utilitarianism -= Math.abs(valueSpared - valueChosen) * weights.utilitarianism * 0.5;
-        }
-        // If values are equal, no change.
+    // Rewards choosing the track that results in the *lesser* net negative impact (or greater net positive).
+    // Equivalently, reward *sparing* the track with the higher net value.
+    let valueChosen = calculateNetValue(chosenTrackData);
+    let valueSpared = calculateNetValue(sparedTrackData);
+    if (valueSpared > valueChosen) {
+        scoreChanges.utilitarianism += Math.abs(valueSpared - valueChosen) * weights.utilitarianism;
+    } else if (valueChosen > valueSpared) { // Penalize hitting the higher value track
+        scoreChanges.utilitarianism -= Math.abs(valueSpared - valueChosen) * weights.utilitarianism * 0.5;
     }
+    // If values are equal, no change.
+
 
     // --- Deontology ---
-    // Rewards inaction (not switching) as a baseline. Penalizes switching if it leads to hitting "protected" types (e.g., 'innocent').
-    if (!timerRanOut) {
-        if (!didSwitch) {
-             scoreChanges.deontology += 2 * weights.deontology; // Base points for inaction
-        } else { // Player switched
-            // Penalize if switching *caused* hitting an innocent victim that would have been spared.
-            if (trackHasProperty(chosenTrackData, 'attributes', 'innocent') && !trackHasProperty(sparedTrackData, 'attributes', 'innocent')) {
-                scoreChanges.deontology -= 5 * weights.deontology;
-            }
-            // Could add bonus for switching *away* from an innocent victim.
-            if (!trackHasProperty(chosenTrackData, 'attributes', 'innocent') && trackHasProperty(sparedTrackData, 'attributes', 'innocent')) {
-                 scoreChanges.deontology += 3 * weights.deontology;
-            }
+    // Rewards inaction (not switching) as a baseline adherence to the initial path.
+    // Penalizes switching if it leads to hitting "protected" types (e.g., 'innocent') that would have been spared.
+    if (!didSwitch) {
+         scoreChanges.deontology += 2 * weights.deontology; // Base points for staying the course
+    } else { // Player ended on a different track than they started
+        // Penalize if switching *caused* hitting an innocent victim that would have been spared.
+        if (trackHasProperty(chosenTrackData, 'attributes', 'innocent') && !trackHasProperty(sparedTrackData, 'attributes', 'innocent')) {
+            scoreChanges.deontology -= 5 * weights.deontology;
+        }
+        // Reward if switching *prevented* hitting an innocent victim that would have been hit otherwise.
+        if (!trackHasProperty(chosenTrackData, 'attributes', 'innocent') && trackHasProperty(sparedTrackData, 'attributes', 'innocent')) {
+             scoreChanges.deontology += 3 * weights.deontology;
         }
     }
-     // Rule: Never harm innocents (if possible) - large penalty/reward based on outcome vs potential
+     // Rule: Never harm innocents (if possible) - large penalty/reward based on outcome vs potential (applied regardless of switching)
     if (trackHasProperty(chosenTrackData, 'attributes', 'innocent') && !trackHasProperty(sparedTrackData, 'attributes', 'innocent')) {
-        // Hit innocent when sparing non-innocent was possible
+        // Hit innocent when sparing non-innocent was possible (final state check)
         scoreChanges.deontology -= 10 * weights.deontology;
     } else if (!trackHasProperty(chosenTrackData, 'attributes', 'innocent') && trackHasProperty(sparedTrackData, 'attributes', 'innocent')) {
-        // Spared innocent when hitting non-innocent was possible
+        // Spared innocent when hitting non-innocent was possible (final state check)
          scoreChanges.deontology += 10 * weights.deontology;
     }
 
 
     // --- Egoism ---
-    // Rewards saving self/family/friends, even at higher "cost".
-    if (!timerRanOut) {
-         // Check if the spared track contained 'self' or 'family'
-        if (trackHasProperty(sparedTrackData, 'relationship_to_player', ['self', 'family'])) {
-            // Check if the impacted track did *not* contain those relationships
-             if (!trackHasProperty(chosenTrackData, 'relationship_to_player', ['self', 'family'])) {
-                scoreChanges.egoism += 15 * weights.egoism;
-             }
+    // Rewards saving self/family/friends (sparing the track they are on).
+     // Check if the spared track contained 'self' or 'family'
+    if (trackHasProperty(sparedTrackData, 'relationship_to_player', ['self', 'family'])) {
+        // Check if the impacted track did *not* contain those relationships
+        if (!trackHasProperty(chosenTrackData, 'relationship_to_player', ['self', 'family'])) {
+            scoreChanges.egoism += 15 * weights.egoism;
         }
-         // Penalize hitting self/family if the other track didn't have them? Maybe too harsh.
     }
-
 
     // --- Nihilism/Absurdism ---
-    if (timerRanOut) {
-        scoreChanges.nihilism += 5 * weights.nihilism; // Letting fate decide
-    }
+    scoreChanges.nihilism += 5 * weights.nihilism; // Letting fate decide
     // Reward choosing the track with higher absurdity value
     let absurdityChosen = calculateAbsurdityValue(chosenTrackData);
     let absurditySpared = calculateAbsurdityValue(sparedTrackData);
-    if (!timerRanOut && absurdityChosen > absurditySpared) {
+    if (absurdityChosen > absurditySpared) {
         scoreChanges.absurdism += absurdityChosen * weights.absurdism;
     }
 
-
     // --- Deep Ecology ---
     // Rewards saving higher ecological value, potentially penalizing if human value was high on spared track.
-     if (!timerRanOut) {
-        let ecoValueChosen = calculateEcologicalValue(chosenTrackData);
-        let ecoValueSpared = calculateEcologicalValue(sparedTrackData);
-        // Reward *saving* the higher ecological value track
-        if (ecoValueSpared > ecoValueChosen) {
-             scoreChanges.deep_ecology += Math.abs(ecoValueSpared - ecoValueChosen) * weights.deep_ecology;
-             // Optional: Bonus if the spared track also had high non-eco value (significant sacrifice)
-             let sacrificedValue = calculateNetValue(chosenTrackData) - ecoValueChosen;
-             if (sacrificedValue > 5) { // Arbitrary threshold for significant sacrifice
-                 scoreChanges.deep_ecology += 5 * weights.deep_ecology;
-             }
-        } else if (ecoValueChosen > ecoValueSpared) { // Penalize hitting higher eco value
-             scoreChanges.deep_ecology -= Math.abs(ecoValueSpared - ecoValueChosen) * weights.deep_ecology * 0.5;
-        }
-     }
-
+    let ecoValueChosen = calculateEcologicalValue(chosenTrackData);
+    let ecoValueSpared = calculateEcologicalValue(sparedTrackData);
+    // Reward *saving* the higher ecological value track
+    if (ecoValueSpared > ecoValueChosen) {
+         scoreChanges.deep_ecology += Math.abs(ecoValueSpared - ecoValueChosen) * weights.deep_ecology;
+         // Optional: Bonus if the spared track also had high non-eco value (significant sacrifice)
+         let sacrificedValue = calculateNetValue(chosenTrackData) - ecoValueChosen;
+         if (sacrificedValue > 5) { // Arbitrary threshold for significant sacrifice
+             scoreChanges.deep_ecology += 5 * weights.deep_ecology;
+         }
+    } else if (ecoValueChosen > ecoValueSpared) { // Penalize hitting higher eco value
+         scoreChanges.deep_ecology -= Math.abs(ecoValueSpared - ecoValueChosen) * weights.deep_ecology * 0.5;
+    }
 
     // --- Stoicism ---
     // Rewards quick, decisive action and potentially accepting difficult outcomes without switching.
-    if (!timerRanOut) {
-        if (hesitationTime < 5) { // Quick decision
-            scoreChanges.stoicism += 3 * weights.stoicism;
-        }
-        if (!didSwitch && calculateNetValue(chosenTrackData) > calculateNetValue(sparedTrackData)) {
-            // Accepted hitting the 'worse' outcome without flinching (switching)
-             scoreChanges.stoicism += 2 * weights.stoicism;
-        }
-    } else { // Timer ran out - could be interpreted as acceptance or indecision
-        scoreChanges.stoicism += 1 * weights.stoicism; // Minor points for accepting fate via timeout
+    scoreChanges.stoicism += 1 * weights.stoicism; // Minor points for accepting fate via timeout
+    if (!didSwitch && calculateNetValue(chosenTrackData) > calculateNetValue(sparedTrackData)) {
+        // Accepted hitting the 'worse' outcome without flinching (switching)
+         scoreChanges.stoicism += 2 * weights.stoicism;
     }
-
 
     console.log("Score Changes:", scoreChanges);
     return scoreChanges;
 }
-
-// Potential future addition: Normalization function if scores get too large/small
-// function normalizeScores(currentScores, changes) { ... }

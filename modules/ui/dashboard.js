@@ -1,9 +1,9 @@
 import { config } from 'config';
 
 let timerInterval = null;
-let timeLeft = 0;
+let timeLeft = config.TIMER_DURATION; // Initialize with config value
 let timerCallback = null;
-let switchCallback = null;
+let switchCallback = null; // Will point to main.js:switchActiveTrack
 
 const timerDisplay = document.getElementById('timer');
 const switchButton = document.getElementById('switch-button');
@@ -18,12 +18,13 @@ const scoreDisplays = {
     absurdism: document.getElementById('score-absurdism'),
 };
 
-function updateTimerDisplay() {
+// Modified to accept an optional value for initialization
+function updateTimerDisplay(value = timeLeft) {
     if (timerDisplay) {
-        timerDisplay.textContent = timeLeft;
+        timerDisplay.textContent = value;
     }
     // Optional: Add visual urgency as time runs out
-    if (timeLeft <= 5 && timerDisplay) {
+    if (value <= 5 && timerDisplay) {
         timerDisplay.style.color = '#ff0000'; // Intense red
         timerDisplay.style.transform = 'scale(1.1)';
     } else if(timerDisplay) {
@@ -36,19 +37,22 @@ function countdown() {
     timeLeft--;
     updateTimerDisplay();
     if (timeLeft <= 0) {
-        stopTimer();
+        // stopTimer(); // Stop timer is called by handleTimeout now
         if (timerCallback) {
-            timerCallback(); // Execute timeout callback
+            timerCallback(); // Execute timeout callback (main.js:handleTimeout)
         }
+         // Don't stop interval here, let handleTimeout -> endRound manage state
+         clearInterval(timerInterval);
+         timerInterval = null;
     }
 }
 
 export function startTimer(duration, onTimeout) {
-    stopTimer(); // Clear any existing timer
+    stopTimer(); // Clear any existing timer remnants (if any)
     timeLeft = duration;
     timerCallback = onTimeout;
     if (switchButton) {
-        switchButton.disabled = false; // Ensure button is enabled when timer starts
+        switchButton.disabled = false; // Enable switching when round starts
     } else {
         console.warn("Switch button not found when trying to enable it in startTimer.");
     }
@@ -72,14 +76,6 @@ export function stopTimer() {
     console.log("Timer stopped.");
 }
 
-export function getElapsedTime() {
-    // Return the actual elapsed time, not just the remaining time subtracted from duration
-    // This requires tracking the start time, which is now done in main.js
-    // This function might be less useful now, main.js calculates hesitationTime directly.
-    // Keeping it simple: return duration - timeLeft, assuming timer wasn't stopped early by choice.
-    return config.TIMER_DURATION - Math.max(0, timeLeft);
-}
-
 export function updateCurrentTrack(trackId) {
     if (currentTrackDisplay) {
         currentTrackDisplay.textContent = trackId;
@@ -94,16 +90,17 @@ export function updateScoreDisplay(scores) {
     }
 }
 
-export function init(onSwitch) {
+export function init(onSwitch) { // onSwitch is main.js:switchActiveTrack
     switchCallback = onSwitch;
     if (switchButton) {
         switchButton.addEventListener('click', () => {
-             // Determine which track the player is switching *to*
-             const currentTrack = currentTrackDisplay?.textContent || 'A'; // Default to A if not found
-             const targetTrack = (currentTrack === 'A') ? 'B' : 'A';
-            console.log(`Switch button clicked. Current: ${currentTrack}, Target: ${targetTrack}`);
+             // Determine which track the player wants to switch *to*
+             const currentTrack = currentTrackDisplay?.textContent || 'A'; // Get current track
+             const targetTrack = (currentTrack === 'A') ? 'B' : 'A'; // Calculate the other track
+            console.log(`Switch button clicked. Current: ${currentTrack}, Requesting switch to: ${targetTrack}`);
             if (switchCallback) {
-                switchCallback(targetTrack); // Pass the track they are choosing
+                // Call the main logic handler, passing the INTENDED target track
+                switchCallback(targetTrack);
             }
         });
          switchButton.disabled = true; // Initially disabled until round starts via startTimer
@@ -116,5 +113,5 @@ export function init(onSwitch) {
      } else {
         console.error("Timer display not found during dashboard initialization!");
      }
-    // updateTimerDisplay(); // Call this in startGame or startRound instead
+    updateTimerDisplay(config.TIMER_DURATION); // Ensure initial display is set
 }

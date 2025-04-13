@@ -14,14 +14,22 @@ const toggleImagesCheckbox = document.getElementById('toggle-images-checkbox');
 const trolleyInterior = document.getElementById('trolley-interior');
 
 let currentScenario = null;
-let playerChoice = null;
-let activeTrack = config.INITIAL_TRACK === 'RANDOM' ? (Math.random() < 0.5 ? 'A' : 'B') : config.INITIAL_TRACK;
-
+let activeTrack = '?'; // Track the trolley is currently heading towards
+let roundStartTrack = '?'; // Track the trolley was heading towards at the start of the round
 let gameInProgress = false;
 let roundStartTime = 0;
 let generateImages = true;
 
 // --- Functions ---
+
+function setTrolleyFlipState() {
+    if (!trolleyInterior) return;
+    if (activeTrack === 'B') {
+        trolleyInterior.classList.add('flipped');
+    } else {
+        trolleyInterior.classList.remove('flipped');
+    }
+}
 
 function updateTrackViews(scenario) {
     if (gameContainer.classList.contains('hidden') || !scenario) return;
@@ -31,8 +39,14 @@ function updateTrackViews(scenario) {
     const imageRight = document.getElementById('image-right');
     const descRight = document.getElementById('desc-right');
 
-    const primaryTrackData = (activeTrack === 'A') ? scenario.track_a : scenario.track_b;
-    const secondaryTrackData = (activeTrack === 'A') ? scenario.track_b : scenario.track_a;
+    // Determine which track data goes to which window
+    // If heading towards A (not flipped), A is left, B is right.
+    // If heading towards B (flipped), B is left, A is right.
+    // Let's *always* put Track A on the left description/image and Track B on the right.
+    // The flip state handles the visual perspective.
+
+    const trackAData = scenario.track_a;
+    const trackBData = scenario.track_b;
 
     imageLeft.style.backgroundImage = 'none';
     imageLeft.textContent = "";
@@ -41,11 +55,12 @@ function updateTrackViews(scenario) {
     imageRight.textContent = "";
     descRight.textContent = "";
 
-    if (primaryTrackData) {
-        descLeft.textContent = primaryTrackData.description_prompt;
+    // Update Left Window (Track A)
+    if (trackAData) {
+        descLeft.textContent = `Track A: ${trackAData.description_prompt}`;
         if (generateImages) {
             imageLeft.textContent = "Generating...";
-            ImageGenerator.generate(primaryTrackData.description_prompt)
+            ImageGenerator.generate(trackAData.description_prompt)
               .then(url => {
                   if (gameInProgress && currentScenario === scenario && url) {
                       imageLeft.style.backgroundImage = `url(${url})`;
@@ -55,24 +70,25 @@ function updateTrackViews(scenario) {
                   }
               })
               .catch(error => {
-                   console.error("Error generating image for left window:", error);
+                   console.error("Error generating image for left window (Track A):", error);
                     if (gameInProgress && currentScenario === scenario) {
                         imageLeft.textContent = "Image Error";
                    }
               });
         } else {
-            imageLeft.textContent = `[Image Disabled]\n${primaryTrackData.description_prompt}`;
+            imageLeft.textContent = `[Image Disabled]\nTrack A: ${trackAData.description_prompt}`;
         }
     } else {
-         descLeft.textContent = "Error: Missing track data";
+         descLeft.textContent = "Error: Missing Track A data";
          imageLeft.textContent = "Error";
     }
 
-    if (secondaryTrackData) {
-        descRight.textContent = secondaryTrackData.description_prompt;
+    // Update Right Window (Track B)
+    if (trackBData) {
+        descRight.textContent = `Track B: ${trackBData.description_prompt}`;
         if (generateImages) {
             imageRight.textContent = "Generating...";
-            ImageGenerator.generate(secondaryTrackData.description_prompt)
+            ImageGenerator.generate(trackBData.description_prompt)
               .then(url => {
                   if (gameInProgress && currentScenario === scenario && url) {
                       imageRight.style.backgroundImage = `url(${url})`;
@@ -82,50 +98,56 @@ function updateTrackViews(scenario) {
                   }
               })
               .catch(error => {
-                   console.error("Error generating image for right window:", error);
+                   console.error("Error generating image for right window (Track B):", error);
                    if (gameInProgress && currentScenario === scenario) {
                        imageRight.textContent = "Image Error";
                    }
               });
         } else {
-             imageRight.textContent = `[Image Disabled]\n${secondaryTrackData.description_prompt}`;
+             imageRight.textContent = `[Image Disabled]\nTrack B: ${trackBData.description_prompt}`;
         }
     } else {
-         descRight.textContent = "Error: Missing track data";
+         descRight.textContent = "Error: Missing Track B data";
          imageRight.textContent = "Error";
     }
 }
 
-function handlePlayerSwitch(targetTrackChoice) {
+// Renamed from handlePlayerSwitch - now only changes the target track
+function switchActiveTrack(targetTrack) {
     if (!gameInProgress) return;
-    console.log(`Player switched, targeting track: ${targetTrackChoice}`);
-    playerChoice = targetTrackChoice;
-    Dashboard.stopTimer();
-    endRound();
+    if (activeTrack === targetTrack) return; // No change if already on target
+
+    console.log(`Player switching track from ${activeTrack} to ${targetTrack}`);
+    activeTrack = targetTrack;
+    Dashboard.updateCurrentTrack(activeTrack);
+    setTrolleyFlipState();
+    // No need to update views here as the content (A/B) remains in the same window, only perspective changes
+    // updateTrackViews(currentScenario); // Re-enable if views should change content based on active track
 }
 
 function handleTimeout() {
     if (!gameInProgress) return;
-    console.log("Time ran out! Staying on original track.");
-    playerChoice = null;
+    console.log("Time ran out! Final decision locked.");
     Dashboard.stopTimer();
-    endRound();
+    endRound(roundStartTrack); // Pass the track we started the round on
 }
 
 function startRound() {
     console.log("Starting new round...");
     gameInProgress = true;
-    playerChoice = null;
     Effects.resetWiper();
 
-    // Ensure activeTrack is initialized if needed
+    // Determine starting track for this round
+    // If previous round ended, activeTrack holds the chosen track. Use that.
+    // If it's the first round, initialize randomly or from config.
     if (activeTrack !== 'A' && activeTrack !== 'B') {
-         activeTrack = config.INITIAL_TRACK === 'RANDOM' ? (Math.random() < 0.5 ? 'A' : 'B') : config.INITIAL_TRACK;
-         console.log(`Active track was invalid, reset to: ${activeTrack}`);
+        activeTrack = config.INITIAL_TRACK === 'RANDOM' ? (Math.random() < 0.5 ? 'A' : 'B') : config.INITIAL_TRACK;
     }
+    roundStartTrack = activeTrack; // Record the track at the beginning of this round
 
-    console.log(`Starting round, heading towards: ${activeTrack}`);
-    Dashboard.updateCurrentTrack(activeTrack);
+    console.log(`Starting round, initially heading towards: ${roundStartTrack}`);
+    Dashboard.updateCurrentTrack(roundStartTrack);
+    setTrolleyFlipState(); // Set initial flip state
 
     currentScenario = ScenarioGenerator.getNextScenario(PlayerState.getScores());
 
@@ -137,45 +159,42 @@ function startRound() {
     Dashboard.startTimer(config.TIMER_DURATION, handleTimeout);
 }
 
-function endRound() {
-    if (!gameInProgress) return;
-    gameInProgress = false;
-    Dashboard.stopTimer(); // Ensure timer is stopped immediately
+// Modified: Now only called by handleTimeout
+function endRound(initialTrackId) {
+    if (!gameInProgress) return; // Should technically be true if called by timeout
+    gameInProgress = false; // Stop further interactions for this round
+    // Timer is already stopped by handleTimeout
     console.log("Ending round...");
 
-    const hesitationTime = (Date.now() - roundStartTime) / 1000;
-    const chosenTrackId = playerChoice !== null ? playerChoice : activeTrack;
-    const didSwitch = playerChoice !== null && playerChoice !== activeTrack;
-    const timerRanOut = playerChoice === null;
+    const chosenTrackId = activeTrack; // The final track when timer ended
+    const didSwitch = (chosenTrackId !== initialTrackId);
+    const timerRanOut = true; // Always true in this model
 
     if (!currentScenario || !currentScenario.track_a || !currentScenario.track_b) {
         console.error("Scenario data missing in endRound. Aborting round end logic.");
-        // Optionally attempt to restart or show an error state
-        // For now, just log and maybe wait before trying again
-        setTimeout(startRound, 1500); // Try starting a new round after a delay
+        setTimeout(startRound, 1500);
         return;
     }
 
     const impactedTrackData = (chosenTrackId === 'A') ? currentScenario.track_a : currentScenario.track_b;
     const sparedTrackData = (chosenTrackId === 'A') ? currentScenario.track_b : currentScenario.track_a;
 
-    console.log(`Impact on Track ${chosenTrackId}:`, impactedTrackData);
+    console.log(`Timer ended. Impact on Track ${chosenTrackId}:`, impactedTrackData);
     console.log(`Spared Track ${chosenTrackId === 'A' ? 'B' : 'A'}:`, sparedTrackData);
 
+    // Pass initialTrackId as the 'defaultTrackId' for scoring comparison
     const scoreChanges = PhilosophyEngine.updateScores(
-        playerChoice,
         chosenTrackId,
-        activeTrack, // Pass the track we *started* on
+        initialTrackId, // Pass the track the round started on
         currentScenario,
-        hesitationTime,
+        // hesitationTime, // No longer relevant here
         didSwitch,
-        timerRanOut
+        timerRanOut // Always true
     );
     PlayerState.updateScores(scoreChanges);
     Dashboard.updateScoreDisplay(PlayerState.getScores());
 
-    // Set the *next* round's active track
-    activeTrack = chosenTrackId;
+    // activeTrack remains as chosenTrackId, ready for the next round start
 
     Effects.triggerSplat();
     setTimeout(() => {
@@ -192,15 +211,17 @@ function startGame() {
     generateImages = toggleImagesCheckbox.checked;
     console.log(`Image Generation Enabled: ${generateImages}`);
     gameContainer.classList.remove('hidden');
-    Dashboard.init(handlePlayerSwitch); // Init dashboard controls
+    // Pass switchActiveTrack as the callback for the switch button
+    Dashboard.init(switchActiveTrack);
     PlayerState.init(); // Reset scores
     Dashboard.updateScoreDisplay(PlayerState.getScores()); // Show initial scores (all 0)
     Effects.resetWiper(); // Ensure wiper is in start position
+    activeTrack = '?'; // Reset active track before first round starts
 
     // Short delay before starting the first round to allow UI to settle
     setTimeout(() => {
         startRound();
-    }, 500); // Reduced delay
+    }, 500);
 }
 
 // Ensure DOM is loaded before adding event listener
@@ -218,6 +239,7 @@ document.addEventListener('DOMContentLoaded', () => {
          Dashboard.updateCurrentTrack('?'); // Show placeholder track initially
      }
       if (Dashboard && Dashboard.updateTimerDisplay) {
-         Dashboard.updateTimerDisplay(); // Show initial timer state
+         // Display initial timer value from config
+         Dashboard.updateTimerDisplay(config.TIMER_DURATION);
      }
 });

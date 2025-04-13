@@ -132,6 +132,11 @@ h1 {
     background-position: center center;
     z-index: 3; /* Above window images, below descriptions/windshield */
     pointer-events: none; /* Allow clicks/hovers to pass through transparent areas */
+    transition: transform 0.3s ease-in-out; /* Add transition for flipping */
+}
+
+#trolley-interior.flipped {
+    transform: scaleX(-1); /* Flip horizontally */
 }
 
 .window-view {
@@ -183,7 +188,7 @@ h1 {
     height: 18%; /* Space below the main window views */
     bottom: 5%; /* Position near the bottom */
     color: #ccc;
-    font-size: 0.8rem;
+    font-size: 0.85rem; /* Slightly larger for readability */
     text-align: center;
     padding: 5px;
     overflow-y: auto; /* Scroll if needed */
