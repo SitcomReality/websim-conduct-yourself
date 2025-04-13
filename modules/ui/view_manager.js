@@ -1,8 +1,8 @@
 // Manages updating the visual aspects of the game interface.
 
-import { config } from '../config'; // May need config for durations or constants
-import * as Effects from '../effects';
-import * as ImageGenerator from '../ai/image_generator';
+import { config } from '../config.js'; // May need config for durations or constants
+import * as Effects from '../effects.js';
+import * as ImageGenerator from '../ai/image_generator.js';
 
 // --- DOM Element References ---
 let trolleyInterior = null;
