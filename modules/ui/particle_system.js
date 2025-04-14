@@ -7,7 +7,7 @@ const SPRITE_COLS = 5;
 const SPRITE_ROWS = 2;
 const SPRITE_WIDTH_PX = SPRITE_SHEET_WIDTH_PX / SPRITE_COLS;   // 128
 const SPRITE_HEIGHT_PX = SPRITE_SHEET_HEIGHT_PX / SPRITE_ROWS; // 128
-const PARTICLE_SIZE = 32; // Display size for sprite particles
+const PARTICLE_SIZE = 64; // Display size for sprite particles
 const BG_SIZE_X = PARTICLE_SIZE * SPRITE_COLS; // e.g., 32 * 5 = 160px
 const BG_SIZE_Y = PARTICLE_SIZE * SPRITE_ROWS; // e.g., 32 * 2 = 64px
 
