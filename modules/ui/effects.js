@@ -17,6 +17,7 @@ export function init() {
     if (!bloodDripOverlay) {
         console.error("Effects: Blood drip overlay element not found!");
     } else {
+        // Ensure initial state matches CSS base style
         bloodDripOverlay.style.height = '0%';
         bloodDripOverlay.style.opacity = '0';
     }
@@ -27,23 +28,23 @@ function triggerBloodDrip() {
     if (!bloodDripOverlay) return;
 
     console.log("Triggering blood drip effect.");
-    // Ensure reset before applying animation class
+    // Remove class first to ensure animation restarts if triggered again quickly
     bloodDripOverlay.classList.remove('dripping');
-    // It might be safer to reset animation properties directly
-    bloodDripOverlay.style.animation = 'none';
-    bloodDripOverlay.style.height = '0%'; // Reset height
-    bloodDripOverlay.style.opacity = '0'; // Reset opacity just in case
+    // Reset inline styles that might interfere
+    bloodDripOverlay.style.height = '0%'; // Explicitly reset height
+    bloodDripOverlay.style.opacity = '0'; // Explicitly reset opacity
 
     // Force reflow to ensure the reset takes effect before re-adding the class
     void bloodDripOverlay.offsetWidth;
 
     // Add the class to start the animation.
-    // The animation's 0% keyframe should set the starting opacity (0.8).
+    // The animation's 0% keyframe now sets the starting opacity (0.8).
     bloodDripOverlay.classList.add('dripping');
 
     // Optional: Log element state after adding class for debugging
     requestAnimationFrame(() => {
-        console.log("Blood drip style after adding class:", window.getComputedStyle(bloodDripOverlay).animation, window.getComputedStyle(bloodDripOverlay).opacity, window.getComputedStyle(bloodDripOverlay).height);
+        const styles = window.getComputedStyle(bloodDripOverlay);
+        console.log(`Blood drip style after adding class: animation=[${styles.animation}], opacity=${styles.opacity}, height=${styles.height}`);
     });
 }
 
@@ -78,8 +79,7 @@ function finalizeWipe(onComplete) {
         console.log("Effects: Resetting blood overlay after wipe.");
         // Explicitly reset animation and styles after wipe completion
         bloodDripOverlay.classList.remove('dripping');
-        bloodDripOverlay.style.animation = 'none';
-        // Ensure it's fully hidden after the wipe
+        // Resetting inline styles ensures it's visually hidden if animation didn't finish properly
         bloodDripOverlay.style.height = '0%';
         bloodDripOverlay.style.opacity = '0';
         void bloodDripOverlay.offsetWidth; // Reflow
@@ -128,11 +128,12 @@ export function triggerWipe(onComplete) {
     wipeTimeoutId = setTimeout(() => {
         console.warn("Effects: Wipe animation fallback timeout triggered.");
         finalizeWipe(onComplete);
-    }, WIPE_ANIMATION_DURATION_MS + 100); // Add slight buffer to duration
+    }, WIPE_ANIMATION_DURATION_MS + 200); // Increased buffer
 }
 
 /**
  * Helper to clean up ongoing wipe state (listeners, timeouts, classes) without resetting particles.
+ * Importantly, this NO LONGER resets the blood overlay, allowing it to persist until finalizeWipe.
  */
 function resetWiperState() {
     if (wipeTimeoutId) {
@@ -145,24 +146,31 @@ function resetWiperState() {
     wipeCompleteListener = null;
     if (wiperArm) {
         wiperArm.classList.remove('wiping');
-        wiperArm.style.animation = 'none'; // Stop any potentially stuck animation
+        wiperArm.style.animation = ''; // Remove inline animation override if any
         wiperArm.style.transform = 'translateX(-50%) rotate(-60deg)'; // Reset position explicitly
         void wiperArm.offsetWidth; // Reflow
     }
-    // Reset blood overlay state more thoroughly here too
-    if (bloodDripOverlay) {
-        bloodDripOverlay.classList.remove('dripping');
-        bloodDripOverlay.style.animation = 'none';
-        bloodDripOverlay.style.height = '0%';
-        bloodDripOverlay.style.opacity = '0';
-        void bloodDripOverlay.offsetWidth;
-    }
+    // --- DO NOT RESET BLOOD OVERLAY HERE ---
+    // The blood effect should persist during the wipe and be cleared in finalizeWipe.
+    // if (bloodDripOverlay) {
+    //     bloodDripOverlay.classList.remove('dripping');
+    //     bloodDripOverlay.style.height = '0%';
+    //     bloodDripOverlay.style.opacity = '0';
+    //     void bloodDripOverlay.offsetWidth;
+    // }
     wipeCallbackCalled = false; // Ensure flag is reset
 }
 
 export function resetWiper() {
     console.log("Effects: resetWiper called.");
-    resetWiperState(); // Reset wiper/blood specific state
+    resetWiperState(); // Reset wiper specific state (listeners, classes, transform)
+    // Reset blood overlay state explicitly here during a full reset
+    if (bloodDripOverlay) {
+        bloodDripOverlay.classList.remove('dripping');
+        bloodDripOverlay.style.height = '0%';
+        bloodDripOverlay.style.opacity = '0';
+        void bloodDripOverlay.offsetWidth;
+    }
     ParticleSystem.reset(); // Also reset particles
 }
 

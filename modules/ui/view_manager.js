@@ -46,7 +46,7 @@ export function updateZoom(timeLeft, totalDuration, activeTrack) {
  * @param {boolean} generateImages - Whether to generate images.
  */
 export function prepareRound(scenario, activeTrack, generateImages) {
-    Effects.resetWiper(); // Ensure wiper is in the starting position and particles are cleared
+    Effects.resetWiper(); // Ensure wiper is in the starting position and particles/blood are cleared
     TrolleyView.setVisualState(activeTrack); // Set initial trolley orientation/windshield
     WindowManager.updateViews(scenario, generateImages, true, scenario.id); // Update window content (pass game state)
     // Set initial zoom and perspective state (time = full duration)
@@ -76,85 +76,96 @@ export function triggerEndRoundEffects(nextScenario, generateImages, onCompleteC
     // Trigger particle explosion AND blood drip
     Effects.triggerExplosionEffect();
 
-    // Start preloading images for next scenario if images are enabled
-    let imagesLoaded = !generateImages; // If images disabled, consider them "loaded"
-    let bloodAnimationComplete = false;
-    let minDelayComplete = false;
+    // --- State flags for wipe trigger ---
+    let imagesLoaded = !generateImages; // If images disabled, consider them "loaded" immediately
+    let bloodAnimationComplete = false; // Flag for 3s blood drip timeout
+    let minDelayComplete = false;       // Flag for additional pause (blood + 2s)
 
-    // Start preloading images for the next round if enabled
+    // --- Image Preloading Logic ---
     if (generateImages && nextScenario) {
         console.log("ViewManager: Preloading images for next scenario");
         let loadedCount = 0;
-        const totalToLoad = (nextScenario.track_a ? 1 : 0) + (nextScenario.track_b ? 1 : 0);
+        const totalToLoad = (nextScenario.track_a?.description_prompt ? 1 : 0) + (nextScenario.track_b?.description_prompt ? 1 : 0);
 
         function imageLoadCheck() {
              loadedCount++;
              if (loadedCount >= totalToLoad) {
                 console.log("ViewManager: All required images preloaded.");
                 imagesLoaded = true;
-                checkTriggerWipe();
+                checkTriggerWipe(); // Check if wipe can start now
              }
         }
 
-        // Preload Track A image
-        if (nextScenario.track_a) {
+        // Preload Track A image (check if prompt exists)
+        if (nextScenario.track_a?.description_prompt) {
             WindowManager.preloadImage(nextScenario.track_a.description_prompt, () => {
-                console.log("ViewManager: Track A image preloaded");
+                console.log("ViewManager: Track A image preloaded callback received.");
                 imageLoadCheck();
             });
         }
 
-        // Preload Track B image
-        if (nextScenario.track_b) {
+        // Preload Track B image (check if prompt exists)
+        if (nextScenario.track_b?.description_prompt) {
             WindowManager.preloadImage(nextScenario.track_b.description_prompt, () => {
-                console.log("ViewManager: Track B image preloaded");
+                console.log("ViewManager: Track B image preloaded callback received.");
                 imageLoadCheck();
             });
         }
-         // Handle cases where one or both tracks might be missing (though unlikely with current generator)
+         // Handle cases where no images need loading
          if (totalToLoad === 0) {
-            imagesLoaded = true;
+             console.log("ViewManager: No images need preloading.");
+             imagesLoaded = true;
          }
 
     } else {
-        // If no images needed, set flag immediately
+        // If image generation is disabled, set flag immediately
+        console.log("ViewManager: Image generation disabled, skipping preload.");
         imagesLoaded = true;
     }
 
-    // Set a timeout based on the blood animation duration
+    // --- Timeout Logic ---
+    // Timeout 1: Waits for the duration of the blood drip animation (3 seconds)
     setTimeout(() => {
-        console.log("ViewManager: Blood animation duration complete");
+        console.log("ViewManager: Blood animation duration complete (3s elapsed).");
         bloodAnimationComplete = true;
-        checkTriggerWipe();
-    }, 3000); // Blood animation is now 3s
+        checkTriggerWipe(); // Check if wipe can start now
+    }, 3000); // 3 seconds
 
-    // Set absolute minimum delay before wiping (Blood duration + 2 seconds)
+    // Timeout 2: Waits for the MINIMUM total delay before wiping (Blood duration + 2 seconds = 5 seconds)
     setTimeout(() => {
-        console.log("ViewManager: Minimum delay complete");
+        console.log("ViewManager: Minimum end-of-round delay complete (5s elapsed).");
         minDelayComplete = true;
-        checkTriggerWipe();
-    }, 3000 + 2000); // Wait for blood (3s) + additional 2s
+        checkTriggerWipe(); // Check if wipe can start now
+    }, 5000); // 5 seconds total delay minimum
 
-    // Function to check if we should trigger the wipe
+    // --- Check and Trigger Wipe ---
+    // Function to check if all conditions are met to start the wipe animation
     function checkTriggerWipe() {
+        console.log(`ViewManager: checkTriggerWipe called. Conditions: bloodAnim=${bloodAnimationComplete}, minDelay=${minDelayComplete}, imagesLoaded=${imagesLoaded}`);
         // Check all conditions: blood animation finished, minimum total delay passed, images ready
         if (bloodAnimationComplete && minDelayComplete && imagesLoaded) {
-            console.log("ViewManager: All conditions met, triggering wipe effect");
+            console.log("ViewManager: All conditions met, triggering wipe effect.");
+            // Pass the original GameManager callback to be executed *after* the wipe finishes
             Effects.triggerWipe(onCompleteCallback);
         } else {
-            console.log(`ViewManager: Wipe check failed. Conditions: bloodAnim=${bloodAnimationComplete}, minDelay=${minDelayComplete}, imagesLoaded=${imagesLoaded}`);
+            // Log why wipe isn't triggering yet (for debugging)
+            // This log will appear multiple times as conditions are met incrementally
         }
     }
+
+    // Call checkTriggerWipe immediately in case images load instantly and generation is off
+    // (Although the timeouts will likely prevent the wipe anyway)
+    checkTriggerWipe();
 }
+
 
 /**
  * Resets the view elements to a neutral state by coordinating sub-modules.
  */
 export function resetView() {
     console.log("View Manager: Resetting view state.");
-    WindowManager.reset(); // Reset windows (zoom, content)
+    WindowManager.reset(); // Reset windows (zoom, content, preloads)
     TrolleyView.reset(); // Reset trolley/windshield visuals
-    Effects.resetWiper(); // Reset effects (includes particle system reset)
+    Effects.resetWiper(); // Reset effects (includes particle system reset AND explicit blood reset)
     NextStopSign.reset(); // Explicitly reset signs (text, animations, perspective)
-    // Particle container is cleared within Effects.resetWiper -> ParticleSystem.reset
 }
