@@ -39,31 +39,63 @@ export function init() {
     img.src = SPRITESHEET_URL;
 }
 
+// --- Gaussian Random Function (Box-Muller transform) ---
+// Returns a normally distributed random number with mean 0 and standard deviation 1.
+function gaussianRandom() {
+    let u = 0, v = 0;
+    while(u === 0) u = Math.random(); //Converting [0,1) to (0,1)
+    while(v === 0) v = Math.random();
+    let num = Math.sqrt( -2.0 * Math.log( u ) ) * Math.cos( 2.0 * Math.PI * v );
+    // Clamp to roughly -2 to 2 std devs to prevent extreme outliers near edges
+    return Math.max(-2, Math.min(2, num));
+}
+
 // --- Particle Creation ---
 
-function createParticle(x, y) {
+function createParticle() {
+    if (!particleContainer) return null; // Guard against missing container
+
+    const containerWidth = particleContainer.offsetWidth;
+    const containerHeight = particleContainer.offsetHeight;
+
+    // Initial Position: Random horizontal along the bottom, biased towards center
+    const meanX = containerWidth / 2;
+    const stdDevX = containerWidth / 4; // Spread particles mostly within middle half
+    const initialX = meanX + gaussianRandom() * stdDevX;
+    const initialY = containerHeight - (PARTICLE_SIZE / 2); // Start at the bottom edge
+
     const element = document.createElement('div');
     element.style.position = 'absolute';
-    element.style.left = `${x}px`;
-    element.style.top = `${y}px`;
+    // Set initial position using transform to avoid layout reflows later
+    // element.style.left = `${initialX}px`;
+    // element.style.top = `${initialY}px`;
     element.style.pointerEvents = 'none'; // Prevent interaction
 
-    const angle = Math.random() * Math.PI * 2; // Random direction
+    // Initial Velocity: Primarily upwards, with some horizontal variation
+    const baseAngle = -Math.PI / 2; // Straight up
+    const angleVariation = Math.PI / 4; // Allow +/- 45 degrees from vertical
+    const angle = baseAngle + (Math.random() * angleVariation - angleVariation / 2);
     const velocity = Math.random() * (MAX_INITIAL_VELOCITY - MIN_INITIAL_VELOCITY) + MIN_INITIAL_VELOCITY;
+    const initialVy = Math.sin(angle) * velocity; // Should be negative (upwards)
+    const initialVx = Math.cos(angle) * velocity; // Horizontal component
+
     const lifespan = Math.random() * (MAX_LIFESPAN_MS - MIN_LIFESPAN_MS) + MIN_LIFESPAN_MS;
     const isSprite = Math.random() < SPRITE_PARTICLE_RATIO;
 
     const particle = {
         element,
-        x,
-        y,
-        vx: Math.cos(angle) * velocity,
-        vy: Math.sin(angle) * velocity - (velocity * 0.5), // Bias upwards initially
+        x: initialX,
+        y: initialY,
+        vx: initialVx,
+        vy: initialVy,
         lifespan,
         startTime: performance.now(),
         opacity: 1,
         isSprite,
     };
+
+    // Apply common initial transform
+    element.style.transform = `translate(${particle.x}px, ${particle.y}px)`;
 
     if (isSprite) {
         const spriteCol = Math.floor(Math.random() * SPRITE_COLS);
@@ -129,7 +161,10 @@ function updateParticles() {
     // Remove dead particles (iterate backwards to avoid index issues)
     for (let i = particlesToRemove.length - 1; i >= 0; i--) {
         const index = particlesToRemove[i];
-        particleContainer.removeChild(particles[index].element);
+        // Check if element still exists and has a parent before removing
+        if (particles[index].element && particles[index].element.parentNode === particleContainer) {
+            particleContainer.removeChild(particles[index].element);
+        }
         particles.splice(index, 1);
     }
 
@@ -145,7 +180,7 @@ function updateParticles() {
 // --- Public API ---
 
 /**
- * Creates an explosion effect centered within the particle container.
+ * Creates an explosion effect originating from the bottom center of the particle container.
  */
 export function triggerExplosion() {
     if (!particleContainer) {
@@ -153,21 +188,26 @@ export function triggerExplosion() {
         return;
     }
 
-    // Clear existing particles from previous explosions (if any)
+    // Clear existing particles from previous explosions (if any) - Uncomment if you want strict replacement
     // clearParticles();
 
-    const centerX = particleContainer.offsetWidth / 2;
-    const centerY = particleContainer.offsetHeight / 2;
+    console.log(`Triggering particle explosion from bottom center.`);
 
-    console.log(`Triggering particle explosion at (${centerX}, ${centerY})`);
+    // If particles array isn't empty, we're adding to an existing effect
+    // If it is empty, we create a new array
+    if (particles.length === 0) {
+        particles = []; // Ensure clean start if needed
+    }
 
-    particles = []; // Reset particle array
     for (let i = 0; i < PARTICLE_COUNT; i++) {
-        particles.push(createParticle(centerX, centerY));
+        const newParticle = createParticle();
+        if (newParticle) { // createParticle might return null if container not ready
+           particles.push(newParticle);
+        }
     }
 
     // Start animation loop if not already running
-    if (!animationFrameId) {
+    if (!animationFrameId && particles.length > 0) {
         animationFrameId = requestAnimationFrame(updateParticles);
     }
 }
@@ -181,11 +221,12 @@ export function clearParticles() {
         animationFrameId = null;
     }
     particles.forEach(p => {
-        if (p.element.parentNode === particleContainer) {
+        // Check if element exists and is still in the DOM before removing
+        if (p.element && p.element.parentNode === particleContainer) {
             particleContainer.removeChild(p.element);
         }
     });
-    particles = [];
+    particles = []; // Clear the array
     console.log("Particles cleared.");
 }
 
