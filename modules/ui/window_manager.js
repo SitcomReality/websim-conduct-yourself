@@ -72,7 +72,7 @@ export function updateZoom(timeLeft, totalDuration, activeTrack) {
 
     // Inactive window scales from its base transform scale (1.5) up relative to its max
     const baseInactiveScale = 1.5; // Matches the scale in BASE_TRANSFORM_*
-    const maxInactiveScale = 10.0 * 1.5; // Increased by 50%
+    const maxInactiveScale = 3.5 * 1.5; // Increased by 50%
 
     // --- Calculate Dynamic Scales ---
     const activeScaleValue = baseActiveScale + easedProgress * (maxActiveScale - baseActiveScale);
