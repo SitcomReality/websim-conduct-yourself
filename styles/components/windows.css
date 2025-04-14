@@ -30,13 +30,19 @@
 }
 
 #window-left {
-    left: 50px; /* Example pixel value, adjust based on trolley.png */
+    left: 0px;
+    top: 0px;
+    bottom: 0px;
+    height: 100%;
+    width: 50%;
 }
 
 #window-right {
-    /* Use left for consistency or right if preferred */
-    /* right: 50px; */
-    left: 520px; /* Example: 1000px total width - 50px margin - 430px width */
+    right: 0px;
+    top: 0px;
+    bottom: 0px;
+    height: 100%;
+    width: 50%;
 }
 
 .window-image {
