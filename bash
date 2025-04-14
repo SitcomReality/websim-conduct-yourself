@@ -4,7 +4,7 @@
 mkdir -p conduct-yourself/modules/ui
 mkdir -p conduct-yourself/modules/game_logic/victim_generation
 mkdir -p conduct-yourself/modules/game_logic/scoring
-mkdir -p conduct-yourself/modules/ai
+mkdir -p conduct-yourself/modules/ai/prompt_engineering # New directory
 mkdir -p conduct-yourself/assets
 mkdir -p conduct-yourself/styles/components
 
@@ -17,7 +17,7 @@ touch conduct-yourself/modules/ui/effects.js
 touch conduct-yourself/modules/ui/view_manager.js
 touch conduct-yourself/modules/ui/trolley_view.js
 touch conduct-yourself/modules/ui/window_manager.js
-touch conduct-yourself/modules/ui/next_stop_sign.js # New file
+touch conduct-yourself/modules/ui/next_stop_sign.js
 touch conduct-yourself/modules/game_logic/game_manager.js
 touch conduct-yourself/modules/game_logic/scenario_generator.js
 touch conduct-yourself/modules/game_logic/victim_generator.js
@@ -26,7 +26,9 @@ touch conduct-yourself/modules/game_logic/player_state.js
 touch conduct-yourself/modules/game_logic/scoring/scoring_utils.js
 touch conduct-yourself/modules/game_logic/scoring/philosophy_rules.js
 touch conduct-yourself/modules/ai/image_generator.js
-touch conduct-yourself/modules/ai/scenario_adapter.js
+# touch conduct-yourself/modules/ai/scenario_adapter.js # Removing this as it's not used
+touch conduct-yourself/modules/ai/prompt_engineering/pov_enhancer.js # New file
+touch conduct-yourself/modules/ai/prompt_engineering/subject_enhancer.js # New file
 # touch conduct-yourself/assets/trolley.png # Assuming this asset exists
 touch conduct-yourself/cydesign.md
 
@@ -38,7 +40,7 @@ touch conduct-yourself/styles/components/dashboard.css
 touch conduct-yourself/styles/components/windows.css
 touch conduct-yourself/styles/components/effects.css
 touch conduct-yourself/styles/components/scores.css
-touch conduct-yourself/styles/components/next_stop_sign.css # New file
+touch conduct-yourself/styles/components/next_stop_sign.css
 touch conduct-yourself/styles/animations.css
 touch conduct-yourself/styles/utilities.css
 
@@ -56,6 +58,9 @@ if [ ! -f conduct-yourself/cydesign.md ]; then
     echo "# Conduct Yourself Design Doc" > conduct-yourself/cydesign.md
 fi
 
+# Remove unused file if it exists
+rm -f conduct-yourself/modules/ai/scenario_adapter.js
+
 # Output updated directory structure for clarity
 echo "Updated Directory Structure:"
 echo \
@@ -70,7 +75,7 @@ echo \|   \|   \|-- effects.js
 echo \|   \|   \|-- view_manager.js
 echo \|   \|   \|-- trolley_view.js
 echo \|   \|   \|-- window_manager.js
-echo \|   \|   \|-- next_stop_sign.js # New UI Module
+echo \|   \|   \|-- next_stop_sign.js
 echo \|   \|-- game_logic/
 echo \|   \|   \|-- game_manager.js
 echo \|   \|   \|-- scenario_generator.js
@@ -89,7 +94,9 @@ echo \|   \|   \|   \|-- philosophy_rules.js
 echo \|   \|   \|-- player_state.js
 echo \|   \|-- ai/
 echo \|   \|   \|-- image_generator.js
-echo \|   \|   \|-- scenario_adapter.js
+echo \|   \|   \|-- prompt_engineering/ # New directory
+echo \|   \|   \|   \|-- pov_enhancer.js # New file
+echo \|   \|   \|   \|-- subject_enhancer.js # New file
 echo \|-- assets/
 echo \|   \|-- trolley.png
 echo \|-- styles/
@@ -103,7 +110,6 @@ echo \|   \|   \|-- dashboard.css
 echo \|   \|   \|-- windows.css
 echo \|   \|   \|-- effects.css
 echo \|   \|   \|-- scores.css
-echo \|   \|   \|-- next_stop_sign.css # New Component Style
+echo \|   \|   \|-- next_stop_sign.css
 echo \|-- cydesign.md
-
 
