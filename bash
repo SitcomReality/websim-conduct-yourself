@@ -3,7 +3,7 @@
 # Create the directory structure
 mkdir -p conduct-yourself/modules/ui
 mkdir -p conduct-yourself/modules/game_logic/victim_generation
-mkdir -p conduct-yourself/modules/game_logic/scoring # New directory
+mkdir -p conduct-yourself/modules/game_logic/scoring
 mkdir -p conduct-yourself/modules/ai
 mkdir -p conduct-yourself/assets
 mkdir -p conduct-yourself/styles/components
@@ -17,19 +17,20 @@ touch conduct-yourself/modules/ui/effects.js
 touch conduct-yourself/modules/ui/view_manager.js
 touch conduct-yourself/modules/ui/trolley_view.js
 touch conduct-yourself/modules/ui/window_manager.js
+touch conduct-yourself/modules/ui/next_stop_sign.js # New file
 touch conduct-yourself/modules/game_logic/game_manager.js
 touch conduct-yourself/modules/game_logic/scenario_generator.js
 touch conduct-yourself/modules/game_logic/victim_generator.js
 touch conduct-yourself/modules/game_logic/philosophy_engine.js
 touch conduct-yourself/modules/game_logic/player_state.js
-touch conduct-yourself/modules/game_logic/scoring/scoring_utils.js # New file
-touch conduct-yourself/modules/game_logic/scoring/philosophy_rules.js # New file for rules
+touch conduct-yourself/modules/game_logic/scoring/scoring_utils.js
+touch conduct-yourself/modules/game_logic/scoring/philosophy_rules.js
 touch conduct-yourself/modules/ai/image_generator.js
 touch conduct-yourself/modules/ai/scenario_adapter.js
 # touch conduct-yourself/assets/trolley.png # Assuming this asset exists
-touch conduct-yourself/cydesign.md # Corrected name
+touch conduct-yourself/cydesign.md
 
-# Create new CSS files
+# Create CSS files
 touch conduct-yourself/styles/base.css
 touch conduct-yourself/styles/layout.css
 touch conduct-yourself/styles/components/splash.css
@@ -37,10 +38,11 @@ touch conduct-yourself/styles/components/dashboard.css
 touch conduct-yourself/styles/components/windows.css
 touch conduct-yourself/styles/components/effects.css
 touch conduct-yourself/styles/components/scores.css
+touch conduct-yourself/styles/components/next_stop_sign.css # New file
 touch conduct-yourself/styles/animations.css
 touch conduct-yourself/styles/utilities.css
 
-# Create new victim generation modules
+# Create victim generation modules
 touch conduct-yourself/modules/game_logic/victim_generation/data_pools.js
 touch conduct-yourself/modules/game_logic/victim_generation/profile_generator.js
 touch conduct-yourself/modules/game_logic/victim_generation/description_generator.js
@@ -68,6 +70,7 @@ echo \|   \|   \|-- effects.js
 echo \|   \|   \|-- view_manager.js
 echo \|   \|   \|-- trolley_view.js
 echo \|   \|   \|-- window_manager.js
+echo \|   \|   \|-- next_stop_sign.js # New UI Module
 echo \|   \|-- game_logic/
 echo \|   \|   \|-- game_manager.js
 echo \|   \|   \|-- scenario_generator.js
@@ -82,13 +85,13 @@ echo \|   \|   \|   \|-- utils.js
 echo \|   \|   \|-- philosophy_engine.js
 echo \|   \|   \|-- scoring/
 echo \|   \|   \|   \|-- scoring_utils.js
-echo \|   \|   \|   \|-- philosophy_rules.js # New Rules Definition File
+echo \|   \|   \|   \|-- philosophy_rules.js
 echo \|   \|   \|-- player_state.js
 echo \|   \|-- ai/
 echo \|   \|   \|-- image_generator.js
 echo \|   \|   \|-- scenario_adapter.js
 echo \|-- assets/
-echo \|   \|-- trolley.png # Assuming this asset exists
+echo \|   \|-- trolley.png
 echo \|-- styles/
 echo \|   \|-- base.css
 echo \|   \|-- layout.css
@@ -100,6 +103,7 @@ echo \|   \|   \|-- dashboard.css
 echo \|   \|   \|-- windows.css
 echo \|   \|   \|-- effects.css
 echo \|   \|   \|-- scores.css
+echo \|   \|   \|-- next_stop_sign.css # New Component Style
 echo \|-- cydesign.md
 
 

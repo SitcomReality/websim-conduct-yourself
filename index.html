@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="styles/components/windows.css">
     <link rel="stylesheet" href="styles/components/effects.css">
     <link rel="stylesheet" href="styles/components/scores.css">
+    <link rel="stylesheet" href="styles/components/next_stop_sign.css">
     <link rel="stylesheet" href="styles/animations.css">
     <link rel="stylesheet" href="styles/utilities.css">
     <script type="importmap">
@@ -21,6 +22,7 @@
             "effects": "./modules/ui/effects.js",
             "trolley_view": "./modules/ui/trolley_view.js",
             "window_manager": "./modules/ui/window_manager.js",
+            "next_stop_sign": "./modules/ui/next_stop_sign.js",
             "player_state": "./modules/game_logic/player_state.js",
             "scenario_generator": "./modules/game_logic/scenario_generator.js",
             "image_generator": "./modules/ai/image_generator.js",
@@ -58,9 +60,21 @@
                  <div class="window-image" id="image-right">Right Image</div>
              </div>
 
-             <!-- Window Description Containers (Below Interior View) -->
-             <div class="window-description" id="desc-left"></div>
-             <div class="window-description" id="desc-right"></div>
+             <!-- Next Stop Sign Containers (Replaced Window Descriptions) -->
+             <div class="next-stop-sign-container" id="next-stop-left">
+                 <div class="next-stop-sign">
+                     <div class="next-stop-text-wrapper">
+                         <span class="next-stop-text"></span>
+                     </div>
+                 </div>
+             </div>
+             <div class="next-stop-sign-container" id="next-stop-right">
+                 <div class="next-stop-sign">
+                     <div class="next-stop-text-wrapper">
+                         <span class="next-stop-text"></span>
+                     </div>
+                 </div>
+             </div>
 
              <!-- Windshield Effects (Must be above windows and interior) -->
              <div id="windshield">

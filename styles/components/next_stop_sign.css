@@ -1,0 +1,69 @@
+/* styles/components/next_stop_sign.css */
+.next-stop-sign-container {
+    position: absolute;
+    z-index: 4; /* Above trolley interior, below windshield */
+    height: 45px;
+    width: 380px;
+    top: 6px;
+    overflow: hidden; /* Important: Hides the text outside the sign */
+    background-color: #111; /* Dark background for the sign */
+    border: 2px solid #333;
+    border-radius: 4px;
+    box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.5);
+}
+
+#next-stop-left {
+    left: 100px;
+}
+
+#next-stop-right {
+    right: 100px;
+}
+
+.next-stop-sign {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    padding: 0 5px;
+    box-sizing: border-box;
+    /* Simulate dot matrix background */
+    background-image: radial-gradient(rgba(40, 40, 40, 0.5) 1px, transparent 1px);
+    background-size: 4px 4px; /* Adjust size of "dots" */
+}
+
+.next-stop-text-wrapper {
+    width: 100%; /* Takes full width inside the sign */
+    overflow: hidden; /* Crucial: hides text outside this wrapper */
+    white-space: nowrap; /* Prevent text wrapping */
+}
+
+.next-stop-text {
+    display: inline-block; /* Allows transform and prevents wrapping */
+    font-family: 'Courier New', Courier, monospace; /* Monospaced font */
+    font-size: 24px; /* Adjust size as needed */
+    font-weight: bold;
+    color: #ff8c00; /* Amber/Orange color */
+    text-shadow: 0 0 3px #ff8c00, 0 0 5px #ffcc00; /* Glow effect */
+    text-transform: uppercase;
+    letter-spacing: 2px; /* Space out letters */
+    white-space: nowrap; /* Ensure text stays on one line */
+    /* Animation will be applied via JS */
+    padding-left: 100%; /* Start text off-screen to the right */
+}
+
+/* Animation definition (can be triggered by adding a class) */
+@keyframes scroll-left {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(-100%); /* Scroll until text disappears left */
+    }
+}
+
+.next-stop-text.scrolling {
+    /* The duration will be set dynamically based on text length */
+    animation-name: scroll-left;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}

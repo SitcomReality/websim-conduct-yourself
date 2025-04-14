@@ -9,7 +9,7 @@
     background-size: contain; /* Fit the image entirely */
     background-repeat: no-repeat;
     background-position: center center;
-    z-index: 3; /* Above window images, below descriptions/windshield */
+    z-index: 3; /* Above window images, below next-stop-signs/windshield */
     pointer-events: none; /* Allow clicks/hovers to pass through transparent areas */
     transition: transform 0.3s ease-in-out; /* Add transition for flipping */
 }
@@ -23,20 +23,20 @@
     z-index: 2; /* Behind the background image */
     overflow: hidden;
     box-sizing: border-box; /* Include padding/border in size */
+    /* Use pixel values instead of % */
+    top: 70px; /* Example pixel value, adjust based on trolley.png */
+    height: 420px; /* Example pixel value, adjust based on trolley.png */
+    width: 430px; /* Example pixel value, adjust based on trolley.png */
 }
 
 #window-left {
-    top: 10%; /* Adjust as needed */
-    left: 5%;  /* Adjust as needed */
-    width: 43%; /* Adjust as needed */
-    height: 60%; /* Adjust as needed */
+    left: 50px; /* Example pixel value, adjust based on trolley.png */
 }
 
 #window-right {
-    top: 10%;  /* Adjust as needed */
-    right: 5%; /* Use right positioning */
-    width: 43%; /* Adjust as needed */
-    height: 60%; /* Adjust as needed */
+    /* Use left for consistency or right if preferred */
+    /* right: 50px; */
+    left: 520px; /* Example: 1000px total width - 50px margin - 430px width */
 }
 
 .window-image {
@@ -61,29 +61,4 @@
     /* Zoom transition - make it smooth */
     transform-origin: center center; /* Ensure scaling originates from the center */
     transition: transform 0.2s linear; /* Apply transition to transform property */
-}
-
-.window-description {
-    position: absolute; /* Position independently */
-    z-index: 4; /* Above trolley interior, below windshield */
-    width: 43%; /* Match corresponding window width */
-    height: 18%; /* Space below the main window views */
-    bottom: 5%; /* Position near the bottom */
-    color: #ccc;
-    font-size: 0.85rem; /* Slightly smaller */
-    text-align: center;
-    padding: 5px;
-    background-color: rgba(0, 0, 0, 0.5); /* Optional subtle background */
-    border-radius: 3px;
-    overflow: hidden; /* Hide overflow text */
-    text-overflow: ellipsis; /* Add ellipsis if text overflows */
-    /* Removed transform from here, handled by .window-image */
-}
-
-#desc-left {
-    left: 5%; /* Align with left window */
-}
-
-#desc-right {
-    right: 5%; /* Align with right window */
 }

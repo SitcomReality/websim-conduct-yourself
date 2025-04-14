@@ -2,8 +2,9 @@
 
 import { config } from 'config'; // Use import map key
 import * as Effects from 'effects'; // Corrected import path using import map key
-import * as TrolleyView from './trolley_view.js'; // Import new module
-import * as WindowManager from './window_manager.js'; // Import new module
+import * as TrolleyView from './trolley_view.js';
+import * as WindowManager from './window_manager.js';
+import * as NextStopSign from 'next_stop_sign'; // Added import
 
 
 // --- Initialization ---
@@ -15,6 +16,7 @@ export function initViewManager() {
     console.log("View Manager: Initializing...");
     TrolleyView.init();
     WindowManager.init();
+    NextStopSign.init(); // Initialize the new module
     // Effects module doesn't currently require an init function
 }
 
@@ -43,7 +45,7 @@ export function updateZoom(timeLeft, totalDuration, activeTrack) {
 export function prepareRound(scenario, activeTrack, generateImages) {
     Effects.resetWiper(); // Ensure wiper is in the starting position
     TrolleyView.setVisualState(activeTrack); // Set initial trolley orientation/windshield
-    WindowManager.updateViews(scenario, generateImages, true, scenario.id); // Update window content (pass game state)
+    WindowManager.updateViews(scenario, generateImages, true, scenario.id); // Update window content (pass game state) - this now includes NextStopSign updates
     // Set initial zoom state (time = full duration)
     WindowManager.updateZoom(config.TIMER_DURATION, config.TIMER_DURATION, activeTrack);
 }
@@ -76,12 +78,10 @@ export function triggerEndRoundEffects(onCompleteCallback) {
  */
 export function resetView() {
     console.log("View Manager: Resetting view state.");
-    WindowManager.reset(); // Reset windows (zoom, content)
+    WindowManager.reset(); // Reset windows (zoom, content) - this now includes NextStopSign reset
     TrolleyView.reset(); // Reset trolley/windshield visuals
     Effects.resetWiper(); // Reset effects
     // Explicitly hide splat effect if it wasn't hidden properly
     const splat = document.getElementById('splat-effect');
     if (splat) splat.classList.add('hidden');
-
-    // Reset state variables are now managed within WindowManager
 }
