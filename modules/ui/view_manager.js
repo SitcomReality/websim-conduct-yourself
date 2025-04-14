@@ -73,68 +73,76 @@ export function switchTrackView(newActiveTrack, timeLeft, totalDuration) {
  */
 export function triggerEndRoundEffects(nextScenario, generateImages, onCompleteCallback) {
     console.log("ViewManager: Triggering explosion effect.");
-    // Trigger particle explosion instead of the old splat
+    // Trigger particle explosion AND blood drip
     Effects.triggerExplosionEffect();
-    
+
     // Start preloading images for next scenario if images are enabled
     let imagesLoaded = !generateImages; // If images disabled, consider them "loaded"
     let bloodAnimationComplete = false;
     let minDelayComplete = false;
-    
+
     // Start preloading images for the next round if enabled
     if (generateImages && nextScenario) {
         console.log("ViewManager: Preloading images for next scenario");
         let loadedCount = 0;
-        const totalToLoad = 2; // Track A and Track B
-        
+        const totalToLoad = (nextScenario.track_a ? 1 : 0) + (nextScenario.track_b ? 1 : 0);
+
+        function imageLoadCheck() {
+             loadedCount++;
+             if (loadedCount >= totalToLoad) {
+                console.log("ViewManager: All required images preloaded.");
+                imagesLoaded = true;
+                checkTriggerWipe();
+             }
+        }
+
         // Preload Track A image
         if (nextScenario.track_a) {
             WindowManager.preloadImage(nextScenario.track_a.description_prompt, () => {
                 console.log("ViewManager: Track A image preloaded");
-                loadedCount++;
-                if (loadedCount >= totalToLoad) {
-                    imagesLoaded = true;
-                    checkTriggerWipe();
-                }
+                imageLoadCheck();
             });
-        } else {
-            loadedCount++; // Count as loaded if missing
         }
-        
+
         // Preload Track B image
         if (nextScenario.track_b) {
             WindowManager.preloadImage(nextScenario.track_b.description_prompt, () => {
                 console.log("ViewManager: Track B image preloaded");
-                loadedCount++;
-                if (loadedCount >= totalToLoad) {
-                    imagesLoaded = true;
-                    checkTriggerWipe();
-                }
+                imageLoadCheck();
             });
-        } else {
-            loadedCount++; // Count as loaded if missing
         }
+         // Handle cases where one or both tracks might be missing (though unlikely with current generator)
+         if (totalToLoad === 0) {
+            imagesLoaded = true;
+         }
+
+    } else {
+        // If no images needed, set flag immediately
+        imagesLoaded = true;
     }
-    
-    // Set a minimum delay after blood animation completes
+
+    // Set a timeout based on the blood animation duration
     setTimeout(() => {
-        console.log("ViewManager: Blood animation should be complete");
+        console.log("ViewManager: Blood animation duration complete");
         bloodAnimationComplete = true;
         checkTriggerWipe();
-    }, 1000); // Blood animation is 0.8s in CSS
-    
-    // Set absolute minimum delay before wiping
+    }, 3000); // Blood animation is now 3s
+
+    // Set absolute minimum delay before wiping (Blood duration + 2 seconds)
     setTimeout(() => {
         console.log("ViewManager: Minimum delay complete");
         minDelayComplete = true;
         checkTriggerWipe();
-    }, 2000);
-    
+    }, 3000 + 2000); // Wait for blood (3s) + additional 2s
+
     // Function to check if we should trigger the wipe
     function checkTriggerWipe() {
+        // Check all conditions: blood animation finished, minimum total delay passed, images ready
         if (bloodAnimationComplete && minDelayComplete && imagesLoaded) {
             console.log("ViewManager: All conditions met, triggering wipe effect");
             Effects.triggerWipe(onCompleteCallback);
+        } else {
+            console.log(`ViewManager: Wipe check failed. Conditions: bloodAnim=${bloodAnimationComplete}, minDelay=${minDelayComplete}, imagesLoaded=${imagesLoaded}`);
         }
     }
 }

@@ -3,6 +3,7 @@ import * as ParticleSystem from './particle_system.js';
 const wiperArm = document.getElementById('wiper-arm');
 const bloodDripOverlay = document.getElementById('blood-drip-overlay'); 
 const WIPE_ANIMATION_DURATION_MS = 1500; // Match CSS animation duration
+const BLOOD_DRIP_ANIMATION_DURATION_MS = 3000; // Match CSS animation duration
 
 let wipeTimeoutId = null; // To store the setTimeout ID
 let wipeCompleteListener = null; // To store the event listener function reference
@@ -41,9 +42,9 @@ function triggerBloodDrip() {
     bloodDripOverlay.classList.add('dripping');
 
     // Optional: Log element state after adding class for debugging
-    // requestAnimationFrame(() => {
-    //     console.log("Blood drip style after adding class:", window.getComputedStyle(bloodDripOverlay).animation, window.getComputedStyle(bloodDripOverlay).opacity, window.getComputedStyle(bloodDripOverlay).height);
-    // });
+    requestAnimationFrame(() => {
+        console.log("Blood drip style after adding class:", window.getComputedStyle(bloodDripOverlay).animation, window.getComputedStyle(bloodDripOverlay).opacity, window.getComputedStyle(bloodDripOverlay).height);
+    });
 }
 
 /**
@@ -72,12 +73,13 @@ function finalizeWipe(onComplete) {
     }
     wipeCompleteListener = null;
 
-    // Reset visual state
+    // Reset visual state AFTER the wipe animation is fully complete
     if (bloodDripOverlay) {
         console.log("Effects: Resetting blood overlay after wipe.");
         // Explicitly reset animation and styles after wipe completion
         bloodDripOverlay.classList.remove('dripping');
         bloodDripOverlay.style.animation = 'none';
+        // Ensure it's fully hidden after the wipe
         bloodDripOverlay.style.height = '0%';
         bloodDripOverlay.style.opacity = '0';
         void bloodDripOverlay.offsetWidth; // Reflow
