@@ -69,3 +69,21 @@
     transform-origin: center center; /* Ensure scaling originates from the center */
     transition: transform 0.2s linear, top 0.2s linear, left 0.2s linear; /* Apply transition to transform and position */
 }
+
+#image-left.window-image {
+    left: 92px;
+    right: 15px;
+    top: 64px;
+    bottom: 212px;
+    width: auto;
+    height: auto;
+}
+
+#image-right.window-image {
+	left: 15px;
+    right: 92px;
+    top: 64px;
+    bottom: 212px;
+    width: auto;
+    height: auto;
+}
