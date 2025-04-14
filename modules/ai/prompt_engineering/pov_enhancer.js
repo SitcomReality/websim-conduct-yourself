@@ -2,7 +2,7 @@
 
 /**
  * Constructs the final prompt by adding the first-person POV framing.
- * @param {string} subjectPrompt - The prompt describing the subject(s) or concept.
+ * @param {string} subjectPrompt - The prompt describing the subject(s) or concept representation.
  * @param {boolean} isAbstract - Flag indicating if the subject is abstract.
  * @param {string[]} styleHints - Array of stylistic keywords (used if abstract).
  * @returns {string} The complete prompt ready for image generation.
@@ -17,10 +17,10 @@ export function addPOV(subjectPrompt, isAbstract, styleHints = []) {
     let finalPrompt = "";
 
     if (isAbstract) {
-        // For abstract concepts, focus on the POV framing and add style hints.
-        // The subject prompt itself might be less literal here.
+        // For abstract concepts, describe the POV and place the representation *at* the vanishing point.
         const styleString = styleHints.join(", ");
-        finalPrompt = `${povFraming} The scene is infused with the concept of ${subjectPrompt}. ${styleString}. ${baseStyle}`;
+        // Modify placement description:
+        finalPrompt = `${povFraming} Placed directly on the tracks at the distant vanishing point in the exact center: ${subjectPrompt}. The scene is infused with the concept. ${styleString}. ${baseStyle}`;
     } else {
         // For tangible subjects, place them clearly on the tracks within the POV.
         finalPrompt = `${povFraming} Ahead on the tracks: ${subjectPrompt}. ${baseStyle}`;
