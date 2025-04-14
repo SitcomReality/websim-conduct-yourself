@@ -1,10 +1,10 @@
 // Manages updating the visual aspects of the game interface by coordinating other UI modules.
 
 import { config } from 'config'; // Use import map key
-import * as Effects from 'effects'; // Corrected import path using import map key
+import * as Effects from './effects.js'; // Use relative path
 import * as TrolleyView from './trolley_view.js';
 import * as WindowManager from './window_manager.js';
-import * as NextStopSign from 'next_stop_sign'; // Added import
+import * as NextStopSign from './next_stop_sign.js'; // Use relative path
 
 
 // --- Initialization ---
@@ -64,7 +64,7 @@ export function switchTrackView(newActiveTrack, timeLeft, totalDuration) {
 }
 
 /**
- * Triggers the visual effects for the end of a round (splat and wipe).
+ * Triggers the visual effects for the end of a round (explosion and wipe).
  * @param {Function} onCompleteCallback - Function to call after the wipe animation finishes.
  */
 export function triggerEndRoundEffects(onCompleteCallback) {

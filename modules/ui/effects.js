@@ -1,4 +1,4 @@
-import * as ParticleSystem from 'particle_system'; 
+import * as ParticleSystem from './particle_system.js'; 
 
 const wiperArm = document.getElementById('wiper-arm'); 
 

@@ -38,6 +38,9 @@ export function setVisualState(track) {
         windshield.classList.add('windshield-state-a');
     } else if (track === 'B') {
         windshield.classList.add('windshield-state-b');
+    } else {
+        // Default to state A if track is invalid or resetting
+        windshield.classList.add('windshield-state-a');
     }
 }
 
