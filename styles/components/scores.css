@@ -2,7 +2,7 @@
 /* Container for dynamically added scores */
 #philosophy-scores-container {
     display: flex;
-    flex-wrap: wrap; /* Allow wrapping on smaller screens */
+    /* flex-wrap: wrap; <-- Removed wrapping */
     justify-content: center; /* Center scores */
     font-size: 0.75rem; /* Smaller font */
     color: #aaa;

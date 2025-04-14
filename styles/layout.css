@@ -1,9 +1,7 @@
 /* styles/layout.css */
 #game-container {
-    width: 90%;
-    max-width: 1000px; /* Adjust max width if needed */
-    height: 90vh;
-    max-height: 700px; /* Adjust max height based on image aspect ratio */
+    width: 1000px; /* Fixed width */
+    height: 700px; /* Fixed height */
     border: 3px solid #444;
     background-color: #111; /* Darker background for contrast */
     display: flex;
