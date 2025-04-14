@@ -1,5 +1,21 @@
 // Analyzes the original prompt and enhances the subject description or adds stylistic twists for concepts.
 
+import { getRandomElement } from '../../game_logic/victim_generation/utils.js';
+
+// Phrases to randomly prepend to abstract concepts in prompts
+const representationPhrases = [
+    "a large statue representing",
+    "a vibrant mural depicting",
+    "a detailed cardboard cut-out illustrating",
+    "a floating ethereal symbol for",
+    "a monumental sculpture embodying",
+    "a street art piece showing",
+    "an interpretive dance captured mid-motion representing",
+    "a neon sign brightly displaying the word",
+    "a single, intricately carved block symbolizing",
+    "a holographic projection of",
+];
+
 /**
  * Determines if a prompt likely describes an abstract concept.
  * Very basic check based on keywords.
@@ -8,7 +24,7 @@
  */
 function isAbstractConcept(originalPrompt) {
     const lowerPrompt = originalPrompt.toLowerCase();
-    const abstractKeywords = ['concept of', 'meaning of', 'idea of', 'hope', 'bureaucracy', 'love', 'justice', 'freedom'];
+    const abstractKeywords = ['concept of', 'meaning of', 'idea of', 'hope', 'bureaucracy', 'love', 'justice', 'freedom', 'art', 'bomb', 'pile_of_money']; // Added bomb/money here as they benefit from this treatment too
     return abstractKeywords.some(keyword => lowerPrompt.includes(keyword));
 }
 
@@ -35,6 +51,8 @@ function getStyleHintsForConcept(originalPrompt) {
          hints.push('painterly textures', 'vibrant colors', 'abstract shapes');
     } else if (lowerPrompt.includes('bomb')) {
         hints.push('ominous red glow', 'ticking clock motif', 'sense of urgency', 'dark smoke');
+    } else if (lowerPrompt.includes('money')) {
+        hints.push('metallic sheen', 'opulent detail', 'scattered coins');
     }
     // Add more concept mappings here
     else {
@@ -45,16 +63,17 @@ function getStyleHintsForConcept(originalPrompt) {
 
 /**
  * Cleans and enhances the prompt part describing the subject(s).
+ * For abstract concepts, it adds a random representational phrase.
  * @param {string} originalPrompt - The initial description.
  * @param {boolean} isAbstract - Whether the prompt is for an abstract concept.
  * @returns {string} The enhanced subject description.
  */
 function enhanceSubjectDescription(originalPrompt, isAbstract) {
-    // Remove generic prefixes only if not abstract (concepts might need "The")
-    let basePrompt = isAbstract ? originalPrompt : originalPrompt.replace(/^(a|an|the) /i, '').trim();
+    let basePrompt = originalPrompt;
 
-    // Remove potentially problematic phrases like "on a train" or "inside the trolley" if they appear
+    // Clean the base prompt
     basePrompt = basePrompt.replace(/ on a train| inside a trolley| on the train tracks/gi, '').trim();
+    basePrompt = basePrompt.replace(/^(a|an|the) /i, '').trim(); // Remove initial articles
 
     if (!isAbstract) {
         // Add emphasis for tangible subjects
@@ -68,9 +87,15 @@ function enhanceSubjectDescription(originalPrompt, isAbstract) {
             basePrompt = `Focus on: ${basePrompt}, clearly visible, close-up view.`;
         }
     } else {
-        // For abstract concepts, just return the cleaned base prompt - the styling is handled separately.
-        // Remove "concept of" etc. as it's redundant with the POV framing.
+        // For abstract concepts, clean specific prefixes and add a random representation.
         basePrompt = basePrompt.replace(/^(the concept of|the idea of|the meaning of) /i, '').trim();
+        // Handle specific cases like "pile of money" or "bomb" to avoid nonsensical phrasing
+        if (basePrompt.toLowerCase().includes('pile containing') || basePrompt.toLowerCase().includes('ticking time bomb')) {
+             // Keep these specific phrases as they are descriptive enough
+        } else {
+             const representation = getRandomElement(representationPhrases);
+             basePrompt = `${representation} '${basePrompt}'`; // Combine phrase and concept name
+        }
     }
 
     return basePrompt.replace(/\s+/g, ' ').trim(); // Clean up extra spaces
