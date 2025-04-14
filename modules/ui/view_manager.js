@@ -7,6 +7,10 @@ import * as WindowManager from './window_manager.js';
 import * as NextStopSign from './next_stop_sign.js'; // Use relative path
 
 
+// --- Module State ---
+let nextRoundButton = null;
+let storedNextRoundCallback = null; // Stores the function to start the next round
+
 // --- Initialization ---
 
 /**
@@ -14,6 +18,15 @@ import * as NextStopSign from './next_stop_sign.js'; // Use relative path
  */
 export function initViewManager() {
     console.log("View Manager: Initializing...");
+    nextRoundButton = document.getElementById('next-round-button');
+    if (!nextRoundButton) {
+        console.error("ViewManager: Next Round button not found!");
+    } else {
+        // Ensure button is hidden and disabled initially
+        nextRoundButton.classList.add('hidden');
+        nextRoundButton.disabled = true;
+    }
+
     TrolleyView.init();
     WindowManager.init();
     NextStopSign.init();
@@ -66,20 +79,27 @@ export function switchTrackView(newActiveTrack, timeLeft, totalDuration) {
 }
 
 /**
- * Triggers the visual effects for the end of a round (explosion and wipe).
+ * Triggers the visual effects for the end of a round (explosion and blood).
+ * Waits for effects and image preloading before showing the 'Next Round' button.
  * @param {Object} nextScenario - The next scenario to prepare images for
  * @param {boolean} generateImages - Whether to generate images
- * @param {Function} onCompleteCallback - Function to call after the wipe animation finishes.
+ * @param {Function} onProceedCallback - Function to call when the 'Next Round' button is clicked and the wipe finishes.
  */
-export function triggerEndRoundEffects(nextScenario, generateImages, onCompleteCallback) {
-    console.log("ViewManager: Triggering explosion effect.");
+export function triggerEndRoundEffects(nextScenario, generateImages, onProceedCallback) {
+    console.log("ViewManager: Triggering end round effects.");
+    if (nextRoundButton) {
+        nextRoundButton.classList.add('hidden'); // Ensure hidden at start
+        nextRoundButton.disabled = true;
+    }
+    storedNextRoundCallback = onProceedCallback; // Store the callback for later
+
     // Trigger particle explosion AND blood drip
     Effects.triggerExplosionEffect();
 
-    // --- State flags for wipe trigger ---
+    // --- State flags for button enable ---
     let imagesLoaded = !generateImages; // If images disabled, consider them "loaded" immediately
     let bloodAnimationComplete = false; // Flag for 3s blood drip timeout
-    let minDelayComplete = false;       // Flag for additional pause (blood + 2s)
+    // We no longer need the minDelayComplete flag, the button appearance replaces that fixed delay
 
     // --- Image Preloading Logic ---
     if (generateImages && nextScenario) {
@@ -92,26 +112,35 @@ export function triggerEndRoundEffects(nextScenario, generateImages, onCompleteC
              if (loadedCount >= totalToLoad) {
                 console.log("ViewManager: All required images preloaded.");
                 imagesLoaded = true;
-                checkTriggerWipe(); // Check if wipe can start now
+                checkEnableNextRoundButton(); // Check if button can be enabled now
              }
         }
 
-        // Preload Track A image (check if prompt exists)
+        // Preload Track A image
         if (nextScenario.track_a?.description_prompt) {
             WindowManager.preloadImage(nextScenario.track_a.description_prompt, () => {
                 console.log("ViewManager: Track A image preloaded callback received.");
                 imageLoadCheck();
             });
+        } else {
+             // If no prompt, don't wait for it
+             if (totalToLoad === 1 && nextScenario.track_b?.description_prompt) {} // Only decrement total if B exists
+             else if (totalToLoad === 0) { imageLoadCheck(); } // If neither exists, trigger check
         }
 
-        // Preload Track B image (check if prompt exists)
+        // Preload Track B image
         if (nextScenario.track_b?.description_prompt) {
             WindowManager.preloadImage(nextScenario.track_b.description_prompt, () => {
                 console.log("ViewManager: Track B image preloaded callback received.");
                 imageLoadCheck();
             });
+        } else {
+             // If no prompt, don't wait for it
+             if (totalToLoad === 1 && nextScenario.track_a?.description_prompt) {} // Only decrement total if A exists
+             else if (totalToLoad === 0) { imageLoadCheck(); } // If neither exists, trigger check
         }
-         // Handle cases where no images need loading
+
+         // Handle cases where no images need loading (totalToLoad starts at 0)
          if (totalToLoad === 0) {
              console.log("ViewManager: No images need preloading.");
              imagesLoaded = true;
@@ -124,46 +153,65 @@ export function triggerEndRoundEffects(nextScenario, generateImages, onCompleteC
     }
 
     // --- Timeout Logic ---
-    // Timeout 1: Waits for the duration of the blood drip animation (3 seconds)
+    // Timeout: Waits for the duration of the blood drip animation (3 seconds)
     setTimeout(() => {
         console.log("ViewManager: Blood animation duration complete (3s elapsed).");
         bloodAnimationComplete = true;
-        checkTriggerWipe(); // Check if wipe can start now
-    }, 3000); // 3 seconds
+        checkEnableNextRoundButton(); // Check if button can be enabled now
+    }, 3000); // 3 seconds for blood drip
 
-    // Timeout 2: Waits for the MINIMUM total delay before wiping (Blood duration + 2 seconds = 5 seconds)
-    setTimeout(() => {
-        console.log("ViewManager: Minimum end-of-round delay complete (5s elapsed).");
-        minDelayComplete = true;
-        checkTriggerWipe(); // Check if wipe can start now
-    }, 5000); // 5 seconds total delay minimum
-
-    // --- Check and Trigger Wipe ---
-    // Function to check if all conditions are met to start the wipe animation
-    function checkTriggerWipe() {
-        console.log(`ViewManager: checkTriggerWipe called. Conditions: bloodAnim=${bloodAnimationComplete}, minDelay=${minDelayComplete}, imagesLoaded=${imagesLoaded}`);
-        // Check all conditions: blood animation finished, minimum total delay passed, images ready
-        if (bloodAnimationComplete && minDelayComplete && imagesLoaded) {
-            console.log("ViewManager: All conditions met, triggering wipe effect.");
-            // Pass the original GameManager callback to be executed *after* the wipe finishes
-            Effects.triggerWipe(onCompleteCallback);
+    // --- Check and Enable Next Round Button ---
+    // Function to check if all conditions are met to show/enable the button
+    function checkEnableNextRoundButton() {
+        console.log(`ViewManager: checkEnableNextRoundButton called. Conditions: bloodAnim=${bloodAnimationComplete}, imagesLoaded=${imagesLoaded}`);
+        // Check all conditions: blood animation finished, images ready
+        if (bloodAnimationComplete && imagesLoaded && nextRoundButton) {
+            console.log("ViewManager: All conditions met, enabling Next Round button.");
+            nextRoundButton.classList.remove('hidden');
+            nextRoundButton.disabled = false;
+            // DO NOT trigger wipe here. Wait for button click.
         } else {
-            // Log why wipe isn't triggering yet (for debugging)
-            // This log will appear multiple times as conditions are met incrementally
+             // Log why button isn't enabling yet (for debugging)
+             if(!nextRoundButton) console.warn("Next Round button not found in checkEnableNextRoundButton");
         }
     }
 
-    // Call checkTriggerWipe immediately in case images load instantly and generation is off
-    // (Although the timeouts will likely prevent the wipe anyway)
-    checkTriggerWipe();
+    // Call checkEnableNextRoundButton immediately in case blood is fast and images are off/fast
+    checkEnableNextRoundButton();
 }
 
+/**
+ * Called when the "Next Round" button is clicked.
+ * Hides the button and triggers the wipe effect.
+ */
+export function proceedToNextRound() {
+    if (!storedNextRoundCallback) {
+        console.error("ViewManager: Proceed to next round called, but no callback stored!");
+        return;
+    }
+    if (nextRoundButton) {
+        nextRoundButton.classList.add('hidden');
+        nextRoundButton.disabled = true;
+    }
+
+    console.log("ViewManager: Proceeding to next round, triggering wipe...");
+    // Trigger the wipe, passing the original callback that starts the next round logic
+    Effects.triggerWipe(storedNextRoundCallback);
+    storedNextRoundCallback = null; // Clear the stored callback after use
+}
 
 /**
  * Resets the view elements to a neutral state by coordinating sub-modules.
  */
 export function resetView() {
     console.log("View Manager: Resetting view state.");
+    // Hide and disable the next round button
+    if (nextRoundButton) {
+        nextRoundButton.classList.add('hidden');
+        nextRoundButton.disabled = true;
+    }
+    storedNextRoundCallback = null; // Clear any pending callback
+
     WindowManager.reset(); // Reset windows (zoom, content, preloads)
     TrolleyView.reset(); // Reset trolley/windshield visuals
     Effects.resetWiper(); // Reset effects (includes particle system reset AND explicit blood reset)

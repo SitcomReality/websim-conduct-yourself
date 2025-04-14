@@ -18,7 +18,8 @@ let shouldGenerateImages = true; // Flag from initial settings
 // --- Core Game Functions ---
 
 /**
- * Ends the current round, calculates scores, triggers effects, and schedules the next round.
+ * Ends the current round, calculates scores, triggers effects, and prepares for the next round.
+ * The actual start of the next round is now initiated by the player via the "Next Round" button.
  */
 function endRound() {
     if (!gameInProgress) return; // Prevent multiple ends
@@ -33,7 +34,7 @@ function endRound() {
     if (!currentScenario || !currentScenario.track_a || !currentScenario.track_b) {
         console.error("GameManager: Scenario data missing in endRound. Aborting scoring, scheduling next round.");
         ViewManager.resetView(); // Reset zoom etc.
-        setTimeout(startRound, 1500); // Schedule next round after a delay
+        // Don't automatically start next round here anymore
         return;
     }
 
@@ -56,14 +57,16 @@ function endRound() {
     PlayerState.updateScores(scoreChanges);
     Dashboard.updateScoreDisplay(PlayerState.getScores());
 
-    // Start preparing the next scenario in the background while animations play
+    // Prepare the next scenario data
     const nextScenario = ScenarioGenerator.getNextScenario(PlayerState.getScores());
-    
-    // Trigger visual effects via ViewManager with the next scenario for preloading
-    console.log("GameManager: Triggering end round effects...");
+
+    // Trigger visual effects via ViewManager.
+    // The callback now defines what happens AFTER the wipe animation finishes,
+    // which is initiated by the player clicking "Next Round".
+    console.log("GameManager: Triggering end round effects (will wait for player action)...");
     ViewManager.triggerEndRoundEffects(nextScenario, shouldGenerateImages, () => {
-        // This callback runs after the wipe animation completes
-        console.log("GameManager: End round effects complete callback received.");
+        // This callback runs *after* the wipe animation (triggered by proceedToNextRound) completes
+        console.log("GameManager: End round effects complete callback received (after wipe).");
         ViewManager.resetView(); // Reset zoom, etc. before the next round starts
         console.log("GameManager: Starting next round...");
         startRoundWithScenario(nextScenario); // Use pre-generated scenario

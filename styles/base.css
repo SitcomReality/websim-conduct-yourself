@@ -50,3 +50,45 @@ h1 { /* Base h1 styling, maybe override in components */
     box-shadow: 0 1px #343a40;
     transform: translateY(1px);
 }
+
+/* Style for the Next Round button */
+#next-round-button {
+    /* Position centrally within the footer, may need adjustment based on other footer content */
+    position: absolute;
+    left: 50%;
+    bottom: 10px; /* Position near the bottom of the footer */
+    transform: translateX(-50%);
+    padding: 10px 25px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    background-color: #28a745; /* Green color */
+    color: white;
+    border: none;
+    border-radius: 6px;
+    box-shadow: 0 3px #1e7e34;
+    transition: background-color 0.1s ease, transform 0.1s ease, box-shadow 0.1s ease, opacity 0.2s ease;
+    z-index: 7; /* Above dashboard elements but below header maybe */
+}
+
+#next-round-button:hover:not(:disabled) {
+    background-color: #34c758;
+}
+
+#next-round-button:active:not(:disabled) {
+    background-color: #1e7e34;
+    box-shadow: 0 1px #155d27;
+    transform: translate(-50%, 1px); /* Adjust vertical position on click */
+}
+
+#next-round-button:disabled {
+    background-color: #555;
+    color: #999;
+    cursor: not-allowed;
+    box-shadow: none;
+    opacity: 0.6;
+}
+
+#next-round-button.hidden {
+    display: none;
+}

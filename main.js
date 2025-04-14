@@ -9,6 +9,7 @@ const gameContainer = document.getElementById('game-container');
 const startGameButton = document.getElementById('start-game-button');
 const toggleImagesCheckbox = document.getElementById('toggle-images-checkbox');
 const pauseButton = document.getElementById('pause-button'); // Reference pause button
+const nextRoundButton = document.getElementById('next-round-button'); // Reference next round button
 
 let generateImages = true; 
 let isPaused = false; // Global pause state
@@ -55,6 +56,16 @@ document.addEventListener('DOMContentLoaded', () => {
         pauseButton.addEventListener('click', togglePause);
     } else {
         console.error("Pause button not found!");
+    }
+
+    // Add listener for the next round button
+    if (nextRoundButton) {
+        nextRoundButton.addEventListener('click', () => {
+            // Call ViewManager to handle the button click logic
+            ViewManager.proceedToNextRound();
+        });
+    } else {
+        console.error("Next Round button not found!");
     }
 
     // Any other initial setup needed *before* the game starts can go here.
