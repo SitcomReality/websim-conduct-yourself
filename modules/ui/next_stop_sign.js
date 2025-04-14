@@ -5,7 +5,8 @@ let signContainerRight = null;
 let textLeft = null;
 let textRight = null;
 
-const SCROLL_SPEED_PPS = 300; // Pixels per second for scrolling speed
+// Reduced speed from 300 to 150
+const SCROLL_SPEED_PPS = 150; // Pixels per second for scrolling speed
 
 /**
  * Initializes references to the sign elements.
@@ -58,8 +59,10 @@ export function updateSign(side, text) {
         const scrollDistance = textWidth + signWidth; // Adjust scroll distance based on potentially wider text
 
         if (textWidth > signWidth && SCROLL_SPEED_PPS > 0) {
-            // Increase animation speed (5-6x faster) by decreasing duration
-            const duration = (scrollDistance / SCROLL_SPEED_PPS) / 5; // Divide by 5 to make 5x faster
+            // Calculate base duration based on the distance and PPS speed
+            const baseDuration = scrollDistance / SCROLL_SPEED_PPS;
+            // Apply the speed multiplier (still divide by 5 to make it faster than base, but base is now slower)
+            const duration = baseDuration / 5;
             textElement.style.animationName = 'scroll-left';
             textElement.style.animationDuration = `${duration}s`;
             textElement.style.paddingLeft = '100%'; // Ensure it starts off-screen for animation
