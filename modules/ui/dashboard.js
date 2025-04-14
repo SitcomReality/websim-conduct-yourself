@@ -1,5 +1,5 @@
 import { config } from 'config';
-import * as TimerDisplay from './console/timer_display.js'; // Import the new timer display module
+import * as TimerDisplay from 'timer_display'; // Use import map key
 
 let timerInterval = null;
 let timeLeft = config.TIMER_DURATION;
