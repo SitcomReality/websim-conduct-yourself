@@ -18,35 +18,6 @@ let shouldGenerateImages = true; // Flag from initial settings
 // --- Core Game Functions ---
 
 /**
- * Starts a new round of the game.
- */
-function startRound() {
-    console.log("Starting new round...");
-    gameInProgress = true;
-
-    // Determine starting track: Use previous round's end track, or initial config/random for the first round.
-    if (activeTrack !== 'A' && activeTrack !== 'B') {
-        activeTrack = config.INITIAL_TRACK === 'RANDOM' ? (Math.random() < 0.5 ? 'A' : 'B') : config.INITIAL_TRACK;
-    }
-    roundStartTrack = activeTrack; // Record the track at the very start of the decision phase
-
-    console.log(`Starting round, initially heading towards: ${roundStartTrack}`);
-
-    // Get the next ethical dilemma
-    currentScenario = ScenarioGenerator.getNextScenario(PlayerState.getScores());
-
-    // Prepare the visual elements for the new round using ViewManager
-    ViewManager.prepareRound(currentScenario, roundStartTrack, shouldGenerateImages);
-
-    // Update the dashboard display
-    Dashboard.updateCurrentTrack(roundStartTrack);
-
-    // Start the countdown timer
-    roundStartTime = Date.now();
-    Dashboard.startTimer(config.TIMER_DURATION, handleTimeout, handleTimerTick);
-}
-
-/**
  * Ends the current round, calculates scores, triggers effects, and schedules the next round.
  */
 function endRound() {
@@ -85,15 +56,56 @@ function endRound() {
     PlayerState.updateScores(scoreChanges);
     Dashboard.updateScoreDisplay(PlayerState.getScores());
 
-    // Trigger visual effects via ViewManager
+    // Start preparing the next scenario in the background while animations play
+    const nextScenario = ScenarioGenerator.getNextScenario(PlayerState.getScores());
+    
+    // Trigger visual effects via ViewManager with the next scenario for preloading
     console.log("GameManager: Triggering end round effects...");
-    ViewManager.triggerEndRoundEffects(() => {
+    ViewManager.triggerEndRoundEffects(nextScenario, shouldGenerateImages, () => {
         // This callback runs after the wipe animation completes
         console.log("GameManager: End round effects complete callback received.");
         ViewManager.resetView(); // Reset zoom, etc. before the next round starts
-        console.log("GameManager: Scheduling next round start...");
-        setTimeout(startRound, 500); // Start the next round after a short delay
+        console.log("GameManager: Starting next round...");
+        startRoundWithScenario(nextScenario); // Use pre-generated scenario
     });
+}
+
+/**
+ * Starts a round with a pre-generated scenario
+ * @param {Object} scenario - The scenario to use for this round
+ */
+function startRoundWithScenario(scenario) {
+    console.log("Starting round with pre-generated scenario...");
+    gameInProgress = true;
+
+    // Determine starting track: Use previous round's end track, or initial config/random for the first round.
+    if (activeTrack !== 'A' && activeTrack !== 'B') {
+        activeTrack = config.INITIAL_TRACK === 'RANDOM' ? (Math.random() < 0.5 ? 'A' : 'B') : config.INITIAL_TRACK;
+    }
+    roundStartTrack = activeTrack; // Record the track at the very start of the decision phase
+
+    console.log(`Starting round, initially heading towards: ${roundStartTrack}`);
+
+    // Use the pre-generated scenario
+    currentScenario = scenario;
+
+    // Prepare the visual elements for the new round using ViewManager
+    ViewManager.prepareRound(currentScenario, roundStartTrack, shouldGenerateImages);
+
+    // Update the dashboard display
+    Dashboard.updateCurrentTrack(roundStartTrack);
+
+    // Start the countdown timer
+    roundStartTime = Date.now();
+    Dashboard.startTimer(config.TIMER_DURATION, handleTimeout, handleTimerTick);
+}
+
+/**
+ * Starts a new round of the game.
+ */
+function startRound() {
+    const nextScenario = ScenarioGenerator.getNextScenario(PlayerState.getScores());
+    startRoundWithScenario(nextScenario);
 }
 
 // --- Event Handlers and Callbacks ---

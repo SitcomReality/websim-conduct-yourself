@@ -19,6 +19,8 @@ const POSITION_LEFT_INACTIVE = { top: '-50px', left: '20px' };
 const BASE_TRANSFORM_RIGHT_INACTIVE = `matrix3d(1, 0, 0, -0.004, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) rotate3d(0, 0, 1, -2deg) scale(1.5)`;
 const POSITION_RIGHT_INACTIVE = { top: '-30px', left: '-40px' };
 
+// --- Image Preloading ---
+let preloadedImages = {};
 
 /**
  * Initializes references to window elements.
@@ -112,6 +114,42 @@ export function updateZoom(timeLeft, totalDuration, activeTrack) {
 }
 
 /**
+ * Preloads an image for the next round
+ * @param {string} prompt - The image prompt to generate
+ * @param {Function} callback - Function to call when image is loaded
+ */
+export function preloadImage(prompt, callback) {
+    if (!prompt) {
+        if (callback) callback(null);
+        return;
+    }
+    
+    // Check if we already have this image cached
+    if (preloadedImages[prompt]) {
+        console.log(`WindowManager: Image for "${prompt}" already preloaded`);
+        if (callback) callback(preloadedImages[prompt]);
+        return;
+    }
+    
+    console.log(`WindowManager: Preloading image for "${prompt}"`);
+    ImageGenerator.generate(prompt)
+        .then(url => {
+            if (url) {
+                preloadedImages[prompt] = url;
+                console.log(`WindowManager: Successfully preloaded image for "${prompt}"`);
+                if (callback) callback(url);
+            } else {
+                console.warn(`WindowManager: Failed to preload image for "${prompt}"`);
+                if (callback) callback(null);
+            }
+        })
+        .catch(error => {
+            console.error(`WindowManager: Error preloading image for "${prompt}":`, error);
+            if (callback) callback(null);
+        });
+}
+
+/**
  * Updates the content (text and images) of the track view windows and next stop signs.
  * @param {Object} scenario - The current scenario data.
  * @param {boolean} generateImages - Flag indicating if images should be generated.
@@ -141,21 +179,32 @@ export function updateViews(scenario, generateImages, gameInProgress, scenarioId
         NextStopSign.updateSign('left', `Track A: ${trackAData.description_prompt}`);
         if (viewGenerateImages) {
             imageLeft.textContent = "Generating...";
-            ImageGenerator.generate(trackAData.description_prompt)
-                .then(url => {
-                    if (viewGameInProgress && currentViewScenarioId === scenarioId && url) {
-                        imageLeft.style.backgroundImage = `url(${url})`;
-                        imageLeft.textContent = '';
-                    } else if (viewGameInProgress && currentViewScenarioId === scenarioId) {
-                        imageLeft.textContent = "Image Failed";
-                    }
-                })
-                .catch(error => {
-                    console.error("Error generating image for left window (Track A):", error);
-                    if (viewGameInProgress && currentViewScenarioId === scenarioId) {
-                        imageLeft.textContent = "Image Error";
-                    }
-                });
+            
+            // Check for preloaded image first
+            if (preloadedImages[trackAData.description_prompt]) {
+                console.log(`WindowManager: Using preloaded image for Track A: ${trackAData.description_prompt}`);
+                imageLeft.style.backgroundImage = `url(${preloadedImages[trackAData.description_prompt]})`;
+                imageLeft.textContent = '';
+                // Remove from cache after use
+                delete preloadedImages[trackAData.description_prompt];
+            } else {
+                // Generate new image if not preloaded
+                ImageGenerator.generate(trackAData.description_prompt)
+                    .then(url => {
+                        if (viewGameInProgress && currentViewScenarioId === scenarioId && url) {
+                            imageLeft.style.backgroundImage = `url(${url})`;
+                            imageLeft.textContent = '';
+                        } else if (viewGameInProgress && currentViewScenarioId === scenarioId) {
+                            imageLeft.textContent = "Image Failed";
+                        }
+                    })
+                    .catch(error => {
+                        console.error("Error generating image for left window (Track A):", error);
+                        if (viewGameInProgress && currentViewScenarioId === scenarioId) {
+                            imageLeft.textContent = "Image Error";
+                        }
+                    });
+            }
         } else {
             imageLeft.textContent = `[Image Disabled]\n${trackAData.description_prompt}`;
         }
@@ -168,21 +217,32 @@ export function updateViews(scenario, generateImages, gameInProgress, scenarioId
         NextStopSign.updateSign('right', `Track B: ${trackBData.description_prompt}`);
         if (viewGenerateImages) {
             imageRight.textContent = "Generating...";
-            ImageGenerator.generate(trackBData.description_prompt)
-                .then(url => {
-                    if (viewGameInProgress && currentViewScenarioId === scenarioId && url) {
-                        imageRight.style.backgroundImage = `url(${url})`;
-                        imageRight.textContent = '';
-                    } else if (viewGameInProgress && currentViewScenarioId === scenarioId) {
-                        imageRight.textContent = "Image Failed";
-                    }
-                })
-                .catch(error => {
-                    console.error("Error generating image for right window (Track B):", error);
-                    if (viewGameInProgress && currentViewScenarioId === scenarioId) {
-                        imageRight.textContent = "Image Error";
-                    }
-                });
+            
+            // Check for preloaded image first
+            if (preloadedImages[trackBData.description_prompt]) {
+                console.log(`WindowManager: Using preloaded image for Track B: ${trackBData.description_prompt}`);
+                imageRight.style.backgroundImage = `url(${preloadedImages[trackBData.description_prompt]})`;
+                imageRight.textContent = '';
+                // Remove from cache after use
+                delete preloadedImages[trackBData.description_prompt];
+            } else {
+                // Generate new image if not preloaded
+                ImageGenerator.generate(trackBData.description_prompt)
+                    .then(url => {
+                        if (viewGameInProgress && currentViewScenarioId === scenarioId && url) {
+                            imageRight.style.backgroundImage = `url(${url})`;
+                            imageRight.textContent = '';
+                        } else if (viewGameInProgress && currentViewScenarioId === scenarioId) {
+                            imageRight.textContent = "Image Failed";
+                        }
+                    })
+                    .catch(error => {
+                        console.error("Error generating image for right window (Track B):", error);
+                        if (viewGameInProgress && currentViewScenarioId === scenarioId) {
+                            imageRight.textContent = "Image Error";
+                        }
+                    });
+            }
         } else {
             imageRight.textContent = `[Image Disabled]\n${trackBData.description_prompt}`;
         }
@@ -209,4 +269,6 @@ export function reset() {
     }
     currentViewScenarioId = null;
     viewGameInProgress = false;
+    // Clear preloaded images cache
+    preloadedImages = {};
 }

@@ -67,23 +67,76 @@ export function switchTrackView(newActiveTrack, timeLeft, totalDuration) {
 
 /**
  * Triggers the visual effects for the end of a round (explosion and wipe).
+ * @param {Object} nextScenario - The next scenario to prepare images for
+ * @param {boolean} generateImages - Whether to generate images
  * @param {Function} onCompleteCallback - Function to call after the wipe animation finishes.
  */
-export function triggerEndRoundEffects(onCompleteCallback) {
+export function triggerEndRoundEffects(nextScenario, generateImages, onCompleteCallback) {
     console.log("ViewManager: Triggering explosion effect.");
     // Trigger particle explosion instead of the old splat
     Effects.triggerExplosionEffect();
-    // Delay the wipe slightly after the explosion starts
-    console.log("ViewManager: Scheduling wipe effect.");
+    
+    // Start preloading images for next scenario if images are enabled
+    let imagesLoaded = !generateImages; // If images disabled, consider them "loaded"
+    let bloodAnimationComplete = false;
+    let minDelayComplete = false;
+    
+    // Start preloading images for the next round if enabled
+    if (generateImages && nextScenario) {
+        console.log("ViewManager: Preloading images for next scenario");
+        let loadedCount = 0;
+        const totalToLoad = 2; // Track A and Track B
+        
+        // Preload Track A image
+        if (nextScenario.track_a) {
+            WindowManager.preloadImage(nextScenario.track_a.description_prompt, () => {
+                console.log("ViewManager: Track A image preloaded");
+                loadedCount++;
+                if (loadedCount >= totalToLoad) {
+                    imagesLoaded = true;
+                    checkTriggerWipe();
+                }
+            });
+        } else {
+            loadedCount++; // Count as loaded if missing
+        }
+        
+        // Preload Track B image
+        if (nextScenario.track_b) {
+            WindowManager.preloadImage(nextScenario.track_b.description_prompt, () => {
+                console.log("ViewManager: Track B image preloaded");
+                loadedCount++;
+                if (loadedCount >= totalToLoad) {
+                    imagesLoaded = true;
+                    checkTriggerWipe();
+                }
+            });
+        } else {
+            loadedCount++; // Count as loaded if missing
+        }
+    }
+    
+    // Set a minimum delay after blood animation completes
     setTimeout(() => {
-        console.log("ViewManager: Triggering wipe effect.");
-        // Define a wrapper callback to log before calling the original
-        const wrappedCallback = () => {
-            console.log("ViewManager: Received wipe complete callback from Effects.");
-            onCompleteCallback();
-        };
-        Effects.triggerWipe(wrappedCallback); // Pass the wrapped callback to the wipe function
-    }, 300); // Adjust delay as needed
+        console.log("ViewManager: Blood animation should be complete");
+        bloodAnimationComplete = true;
+        checkTriggerWipe();
+    }, 1000); // Blood animation is 0.8s in CSS
+    
+    // Set absolute minimum delay before wiping
+    setTimeout(() => {
+        console.log("ViewManager: Minimum delay complete");
+        minDelayComplete = true;
+        checkTriggerWipe();
+    }, 2000);
+    
+    // Function to check if we should trigger the wipe
+    function checkTriggerWipe() {
+        if (bloodAnimationComplete && minDelayComplete && imagesLoaded) {
+            console.log("ViewManager: All conditions met, triggering wipe effect");
+            Effects.triggerWipe(onCompleteCallback);
+        }
+    }
 }
 
 /**

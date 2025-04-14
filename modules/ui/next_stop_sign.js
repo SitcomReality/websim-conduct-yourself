@@ -58,7 +58,8 @@ export function updateSign(side, text) {
         const scrollDistance = textWidth + signWidth; // Adjust scroll distance based on potentially wider text
 
         if (textWidth > signWidth && SCROLL_SPEED_PPS > 0) {
-            const duration = scrollDistance / SCROLL_SPEED_PPS; // Duration will decrease as SCROLL_SPEED_PPS increases
+            // Increase animation speed (5-6x faster) by decreasing duration
+            const duration = (scrollDistance / SCROLL_SPEED_PPS) / 5; // Divide by 5 to make 5x faster
             textElement.style.animationName = 'scroll-left';
             textElement.style.animationDuration = `${duration}s`;
             textElement.style.paddingLeft = '100%'; // Ensure it starts off-screen for animation
