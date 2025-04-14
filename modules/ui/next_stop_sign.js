@@ -5,8 +5,8 @@ let signContainerRight = null;
 let textLeft = null;
 let textRight = null;
 
-// Reduced speed from 300 to 150
-const SCROLL_SPEED_PPS = 150; // Pixels per second for scrolling speed
+// Reduced speed from 150 to 75 (halving the effective speed again)
+const SCROLL_SPEED_PPS = 75; // Pixels per second for scrolling speed
 
 /**
  * Initializes references to the sign elements.
