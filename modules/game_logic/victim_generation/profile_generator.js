@@ -12,7 +12,7 @@ export function generateBaseProfile(playerScores = {}) {
     const profile = {
         id: `victim_${Date.now()}_${Math.random().toString(16).slice(2)}`, // Unique enough
         quantity: 1, // Default quantity, determined later
-        type: getRandomElement(DataPools.types),
+        type: null, // Determined below with weighting
         sub_type: null,
         age_group: "unknown",
         health_status: "unknown",
@@ -23,6 +23,20 @@ export function generateBaseProfile(playerScores = {}) {
         value_tags: { societal: 0, emotional: 0, ecological: 0, absurdity: 0 },
         description_prompt: "", // Generated later
     };
+
+    // --- Weighted Type Selection ---
+    const conceptChance = 0.05; // 5% chance for abstract concepts
+    const randomTypeRoll = Math.random();
+
+    if (randomTypeRoll < conceptChance) {
+        profile.type = "abstract_concept";
+    } else {
+        // Choose randomly from the non-concept types
+        const otherTypes = DataPools.types.filter(t => t !== "abstract_concept");
+        profile.type = getRandomElement(otherTypes);
+    }
+    // --- End Weighted Type Selection ---
+
 
     let subTypePool = {};
     let baseValues = {};
