@@ -15,13 +15,13 @@ let viewGenerateImages = true;
 // --- Constants for Perspective Styles ---
 // Updated position for inactive left window
 const BASE_TRANSFORM_LEFT_INACTIVE = `matrix3d(1, 0, 0, 0.004, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) rotate3d(0, 0, 1, 2deg) scale(1.5)`;
-// Slightly adjust position to keep edge near center when origin changes
-const POSITION_LEFT_INACTIVE = { top: '-30px', right: '-60px' }; // Adjusted right offset
+// Position the *right edge* further away from the container's right edge (pushing the element left, away from center)
+const POSITION_LEFT_INACTIVE = { top: '-30px', right: '60px' }; // Positive value pushes it left
 const TRANSFORM_ORIGIN_LEFT_INACTIVE = 'right center'; // Scale away from center
 
 const BASE_TRANSFORM_RIGHT_INACTIVE = `matrix3d(1, 0, 0, -0.004, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) rotate3d(0, 0, 1, -2deg) scale(1.5)`;
-// Slightly adjust position to keep edge near center when origin changes
-const POSITION_RIGHT_INACTIVE = { top: '-30px', left: '-60px' }; // Adjusted left offset
+// Position the *left edge* further away from the container's left edge (pushing the element right, away from center)
+const POSITION_RIGHT_INACTIVE = { top: '-30px', left: '60px' }; // Positive value pushes it right
 const TRANSFORM_ORIGIN_RIGHT_INACTIVE = 'left center'; // Scale away from center
 
 // --- Image Preloading ---
@@ -113,7 +113,7 @@ export function updateZoom(timeLeft, totalDuration, activeTrack) {
         imageRight.style.transform = inactiveTransformRight;
         imageRight.style.transformOrigin = TRANSFORM_ORIGIN_RIGHT_INACTIVE; // Scale from left edge
         imageRight.style.top = POSITION_RIGHT_INACTIVE.top;
-        imageRight.style.left = POSITION_RIGHT_INACTIVE.left;
+        imageRight.style.left = POSITION_RIGHT_INACTIVE.left; // Use left position (now positive)
         imageRight.style.right = ''; // Clear potentially conflicting right
     } else if (activeTrack === 'B') {
         // Right is active
@@ -125,7 +125,7 @@ export function updateZoom(timeLeft, totalDuration, activeTrack) {
         imageLeft.style.transform = inactiveTransformLeft;
         imageLeft.style.transformOrigin = TRANSFORM_ORIGIN_LEFT_INACTIVE; // Scale from right edge
         imageLeft.style.top = POSITION_LEFT_INACTIVE.top;
-        imageLeft.style.right = POSITION_LEFT_INACTIVE.right; // Use right position
+        imageLeft.style.right = POSITION_LEFT_INACTIVE.right; // Use right position (now positive)
         imageLeft.style.left = ''; // Clear potentially conflicting left
     } else {
         // Reset scale and origin if track is invalid (e.g., during reset)
