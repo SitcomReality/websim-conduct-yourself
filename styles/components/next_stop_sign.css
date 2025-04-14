@@ -18,6 +18,7 @@
                 width 0.3s ease-in-out,
                 transform 0.3s ease-in-out; /* Added transform transition */
     transform-origin: center center; /* Restore transform origin for skew */
+  box-shadow: 0px 3px 7px 1px black;
 }
 
 /* Default positions */
