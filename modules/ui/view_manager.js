@@ -31,6 +31,8 @@ export function initViewManager() {
  */
 export function updateZoom(timeLeft, totalDuration, activeTrack) {
     WindowManager.updateZoom(timeLeft, totalDuration, activeTrack);
+    // Also update sign perspective based on active track
+    NextStopSign.updateSignPerspective(activeTrack);
 }
 
 
@@ -46,8 +48,8 @@ export function prepareRound(scenario, activeTrack, generateImages) {
     Effects.resetWiper(); // Ensure wiper is in the starting position
     TrolleyView.setVisualState(activeTrack); // Set initial trolley orientation/windshield
     WindowManager.updateViews(scenario, generateImages, true, scenario.id); // Update window content (pass game state) - this now includes NextStopSign updates
-    // Set initial zoom state (time = full duration)
-    WindowManager.updateZoom(config.TIMER_DURATION, config.TIMER_DURATION, activeTrack);
+    // Set initial zoom and perspective state (time = full duration)
+    updateZoom(config.TIMER_DURATION, config.TIMER_DURATION, activeTrack); // Use updateZoom to handle both zoom and perspective
 }
 
 /**
@@ -58,7 +60,7 @@ export function prepareRound(scenario, activeTrack, generateImages) {
  */
 export function switchTrackView(newActiveTrack, timeLeft, totalDuration) {
     TrolleyView.setVisualState(newActiveTrack); // Update trolley orientation/windshield
-    WindowManager.updateZoom(timeLeft, totalDuration, newActiveTrack); // Update zoom focus
+    updateZoom(timeLeft, totalDuration, newActiveTrack); // Update zoom focus AND sign perspective
 }
 
 /**
@@ -81,6 +83,7 @@ export function resetView() {
     WindowManager.reset(); // Reset windows (zoom, content) - this now includes NextStopSign reset
     TrolleyView.reset(); // Reset trolley/windshield visuals
     Effects.resetWiper(); // Reset effects
+    NextStopSign.reset(); // Explicitly reset signs (includes perspective)
     // Explicitly hide splat effect if it wasn't hidden properly
     const splat = document.getElementById('splat-effect');
     if (splat) splat.classList.add('hidden');

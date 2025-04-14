@@ -2,6 +2,7 @@
 .next-stop-sign-container {
     position: absolute;
     z-index: 4; /* Above trolley interior, below windshield */
+    /* Default state properties */
     height: 45px;
     width: 380px;
     top: 6px;
@@ -10,14 +11,44 @@
     border: 2px solid #333;
     border-radius: 4px;
     box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.5);
+    /* Add transitions for smooth perspective changes */
+    transition: transform 0.3s ease-in-out, 
+                top 0.3s ease-in-out, 
+                left 0.3s ease-in-out, 
+                right 0.3s ease-in-out, 
+                width 0.3s ease-in-out;
+    transform-origin: center center; /* Adjust if needed for rotations */
 }
 
+/* Default positions */
 #next-stop-left {
     left: 100px;
+    right: auto; /* Ensure right is not set */
 }
 
 #next-stop-right {
+    left: auto; /* Ensure left is not set */
     right: 100px;
+}
+
+/* --- Perspective Styles --- */
+
+/* Style for the RIGHT sign when heading towards A */
+#next-stop-right.skewed {
+    transform: matrix3d(1, 0, 0, -0.005, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) scale(1.5) rotate3d(0, 0, 1, -25deg);
+    top: -9px;
+    right: 270px;
+    left: auto; /* Ensure left is not interfering */
+    width: 230px;
+}
+
+/* Style for the LEFT sign when heading towards B */
+#next-stop-left.skewed {
+    transform: matrix3d(1, 0, 0, 0.005, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) scale(1.5) rotate3d(0, 0, 1, 25deg);
+    top: -9px;
+    left: 270px;
+    right: auto; /* Ensure right is not interfering */
+    width: 230px;
 }
 
 .next-stop-sign {

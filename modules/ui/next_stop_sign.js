@@ -1,7 +1,7 @@
 // Manages the "Next Stop" style scrolling signs.
 
-let signLeft = null;
-let signRight = null;
+let signContainerLeft = null; // Renamed for clarity (this is the outer container)
+let signContainerRight = null;
 let textLeft = null;
 let textRight = null;
 
@@ -11,18 +11,21 @@ const SCROLL_SPEED_PPS = 50; // Pixels per second for scrolling speed
  * Initializes references to the sign elements.
  */
 export function init() {
-    signLeft = document.getElementById('next-stop-left');
-    signRight = document.getElementById('next-stop-right');
+    signContainerLeft = document.getElementById('next-stop-left');
+    signContainerRight = document.getElementById('next-stop-right');
 
-    if (signLeft) {
-        textLeft = signLeft.querySelector('.next-stop-text');
+    if (signContainerLeft) {
+        textLeft = signContainerLeft.querySelector('.next-stop-text');
     }
-    if (signRight) {
-        textRight = signRight.querySelector('.next-stop-text');
+    if (signContainerRight) {
+        textRight = signContainerRight.querySelector('.next-stop-text');
     }
 
     if (!textLeft || !textRight) {
         console.error("NextStopSign: Failed to find one or more required text elements!");
+    }
+    if (!signContainerLeft || !signContainerRight) {
+         console.error("NextStopSign: Failed to find one or more required sign container elements!");
     }
     reset(); // Set initial state
 }
@@ -34,7 +37,7 @@ export function init() {
  */
 export function updateSign(side, text) {
     const textElement = (side === 'left') ? textLeft : textRight;
-    const signContainer = (side === 'left') ? signLeft : signRight;
+    const signContainer = (side === 'left') ? signContainerLeft : signContainerRight; // Use container ref
 
     if (!textElement || !signContainer) return;
 
@@ -89,7 +92,30 @@ export function updateSign(side, text) {
 }
 
 /**
- * Resets both signs to an empty state and stops animations.
+ * Applies or removes the 'skewed' class to the sign containers based on the active track.
+ * @param {string} activeTrack - The track the trolley is heading towards ('A' or 'B').
+ */
+export function updateSignPerspective(activeTrack) {
+    if (!signContainerLeft || !signContainerRight) return;
+
+    if (activeTrack === 'A') {
+        // Heading towards A: Left is normal, Right is skewed
+        signContainerLeft.classList.remove('skewed');
+        signContainerRight.classList.add('skewed');
+    } else if (activeTrack === 'B') {
+        // Heading towards B: Right is normal, Left is skewed
+        signContainerRight.classList.remove('skewed');
+        signContainerLeft.classList.add('skewed');
+    } else {
+        // Default/Reset state: Both are normal
+        signContainerLeft.classList.remove('skewed');
+        signContainerRight.classList.remove('skewed');
+    }
+}
+
+
+/**
+ * Resets both signs to an empty state and stops animations. Also resets perspective.
  */
 export function reset() {
     if (textLeft) {
@@ -108,4 +134,6 @@ export function reset() {
         textRight.style.paddingLeft = '100%'; // Reset start position
          textRight.style.transform = 'translateX(0)';
     }
+    // Reset perspective
+    updateSignPerspective(null); // Pass null or an invalid track to trigger reset state
 }
