@@ -1,15 +1,17 @@
 // Manages updating the visual aspects of the game interface by coordinating other UI modules.
 
-import { config } from 'config'; // Use import map key
-import * as Effects from './effects.js'; // Use relative path
+import { config } from 'config'; 
+import * as Effects from './effects.js'; 
 import * as TrolleyView from './trolley_view.js';
 import * as WindowManager from './window_manager.js';
-import * as NextStopSign from './next_stop_sign.js'; // Use relative path
+import * as NextStopSign from './next_stop_sign.js';
+import * as TimerDisplay from './console/timer_display.js'; 
 
 
 // --- Module State ---
 let nextRoundButton = null;
-let storedNextRoundCallback = null; // Stores the function to start the next round
+let storedNextRoundCallback = null; 
+
 
 // --- Initialization ---
 
@@ -27,10 +29,11 @@ export function initViewManager() {
         nextRoundButton.disabled = true;
     }
 
+    // TimerDisplay is initialized within Dashboard.init now, but ensure other UI modules are init'd
     TrolleyView.init();
     WindowManager.init();
     NextStopSign.init();
-    Effects.init(); // Initialize effects (includes particle system init)
+    Effects.init(); 
 }
 
 // --- View Update Functions ---
@@ -59,12 +62,14 @@ export function updateZoom(timeLeft, totalDuration, activeTrack) {
  * @param {boolean} generateImages - Whether to generate images.
  */
 export function prepareRound(scenario, activeTrack, generateImages) {
-    Effects.resetWiper(); // Ensure wiper is in the starting position and particles/blood are cleared
-    TrolleyView.setVisualState(activeTrack); // Set initial trolley orientation/windshield
-    WindowManager.updateViews(scenario, generateImages, true, scenario.id); // Update window content (pass game state)
+    Effects.resetWiper(); 
+    TrolleyView.setVisualState(activeTrack); 
+    WindowManager.updateViews(scenario, generateImages, true, scenario.id); 
     // Set initial zoom and perspective state (time = full duration)
-    updateZoom(config.TIMER_DURATION, config.TIMER_DURATION, activeTrack); // Use updateZoom to handle both zoom and sign perspective
-    // Note: WindowManager.updateViews now calls NextStopSign.updateSign, so no need to call it separately here.
+    updateZoom(config.TIMER_DURATION, config.TIMER_DURATION, activeTrack); 
+    // Reset timer display style to default for the new round
+    TimerDisplay.resetStyle();
+    TimerDisplay.update(config.TIMER_DURATION); 
 }
 
 /**
@@ -74,91 +79,6 @@ export function prepareRound(scenario, activeTrack, generateImages) {
  * @param {number} totalDuration - Total round duration.
  */
 export function switchTrackView(newActiveTrack, timeLeft, totalDuration) {
-    TrolleyView.setVisualState(newActiveTrack); // Update trolley orientation/windshield
-    updateZoom(timeLeft, totalDuration, newActiveTrack); // Update window zoom AND sign perspective
-}
-
-/**
- * Triggers the visual effects for the end of a round (explosion and blood).
- * Waits for blood animation before showing the 'Next Round' button.
- * @param {Function} onProceedCallback - Function to call when the 'Next Round' button is clicked and the wipe finishes.
- */
-export function triggerEndRoundEffects(onProceedCallback) {
-    console.log("ViewManager: Triggering end round effects.");
-    if (nextRoundButton) {
-        nextRoundButton.classList.add('hidden'); // Ensure hidden at start
-        nextRoundButton.disabled = true;
-    }
-    storedNextRoundCallback = onProceedCallback; // Store the callback for later
-
-    // Trigger particle explosion AND blood drip
-    Effects.triggerExplosionEffect();
-
-    // --- State flag for button enable ---
-    let bloodAnimationComplete = false; // Flag for 3s blood drip timeout
-
-    // --- Timeout Logic ---
-    // Timeout: Waits for the duration of the blood drip animation (3 seconds)
-    setTimeout(() => {
-        console.log("ViewManager: Blood animation duration complete (3s elapsed).");
-        bloodAnimationComplete = true;
-        checkEnableNextRoundButton(); // Check if button can be enabled now
-    }, 3000); // 3 seconds for blood drip
-
-    // --- Check and Enable Next Round Button ---
-    // Function to check if all conditions are met to show/enable the button
-    function checkEnableNextRoundButton() {
-        console.log(`ViewManager: checkEnableNextRoundButton called. Condition: bloodAnim=${bloodAnimationComplete}`);
-        // Check condition: blood animation finished
-        if (bloodAnimationComplete && nextRoundButton) {
-            console.log("ViewManager: All conditions met, enabling Next Round button.");
-            nextRoundButton.classList.remove('hidden');
-            nextRoundButton.disabled = false;
-            // DO NOT trigger wipe here. Wait for button click.
-        } else {
-             // Log why button isn't enabling yet (for debugging)
-             if(!nextRoundButton) console.warn("Next Round button not found in checkEnableNextRoundButton");
-        }
-    }
-
-    // Call checkEnableNextRoundButton immediately in case blood animation is somehow already complete (unlikely)
-    checkEnableNextRoundButton();
-}
-
-/**
- * Called when the "Next Round" button is clicked.
- * Hides the button and triggers the wipe effect.
- */
-export function proceedToNextRound() {
-    if (!storedNextRoundCallback) {
-        console.error("ViewManager: Proceed to next round called, but no callback stored!");
-        return;
-    }
-    if (nextRoundButton) {
-        nextRoundButton.classList.add('hidden');
-        nextRoundButton.disabled = true;
-    }
-
-    console.log("ViewManager: Proceeding to next round, triggering wipe...");
-    // Trigger the wipe, passing the original callback that starts the next round logic
-    Effects.triggerWipe(storedNextRoundCallback);
-    storedNextRoundCallback = null; // Clear the stored callback after use
-}
-
-/**
- * Resets the view elements to a neutral state by coordinating sub-modules.
- */
-export function resetView() {
-    console.log("View Manager: Resetting view state.");
-    // Hide and disable the next round button
-    if (nextRoundButton) {
-        nextRoundButton.classList.add('hidden');
-        nextRoundButton.disabled = true;
-    }
-    storedNextRoundCallback = null; // Clear any pending callback
-
-    WindowManager.reset(); // Reset windows (zoom, content) - DOES NOT clear cache
-    TrolleyView.reset(); // Reset trolley/windshield visuals
-    Effects.resetWiper(); // Reset effects (includes particle system reset AND explicit blood reset)
-    NextStopSign.reset(); // Explicitly reset signs (text, animations, perspective)
+    TrolleyView.setVisualState(newActiveTrack); 
+    updateZoom(timeLeft, totalDuration, newActiveTrack); 
 }
