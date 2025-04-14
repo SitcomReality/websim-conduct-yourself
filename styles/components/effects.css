@@ -16,19 +16,19 @@
 /* Adjust these precisely based on visual inspection of trolley.png */
 
 .windshield-state-a {
-    /* Overlaying the LEFT window area */
-    top: 70px;      /* Match window-view top */
-    bottom: 490px;  /* 700px (container) - 70px (top) - 140px (height) */
-    left: 50px;     /* Match window-left left */
-    right: 520px;   /* 1000px (container) - 50px (left) - 430px (width) */
+    top: 69px;
+    bottom: 212px;
+    left: 96px;
+    right: 515px;
+    border-radius: 22px;
 }
 
 .windshield-state-b {
-    /* Overlaying the RIGHT window area */
-    top: 70px;      /* Match window-view top */
-    bottom: 490px;  /* 700px (container) - 70px (top) - 140px (height) */
-    left: 520px;    /* Match window-right left */
-    right: 50px;    /* 1000px (container) - 520px (left) - 430px (width) */
+    left: 518px;
+    right: 96px;
+    top: 68px;
+    bottom: 212px;
+    border-radius: 17px;
 }
 
 
