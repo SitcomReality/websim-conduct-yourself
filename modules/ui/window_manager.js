@@ -13,8 +13,9 @@ let viewGameInProgress = false;
 let viewGenerateImages = true;
 
 // --- Constants for Perspective Styles ---
+// Updated position for inactive left window
 const BASE_TRANSFORM_LEFT_INACTIVE = `matrix3d(1, 0, 0, 0.004, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) rotate3d(0, 0, 1, 2deg) scale(1.5)`;
-const POSITION_LEFT_INACTIVE = { top: '-50px', left: '20px' };
+const POSITION_LEFT_INACTIVE = { top: '-30px', right: '-40px' }; // Changed left to right
 
 const BASE_TRANSFORM_RIGHT_INACTIVE = `matrix3d(1, 0, 0, -0.004, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) rotate3d(0, 0, 1, -2deg) scale(1.5)`;
 const POSITION_RIGHT_INACTIVE = { top: '-30px', left: '-40px' };
@@ -45,6 +46,7 @@ function resetWindowStyles(element) {
         element.style.transform = 'scale(1)';
         element.style.top = '';
         element.style.left = '';
+        element.style.right = ''; // Also reset right position
         // Ensure transform-origin is centered for consistent scaling
         element.style.transformOrigin = 'center center';
     }
@@ -99,16 +101,20 @@ export function updateZoom(timeLeft, totalDuration, activeTrack) {
     // --- Apply transforms and positions based on the active track ---
     if (activeTrack === 'A') {
         imageLeft.style.transform = activeTransform;
+        // No specific position change needed for active left
 
         imageRight.style.transform = inactiveTransformRight;
         imageRight.style.top = POSITION_RIGHT_INACTIVE.top;
         imageRight.style.left = POSITION_RIGHT_INACTIVE.left;
+        imageRight.style.right = ''; // Clear potentially conflicting right
     } else if (activeTrack === 'B') {
         imageRight.style.transform = activeTransform;
+        // No specific position change needed for active right
 
         imageLeft.style.transform = inactiveTransformLeft;
         imageLeft.style.top = POSITION_LEFT_INACTIVE.top;
-        imageLeft.style.left = POSITION_LEFT_INACTIVE.left;
+        imageLeft.style.right = POSITION_LEFT_INACTIVE.right; // Use right position
+        imageLeft.style.left = ''; // Clear potentially conflicting left
     } else {
         // Reset scale if track is invalid (e.g., during reset)
         // resetWindowStyles handles this via the initial call
@@ -128,7 +134,7 @@ export function preloadImage(prompt, callback) {
 
     // Check if we already have this image cached
     if (preloadedImages[prompt]) {
-        console.log(`WindowManager: Image for "${prompt}" already preloaded`);
+        console.log(`WindowManager: Using preloaded image for "${prompt}"`);
         if (callback) callback(preloadedImages[prompt]);
         return;
     }
