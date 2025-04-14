@@ -4,7 +4,7 @@
     padding: 10px 20px; 
     border-top: 2px solid #444;
     display: flex;
-    justify-content: space-between;
+    justify-content: space-between; 
     align-items: center; 
     position: absolute; 
     bottom: 0;        
@@ -24,22 +24,29 @@
     font-weight: bold;
     color: #ff4d4d; 
     background-color: #000;
-    padding: 3px 10px;
     border-radius: 5px;
     border: 1px solid #555;
     transition: color 0.2s ease, transform 0.2s ease, background-color 0.2s ease; 
+    z-index: 13; 
+    position: absolute; 
+    top: 500px;
+    left: 46%;
+    right: 46%;
+    transform: matrix3d(1, 0, 0, 0, 0, 1, 0, -0.005, 0, 0, 1, 0, 0, 0, 0, 1); 
+    text-align: center;
+    padding: 6px 10px 3px; 
 }
 
 /* Style for timer when time is low */
 #timer.low-time {
     color: #ff0000; 
-    transform: scale(1.1);
+    transform: matrix3d(1, 0, 0, 0, 0, 1, 0, -0.005, 0, 0, 1, 0, 0, 0, 0, 1) scale(1.1); 
 }
 
 /* Style for timer when paused */
 #timer.paused {
-    color: #aaa; /* Dim the color */
-    background-color: #333; /* Change background */
+    color: #aaa; 
+    background-color: #333; 
 }
 
 /* Shared button base style */
@@ -73,7 +80,7 @@
 
 /* Specific styles for the "Step on it" button */
 #step-on-it-button {
-    background-color: #007bff; /* Blue */
+    background-color: #007bff; 
     box-shadow: 0 3px #0056b3;
 }
 
@@ -99,10 +106,6 @@
 #current-track-indicator {
     font-size: 0.9rem; 
     color: #ccc;
-    position: absolute;
-    left: 50%;
-    top: 50%; 
-    transform: translate(-50%, -50%); 
     background-color: #2a2a2a;
     padding: 2px 6px;
     border-radius: 4px;
