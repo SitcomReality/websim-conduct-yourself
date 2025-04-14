@@ -2,19 +2,20 @@
 
 import { config } from 'config';
 import * as Dashboard from '../ui/dashboard.js';
+import * as TimerDisplay from '../ui/console/timer_display.js'; // Import TimerDisplay
 import * as PlayerState from './player_state.js';
 import * as ScenarioGenerator from './scenario_generator.js';
 import * as PhilosophyEngine from './philosophy_engine.js';
 import * as ViewManager from '../ui/view_manager.js';
 import * as WindowManager from '../ui/window_manager.js';
-import * as TimerDisplay from '../ui/console/timer_display.js'; // Import timer display
+
 
 // --- Game State Variables ---
 let currentScenario = null;
 let activeTrack = '?';      // The track the player is currently choosing ('A' or 'B')
 let roundStartTrack = '?';  // The track the trolley was on when the round began
 let gameInProgress = false; // Flag indicating if a round is active
-let roundStartTime = 0;     // Timestamp when the round started
+let roundStartTime = 0;     // Timestamp when the round started (not currently used but could be)
 let shouldGenerateImages = true; // Flag from initial settings
 
 // --- Core Game Functions ---
@@ -67,6 +68,7 @@ function endRound() {
         // This callback runs *after* the wipe animation (triggered by proceedToNextRound) completes
         console.log("GameManager: End round effects complete callback received (after wipe).");
         console.log("GameManager: Starting next round generation and setup...");
+        // ViewManager.resetView(); // Reset is now part of prepareRound in startRound
         startRound(); // Generate and start the next round
     });
 }
@@ -91,6 +93,7 @@ function startRoundWithScenario(scenario) {
     currentScenario = scenario;
 
     // Prepare the visual elements for the new round using ViewManager
+    // This now handles resetting the view before updating
     ViewManager.prepareRound(currentScenario, roundStartTrack, shouldGenerateImages);
 
     // Update the dashboard display
@@ -118,7 +121,7 @@ function startRound() {
 function handleTimeout() {
     if (!gameInProgress) return;
     console.log("Time ran out! Final decision locked.");
-    Dashboard.stopTimer(); // Stop the timer interval and disable buttons
+    Dashboard.stopTimer(); // Ensure timer is visually stopped
     endRound(); // Proceed to end the round
 }
 
@@ -127,7 +130,7 @@ function handleTimeout() {
  * @param {number} timeLeft - The remaining time in seconds.
  */
 function handleTimerTick(timeLeft) {
-    // Update the timer display visually via TimerDisplay module
+    // Update the timer display via the TimerDisplay module
     TimerDisplay.update(timeLeft);
     // Update the visual zoom/perspective effect via ViewManager
     ViewManager.updateZoom(timeLeft, config.TIMER_DURATION, activeTrack);
@@ -167,14 +170,14 @@ export function startGame(generateImages) {
 
     // Initialize other modules
     PlayerState.init();
-    Dashboard.init(switchActiveTrack); // Pass the track switching handler to the dashboard
-    ViewManager.initViewManager(); // Initialize view elements (includes TimerDisplay.init indirectly)
+    Dashboard.init(switchActiveTrack); // Pass the track switching handler to the dashboard (this also calls TimerDisplay.init)
+    ViewManager.initViewManager(); // Initialize view elements
     WindowManager.clearImageCache(); // Clear image cache for the new game session
 
     // Update displays to initial state
     Dashboard.updateScoreDisplay(PlayerState.getScores());
     Dashboard.updateCurrentTrack('?'); // Show placeholder initially
-    TimerDisplay.update(config.TIMER_DURATION); // Show full time initially via TimerDisplay
+    TimerDisplay.reset(config.TIMER_DURATION); // Reset timer display to full time initially
     ViewManager.resetView(); // Set initial visual state (no zoom, default orientation)
 
     // Start the first round after a brief delay

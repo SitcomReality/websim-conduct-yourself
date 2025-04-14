@@ -1,10 +1,10 @@
 #!/bin/bash
 
 # Create the directory structure
-mkdir -p conduct-yourself/modules/ui/console # New directory for console logic
+mkdir -p conduct-yourself/modules/ui/console # New directory
 mkdir -p conduct-yourself/modules/game_logic/victim_generation
 mkdir -p conduct-yourself/modules/game_logic/scoring
-mkdir -p conduct-yourself/modules/ai/prompt_engineering
+mkdir -p conduct-yourself/modules/ai/prompt_engineering 
 mkdir -p conduct-yourself/assets
 mkdir -p conduct-yourself/styles/components
 
@@ -18,7 +18,7 @@ touch conduct-yourself/modules/ui/view_manager.js
 touch conduct-yourself/modules/ui/trolley_view.js
 touch conduct-yourself/modules/ui/window_manager.js
 touch conduct-yourself/modules/ui/next_stop_sign.js
-touch conduct-yourself/modules/ui/console/timer_display.js # New timer display file
+touch conduct-yourself/modules/ui/console/timer_display.js # New file
 touch conduct-yourself/modules/game_logic/game_manager.js
 touch conduct-yourself/modules/game_logic/scenario_generator.js
 touch conduct-yourself/modules/game_logic/victim_generator.js
@@ -27,9 +27,10 @@ touch conduct-yourself/modules/game_logic/player_state.js
 touch conduct-yourself/modules/game_logic/scoring/scoring_utils.js
 touch conduct-yourself/modules/game_logic/scoring/philosophy_rules.js
 touch conduct-yourself/modules/ai/image_generator.js
-touch conduct-yourself/modules/ai/prompt_engineering/pov_enhancer.js
-touch conduct-yourself/modules/ai/prompt_engineering/subject_enhancer.js
-# touch conduct-yourself/assets/trolley.png # Assuming this asset exists
+touch conduct-yourself/modules/ai/prompt_engineering/pov_enhancer.js 
+touch conduct-yourself/modules/ai/prompt_engineering/subject_enhancer.js 
+touch conduct-yourself/assets/trolley.png # Assuming this asset exists
+touch conduct-yourself/assets/trolleyparts_spritesheet.png # Assuming this asset exists
 touch conduct-yourself/cydesign.md
 
 # Create CSS files
@@ -41,7 +42,7 @@ touch conduct-yourself/styles/components/windows.css
 touch conduct-yourself/styles/components/effects.css
 touch conduct-yourself/styles/components/scores.css
 touch conduct-yourself/styles/components/next_stop_sign.css
-touch conduct-yourself/styles/components/console.css # CSS file already exists
+touch conduct-yourself/styles/components/console.css # Existing file for styles
 touch conduct-yourself/styles/animations.css
 touch conduct-yourself/styles/utilities.css
 
@@ -52,7 +53,7 @@ touch conduct-yourself/modules/game_logic/victim_generation/description_generato
 touch conduct-yourself/modules/game_logic/victim_generation/value_adjuster.js
 touch conduct-yourself/modules/game_logic/victim_generation/quantity_determiner.js
 touch conduct-yourself/modules/game_logic/victim_generation/utils.js
-touch conduct-yourself/modules/game_logic/victim_generation/attribute_definitions.js
+touch conduct-yourself/modules/game_logic/victim_generation/attribute_definitions.js 
 
 
 # Ensure cydesign.md exists
@@ -91,7 +92,7 @@ echo \|   \|   \|   \|-- description_generator.js
 echo \|   \|   \|   \|-- value_adjuster.js
 echo \|   \|   \|   \|-- quantity_determiner.js
 echo \|   \|   \|   \|-- utils.js
-echo \|   \|   \|   \|-- attribute_definitions.js
+echo \|   \|   \|   \|-- attribute_definitions.js 
 echo \|   \|   \|-- philosophy_engine.js
 echo \|   \|   \|-- scoring/
 echo \|   \|   \|   \|-- scoring_utils.js
@@ -99,11 +100,12 @@ echo \|   \|   \|   \|-- philosophy_rules.js
 echo \|   \|   \|-- player_state.js
 echo \|   \|-- ai/
 echo \|   \|   \|-- image_generator.js
-echo \|   \|   \|-- prompt_engineering/
-echo \|   \|   \|   \|-- pov_enhancer.js
-echo \|   \|   \|   \|-- subject_enhancer.js
+echo \|   \|   \|-- prompt_engineering/ 
+echo \|   \|   \|   \|-- pov_enhancer.js 
+echo \|   \|   \|   \|-- subject_enhancer.js 
 echo \|-- assets/
 echo \|   \|-- trolley.png
+echo \|   \|-- trolleyparts_spritesheet.png
 echo \|-- styles/
 echo \|   \|-- base.css
 echo \|   \|-- layout.css
@@ -118,6 +120,4 @@ echo \|   \|   \|-- scores.css
 echo \|   \|   \|-- next_stop_sign.css
 echo \|   \|   \|-- console.css
 echo \|-- cydesign.md
-
-
 

@@ -1,7 +1,7 @@
 // Import necessary modules for initialization and top-level control
 import * as GameManager from 'game_manager';
-import * as ViewManager from 'view_manager';
-import * as Dashboard from 'dashboard'; // Import dashboard to control timer interval
+import * as ViewManager from 'view_manager'; 
+import * as Dashboard from 'dashboard'; // Import dashboard to control timer
 
 // --- Global Variables (Keep only those directly related to splash/initial setup) ---
 const splashScreen = document.getElementById('splash-screen');
@@ -11,7 +11,7 @@ const toggleImagesCheckbox = document.getElementById('toggle-images-checkbox');
 const pauseButton = document.getElementById('pause-button'); // Reference pause button
 const nextRoundButton = document.getElementById('next-round-button'); // Reference next round button
 
-let generateImages = true;
+let generateImages = true; 
 let isPaused = false; // Global pause state
 
 // --- Functions ---
@@ -31,12 +31,12 @@ function startGame() {
 function togglePause() {
     isPaused = !isPaused;
     if (isPaused) {
-        Dashboard.pauseTimer(); // Pause the timer interval in dashboard
+        Dashboard.pauseTimer(); // Pause the timer in dashboard
         pauseButton.textContent = 'Resume Game';
         console.log("Game Paused.");
         // Add any other pause logic here (e.g., pausing animations if needed)
     } else {
-        Dashboard.resumeTimer(); // Resume the timer interval in dashboard
+        Dashboard.resumeTimer(); // Resume the timer in dashboard
         pauseButton.textContent = 'Pause Game';
         console.log("Game Resumed.");
         // Add any other resume logic here
@@ -71,9 +71,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // Any other initial setup needed *before* the game starts can go here.
     // For example, ensuring the game container is hidden initially.
     if (gameContainer) {
-        gameContainer.classList.add('hidden');
+        gameContainer.classList.add('hidden'); 
     }
     if (splashScreen) {
-        splashScreen.classList.remove('hidden');
+        splashScreen.classList.remove('hidden'); 
     }
 });
