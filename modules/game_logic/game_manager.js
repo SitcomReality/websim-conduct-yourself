@@ -2,7 +2,7 @@
 
 import { config } from 'config';
 import * as Dashboard from '../ui/dashboard.js';
-import * as TimerDisplay from '../ui/console/timer_display.js'; // Import TimerDisplay
+import * as TimerDisplay from 'timer_display'; 
 import * as PlayerState from './player_state.js';
 import * as ScenarioGenerator from './scenario_generator.js';
 import * as PhilosophyEngine from './philosophy_engine.js';
