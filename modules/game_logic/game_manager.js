@@ -1,11 +1,13 @@
 // Handles the core game loop, state transitions, and coordination between modules.
 
-import { config } from 'config'; 
+import { config } from 'config';
 import * as Dashboard from '../ui/dashboard.js';
 import * as PlayerState from './player_state.js';
 import * as ScenarioGenerator from './scenario_generator.js';
 import * as PhilosophyEngine from './philosophy_engine.js';
-import * as ViewManager from '../ui/view_manager.js'; 
+import * as ViewManager from '../ui/view_manager.js';
+import * as WindowManager from '../ui/window_manager.js'; // Import WindowManager to clear cache
+
 
 // --- Game State Variables ---
 let currentScenario = null;
@@ -32,7 +34,7 @@ function endRound() {
 
     // Validate scenario data before proceeding
     if (!currentScenario || !currentScenario.track_a || !currentScenario.track_b) {
-        console.error("GameManager: Scenario data missing in endRound. Aborting scoring, scheduling next round.");
+        console.error("GameManager: Scenario data missing in endRound. Aborting scoring.");
         ViewManager.resetView(); // Reset zoom etc.
         // Don't automatically start next round here anymore
         return;
@@ -57,19 +59,16 @@ function endRound() {
     PlayerState.updateScores(scoreChanges);
     Dashboard.updateScoreDisplay(PlayerState.getScores());
 
-    // Prepare the next scenario data
-    const nextScenario = ScenarioGenerator.getNextScenario(PlayerState.getScores());
-
     // Trigger visual effects via ViewManager.
     // The callback now defines what happens AFTER the wipe animation finishes,
     // which is initiated by the player clicking "Next Round".
     console.log("GameManager: Triggering end round effects (will wait for player action)...");
-    ViewManager.triggerEndRoundEffects(nextScenario, shouldGenerateImages, () => {
+    ViewManager.triggerEndRoundEffects(() => {
         // This callback runs *after* the wipe animation (triggered by proceedToNextRound) completes
         console.log("GameManager: End round effects complete callback received (after wipe).");
-        ViewManager.resetView(); // Reset zoom, etc. before the next round starts
-        console.log("GameManager: Starting next round...");
-        startRoundWithScenario(nextScenario); // Use pre-generated scenario
+        console.log("GameManager: Starting next round generation and setup...");
+        // ViewManager.resetView(); // Reset is now part of prepareRound in startRound
+        startRound(); // Generate and start the next round
     });
 }
 
@@ -78,7 +77,7 @@ function endRound() {
  * @param {Object} scenario - The scenario to use for this round
  */
 function startRoundWithScenario(scenario) {
-    console.log("Starting round with pre-generated scenario...");
+    console.log("GameManager: Starting round with provided scenario...");
     gameInProgress = true;
 
     // Determine starting track: Use previous round's end track, or initial config/random for the first round.
@@ -87,12 +86,13 @@ function startRoundWithScenario(scenario) {
     }
     roundStartTrack = activeTrack; // Record the track at the very start of the decision phase
 
-    console.log(`Starting round, initially heading towards: ${roundStartTrack}`);
+    console.log(`GameManager: Round ${scenario.id}, initially heading towards: ${roundStartTrack}`);
 
     // Use the pre-generated scenario
     currentScenario = scenario;
 
     // Prepare the visual elements for the new round using ViewManager
+    // This now handles resetting the view before updating
     ViewManager.prepareRound(currentScenario, roundStartTrack, shouldGenerateImages);
 
     // Update the dashboard display
@@ -104,9 +104,10 @@ function startRoundWithScenario(scenario) {
 }
 
 /**
- * Starts a new round of the game.
+ * Generates and starts a new round of the game.
  */
 function startRound() {
+    console.log("GameManager: Generating next scenario...");
     const nextScenario = ScenarioGenerator.getNextScenario(PlayerState.getScores());
     startRoundWithScenario(nextScenario);
 }
@@ -170,6 +171,7 @@ export function startGame(generateImages) {
     PlayerState.init();
     Dashboard.init(switchActiveTrack); // Pass the track switching handler to the dashboard
     ViewManager.initViewManager(); // Initialize view elements
+    WindowManager.clearImageCache(); // Clear image cache for the new game session
 
     // Update displays to initial state
     Dashboard.updateScoreDisplay(PlayerState.getScores());

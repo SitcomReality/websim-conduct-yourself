@@ -11,6 +11,7 @@ let imageRight = null;
 let currentViewScenarioId = null;
 let viewGameInProgress = false;
 let viewGenerateImages = true;
+let imageCache = {}; // Renamed from preloadedImages, persists across rounds
 
 // --- Constants for Perspective Styles ---
 // Updated position for inactive left window
@@ -24,8 +25,7 @@ const BASE_TRANSFORM_RIGHT_INACTIVE = `matrix3d(1, 0, 0, -0.004, 0, 1, 0, 0, 0, 
 const POSITION_RIGHT_INACTIVE = { top: '-30px', left: '60px' }; // Positive value pushes it right
 const TRANSFORM_ORIGIN_RIGHT_INACTIVE = 'left center'; // Scale away from center
 
-// --- Image Preloading ---
-let preloadedImages = {};
+// --- Image Caching --- (Removed preload specific logic)
 
 /**
  * Initializes references to window elements.
@@ -40,6 +40,7 @@ export function init() {
         console.error("WindowManager: Failed to find one or more required window image DOM elements!");
     }
     reset();
+    clearImageCache(); // Clear cache on initial load
 }
 
 /**
@@ -134,46 +135,8 @@ export function updateZoom(timeLeft, totalDuration, activeTrack) {
 }
 
 /**
- * Preloads an image for the next round.
- * Pass the original scenario prompt; the image generator will enhance it.
- * @param {string} originalPrompt - The original image prompt from the scenario.
- * @param {Function} callback - Function to call when image is loaded.
- */
-export function preloadImage(originalPrompt, callback) {
-    if (!originalPrompt) {
-        if (callback) callback(null);
-        return;
-    }
-
-    // Check if we already have this image cached (using the original prompt as the key)
-    if (preloadedImages[originalPrompt]) {
-        console.log(`WindowManager: Using preloaded image for "${originalPrompt}"`);
-        if (callback) callback(preloadedImages[originalPrompt]);
-        return;
-    }
-
-    console.log(`WindowManager: Preloading image for "${originalPrompt}" (will be enhanced by generator)`);
-    // Pass the original prompt to the generator. It will handle the enhancement internally.
-    ImageGenerator.generate(originalPrompt)
-        .then(url => {
-            if (url) {
-                preloadedImages[originalPrompt] = url; // Cache using original prompt key
-                console.log(`WindowManager: Successfully preloaded image for "${originalPrompt}"`);
-                if (callback) callback(url);
-            } else {
-                console.warn(`WindowManager: Failed to preload image for "${originalPrompt}"`);
-                if (callback) callback(null);
-            }
-        })
-        .catch(error => {
-            console.error(`WindowManager: Error preloading image for "${originalPrompt}":`, error);
-            if (callback) callback(null);
-        });
-}
-
-/**
  * Updates the content (text and images) of the track view windows and next stop signs.
- * Passes the original description_prompt to the image generator.
+ * Uses the image cache if available, otherwise generates and caches the image.
  * @param {Object} scenario - The current scenario data.
  * @param {boolean} generateImages - Flag indicating if images should be generated.
  * @param {boolean} gameInProgress - Current game progress state.
@@ -198,28 +161,32 @@ export function updateViews(scenario, generateImages, gameInProgress, scenarioId
     imageRight.textContent = "";
     NextStopSign.reset(); // Reset signs
 
+    // --- Track A ---
     if (trackAData) {
         NextStopSign.updateSign('left', `Track A: ${trackAData.description_prompt}`);
-        if (viewGenerateImages) {
-            imageLeft.textContent = "Generating...";
-            const originalPromptA = trackAData.description_prompt;
+        const originalPromptA = trackAData.description_prompt;
 
-            // Check for preloaded image first (using original prompt)
-            if (preloadedImages[originalPromptA]) {
-                console.log(`WindowManager: Using preloaded image for Track A: ${originalPromptA}`);
-                imageLeft.style.backgroundImage = `url(${preloadedImages[originalPromptA]})`;
+        if (viewGenerateImages && originalPromptA) {
+            // Check cache first
+            if (imageCache[originalPromptA]) {
+                console.log(`WindowManager: Using cached image for Track A: ${originalPromptA}`);
+                imageLeft.style.backgroundImage = `url(${imageCache[originalPromptA]})`;
                 imageLeft.textContent = '';
-                // Remove from cache after use
-                delete preloadedImages[originalPromptA];
             } else {
-                // Generate new image if not preloaded (pass original prompt)
+                // Generate new image if not cached
+                imageLeft.textContent = "Generating...";
                 ImageGenerator.generate(originalPromptA)
                     .then(url => {
-                        if (viewGameInProgress && currentViewScenarioId === scenarioId && url) {
-                            imageLeft.style.backgroundImage = `url(${url})`;
-                            imageLeft.textContent = '';
-                        } else if (viewGameInProgress && currentViewScenarioId === scenarioId) {
-                            imageLeft.textContent = "Image Failed";
+                        // Check if the view is still for the same scenario and game is running
+                        if (viewGameInProgress && currentViewScenarioId === scenarioId) {
+                            if (url) {
+                                imageLeft.style.backgroundImage = `url(${url})`;
+                                imageLeft.textContent = '';
+                                imageCache[originalPromptA] = url; // Cache the generated image URL
+                                console.log(`WindowManager: Cached image for Track A: ${originalPromptA}`);
+                            } else {
+                                imageLeft.textContent = "Image Failed";
+                            }
                         }
                     })
                     .catch(error => {
@@ -230,35 +197,39 @@ export function updateViews(scenario, generateImages, gameInProgress, scenarioId
                     });
             }
         } else {
-            imageLeft.textContent = `[Image Disabled]\n${trackAData.description_prompt}`;
+            imageLeft.textContent = viewGenerateImages ? "Error: No Prompt" : `[Image Disabled]\n${originalPromptA || 'No Prompt'}`;
         }
     } else {
         NextStopSign.updateSign('left', "Error: Missing Track A data");
         imageLeft.textContent = "Error";
     }
 
+    // --- Track B ---
     if (trackBData) {
         NextStopSign.updateSign('right', `Track B: ${trackBData.description_prompt}`);
-        if (viewGenerateImages) {
-            imageRight.textContent = "Generating...";
-             const originalPromptB = trackBData.description_prompt;
+        const originalPromptB = trackBData.description_prompt;
 
-            // Check for preloaded image first (using original prompt)
-            if (preloadedImages[originalPromptB]) {
-                console.log(`WindowManager: Using preloaded image for Track B: ${originalPromptB}`);
-                imageRight.style.backgroundImage = `url(${preloadedImages[originalPromptB]})`;
+        if (viewGenerateImages && originalPromptB) {
+            // Check cache first
+            if (imageCache[originalPromptB]) {
+                console.log(`WindowManager: Using cached image for Track B: ${originalPromptB}`);
+                imageRight.style.backgroundImage = `url(${imageCache[originalPromptB]})`;
                 imageRight.textContent = '';
-                // Remove from cache after use
-                delete preloadedImages[originalPromptB];
             } else {
-                // Generate new image if not preloaded (pass original prompt)
+                // Generate new image if not cached
+                imageRight.textContent = "Generating...";
                 ImageGenerator.generate(originalPromptB)
                     .then(url => {
-                        if (viewGameInProgress && currentViewScenarioId === scenarioId && url) {
-                            imageRight.style.backgroundImage = `url(${url})`;
-                            imageRight.textContent = '';
-                        } else if (viewGameInProgress && currentViewScenarioId === scenarioId) {
-                            imageRight.textContent = "Image Failed";
+                        // Check if the view is still for the same scenario and game is running
+                        if (viewGameInProgress && currentViewScenarioId === scenarioId) {
+                            if (url) {
+                                imageRight.style.backgroundImage = `url(${url})`;
+                                imageRight.textContent = '';
+                                imageCache[originalPromptB] = url; // Cache the generated image URL
+                                console.log(`WindowManager: Cached image for Track B: ${originalPromptB}`);
+                            } else {
+                                imageRight.textContent = "Image Failed";
+                            }
                         }
                     })
                     .catch(error => {
@@ -269,7 +240,7 @@ export function updateViews(scenario, generateImages, gameInProgress, scenarioId
                     });
             }
         } else {
-            imageRight.textContent = `[Image Disabled]\n${trackBData.description_prompt}`;
+            imageRight.textContent = viewGenerateImages ? "Error: No Prompt" : `[Image Disabled]\n${originalPromptB || 'No Prompt'}`;
         }
     } else {
         NextStopSign.updateSign('right', "Error: Missing Track B data");
@@ -278,7 +249,8 @@ export function updateViews(scenario, generateImages, gameInProgress, scenarioId
 }
 
 /**
- * Resets the window views and next stop signs to a neutral state.
+ * Resets the window views and next stop signs to a neutral state between rounds.
+ * Does NOT clear the image cache.
  */
 export function reset() {
     resetWindowStyles(imageLeft);
@@ -294,6 +266,13 @@ export function reset() {
     }
     currentViewScenarioId = null;
     viewGameInProgress = false;
-    // Clear preloaded images cache
-    preloadedImages = {};
+    // Do NOT clear imageCache here, it persists across rounds
+}
+
+/**
+ * Clears the image cache. Called when a new game starts.
+ */
+export function clearImageCache() {
+    console.log("WindowManager: Clearing image cache.");
+    imageCache = {};
 }

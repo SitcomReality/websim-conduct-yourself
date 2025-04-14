@@ -80,12 +80,10 @@ export function switchTrackView(newActiveTrack, timeLeft, totalDuration) {
 
 /**
  * Triggers the visual effects for the end of a round (explosion and blood).
- * Waits for effects and image preloading before showing the 'Next Round' button.
- * @param {Object} nextScenario - The next scenario to prepare images for
- * @param {boolean} generateImages - Whether to generate images
+ * Waits for blood animation before showing the 'Next Round' button.
  * @param {Function} onProceedCallback - Function to call when the 'Next Round' button is clicked and the wipe finishes.
  */
-export function triggerEndRoundEffects(nextScenario, generateImages, onProceedCallback) {
+export function triggerEndRoundEffects(onProceedCallback) {
     console.log("ViewManager: Triggering end round effects.");
     if (nextRoundButton) {
         nextRoundButton.classList.add('hidden'); // Ensure hidden at start
@@ -96,61 +94,8 @@ export function triggerEndRoundEffects(nextScenario, generateImages, onProceedCa
     // Trigger particle explosion AND blood drip
     Effects.triggerExplosionEffect();
 
-    // --- State flags for button enable ---
-    let imagesLoaded = !generateImages; // If images disabled, consider them "loaded" immediately
+    // --- State flag for button enable ---
     let bloodAnimationComplete = false; // Flag for 3s blood drip timeout
-    // We no longer need the minDelayComplete flag, the button appearance replaces that fixed delay
-
-    // --- Image Preloading Logic ---
-    if (generateImages && nextScenario) {
-        console.log("ViewManager: Preloading images for next scenario");
-        let loadedCount = 0;
-        const totalToLoad = (nextScenario.track_a?.description_prompt ? 1 : 0) + (nextScenario.track_b?.description_prompt ? 1 : 0);
-
-        function imageLoadCheck() {
-             loadedCount++;
-             if (loadedCount >= totalToLoad) {
-                console.log("ViewManager: All required images preloaded.");
-                imagesLoaded = true;
-                checkEnableNextRoundButton(); // Check if button can be enabled now
-             }
-        }
-
-        // Preload Track A image
-        if (nextScenario.track_a?.description_prompt) {
-            WindowManager.preloadImage(nextScenario.track_a.description_prompt, () => {
-                console.log("ViewManager: Track A image preloaded callback received.");
-                imageLoadCheck();
-            });
-        } else {
-             // If no prompt, don't wait for it
-             if (totalToLoad === 1 && nextScenario.track_b?.description_prompt) {} // Only decrement total if B exists
-             else if (totalToLoad === 0) { imageLoadCheck(); } // If neither exists, trigger check
-        }
-
-        // Preload Track B image
-        if (nextScenario.track_b?.description_prompt) {
-            WindowManager.preloadImage(nextScenario.track_b.description_prompt, () => {
-                console.log("ViewManager: Track B image preloaded callback received.");
-                imageLoadCheck();
-            });
-        } else {
-             // If no prompt, don't wait for it
-             if (totalToLoad === 1 && nextScenario.track_a?.description_prompt) {} // Only decrement total if A exists
-             else if (totalToLoad === 0) { imageLoadCheck(); } // If neither exists, trigger check
-        }
-
-         // Handle cases where no images need loading (totalToLoad starts at 0)
-         if (totalToLoad === 0) {
-             console.log("ViewManager: No images need preloading.");
-             imagesLoaded = true;
-         }
-
-    } else {
-        // If image generation is disabled, set flag immediately
-        console.log("ViewManager: Image generation disabled, skipping preload.");
-        imagesLoaded = true;
-    }
 
     // --- Timeout Logic ---
     // Timeout: Waits for the duration of the blood drip animation (3 seconds)
@@ -163,9 +108,9 @@ export function triggerEndRoundEffects(nextScenario, generateImages, onProceedCa
     // --- Check and Enable Next Round Button ---
     // Function to check if all conditions are met to show/enable the button
     function checkEnableNextRoundButton() {
-        console.log(`ViewManager: checkEnableNextRoundButton called. Conditions: bloodAnim=${bloodAnimationComplete}, imagesLoaded=${imagesLoaded}`);
-        // Check all conditions: blood animation finished, images ready
-        if (bloodAnimationComplete && imagesLoaded && nextRoundButton) {
+        console.log(`ViewManager: checkEnableNextRoundButton called. Condition: bloodAnim=${bloodAnimationComplete}`);
+        // Check condition: blood animation finished
+        if (bloodAnimationComplete && nextRoundButton) {
             console.log("ViewManager: All conditions met, enabling Next Round button.");
             nextRoundButton.classList.remove('hidden');
             nextRoundButton.disabled = false;
@@ -176,7 +121,7 @@ export function triggerEndRoundEffects(nextScenario, generateImages, onProceedCa
         }
     }
 
-    // Call checkEnableNextRoundButton immediately in case blood is fast and images are off/fast
+    // Call checkEnableNextRoundButton immediately in case blood animation is somehow already complete (unlikely)
     checkEnableNextRoundButton();
 }
 
@@ -212,7 +157,7 @@ export function resetView() {
     }
     storedNextRoundCallback = null; // Clear any pending callback
 
-    WindowManager.reset(); // Reset windows (zoom, content, preloads)
+    WindowManager.reset(); // Reset windows (zoom, content) - DOES NOT clear cache
     TrolleyView.reset(); // Reset trolley/windshield visuals
     Effects.resetWiper(); // Reset effects (includes particle system reset AND explicit blood reset)
     NextStopSign.reset(); // Explicitly reset signs (text, animations, perspective)
