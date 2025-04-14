@@ -8,10 +8,17 @@ let imageLeft = null;
 let imageRight = null;
 
 // --- State Variables ---
-// Store scenario details needed for image loading checks
 let currentViewScenarioId = null;
 let viewGameInProgress = false;
 let viewGenerateImages = true;
+
+// --- Constants for Perspective Styles ---
+const BASE_TRANSFORM_LEFT_INACTIVE = `matrix3d(1, 0, 0, 0.004, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) rotate3d(0, 0, 1, 2deg) scale(1.5)`;
+const POSITION_LEFT_INACTIVE = { top: '-50px', left: '20px' };
+
+const BASE_TRANSFORM_RIGHT_INACTIVE = `matrix3d(1, 0, 0, -0.004, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) rotate3d(0, 0, 1, -2deg) scale(1.5)`;
+const POSITION_RIGHT_INACTIVE = { top: '-30px', left: '-40px' };
+
 
 /**
  * Initializes references to window elements.
@@ -19,17 +26,31 @@ let viewGenerateImages = true;
 export function init() {
     imageLeft = document.getElementById('image-left');
     imageRight = document.getElementById('image-right');
-    NextStopSign.init(); 
+    // NextStopSign initialization happens within its own module if imported/used elsewhere,
+    // but we might call its methods directly here if needed.
 
     if (!imageLeft || !imageRight) {
         console.error("WindowManager: Failed to find one or more required window image DOM elements!");
     }
-    reset(); 
+    reset();
+}
+
+/**
+ * Resets position and transform styles for window images.
+ */
+function resetWindowStyles(element) {
+    if (element) {
+        element.style.transform = 'scale(1)';
+        element.style.top = '';
+        element.style.left = '';
+        // Ensure transform-origin is centered for consistent scaling
+        element.style.transformOrigin = 'center center';
+    }
 }
 
 /**
  * Updates the zoom/perspective effect on the window images based on time remaining.
- * Applies an ease-in effect to the scaling.
+ * Applies an ease-in effect to the scaling and perspective transforms to the non-active window.
  * @param {number} timeLeft - Time remaining in the current round.
  * @param {number} totalDuration - Total duration of the round timer.
  * @param {string} activeTrack - The track the trolley is heading towards ('A' or 'B').
@@ -42,33 +63,51 @@ export function updateZoom(timeLeft, totalDuration, activeTrack) {
     const linearProgress = 1 - (clampedTimeLeft / totalDuration);
 
     // Apply ease-in function (quadratic: progress^2)
-    // This makes the scaling start slow and accelerate
     const easedProgress = linearProgress * linearProgress;
 
-    // Define scaling factors - adjust these multipliers for desired effect intensity
-    const baseScale = 1.0;
-    const maxActiveScale = 20.0;
-    const maxSideScale = 10.0;
-    const maxSideStretch = 10.0; // Controls horizontal stretch of the side view
+    // --- Define Scaling Parameters ---
+    // Active window scales from 1.0 up to new max
+    const baseActiveScale = 1.0;
+    const maxActiveScale = 20.0 * 1.5; // Increased by 50%
 
-    // Calculate scales using the eased progress
-    const activeScale = baseScale + easedProgress * (maxActiveScale - baseScale);
-    const sideScale = baseScale + easedProgress * (maxSideScale - baseScale);
-    const sideStretchFactor = 1 + easedProgress * (maxSideStretch - 1);
-    const sideTransform = `scale(${sideScale * sideStretchFactor}, ${sideScale})`;
-    const activeTransform = `scale(${activeScale})`;
+    // Inactive window scales from its base transform scale (1.5) up relative to its max
+    const baseInactiveScale = 1.5; // Matches the scale in BASE_TRANSFORM_*
+    const maxInactiveScale = 10.0 * 1.5; // Increased by 50%
 
-    // Apply transforms based on the active track
+    // --- Calculate Dynamic Scales ---
+    const activeScaleValue = baseActiveScale + easedProgress * (maxActiveScale - baseActiveScale);
+
+    // Calculate a multiplier for the inactive scale. Starts at 1 (no extra scaling)
+    // and goes up towards (maxInactiveScale / baseInactiveScale).
+    // This ensures the easing applies relative to the base 1.5 scale.
+    const inactiveScaleMultiplier = 1 + easedProgress * ((maxInactiveScale / baseInactiveScale) - 1);
+
+    // --- Construct Final Transform Strings ---
+    const activeTransform = `scale(${activeScaleValue})`;
+    // Append the dynamic scaling multiplier *after* the base perspective transform
+    const inactiveTransformLeft = `${BASE_TRANSFORM_LEFT_INACTIVE} scale(${inactiveScaleMultiplier})`;
+    const inactiveTransformRight = `${BASE_TRANSFORM_RIGHT_INACTIVE} scale(${inactiveScaleMultiplier})`;
+
+    // --- Reset styles before applying new ones ---
+    resetWindowStyles(imageLeft);
+    resetWindowStyles(imageRight);
+
+    // --- Apply transforms and positions based on the active track ---
     if (activeTrack === 'A') {
         imageLeft.style.transform = activeTransform;
-        imageRight.style.transform = sideTransform;
+
+        imageRight.style.transform = inactiveTransformRight;
+        imageRight.style.top = POSITION_RIGHT_INACTIVE.top;
+        imageRight.style.left = POSITION_RIGHT_INACTIVE.left;
     } else if (activeTrack === 'B') {
         imageRight.style.transform = activeTransform;
-        imageLeft.style.transform = sideTransform;
+
+        imageLeft.style.transform = inactiveTransformLeft;
+        imageLeft.style.top = POSITION_LEFT_INACTIVE.top;
+        imageLeft.style.left = POSITION_LEFT_INACTIVE.left;
     } else {
-        // Reset scale if track is invalid (shouldn't happen during gameplay)
-        imageLeft.style.transform = 'scale(1)';
-        imageRight.style.transform = 'scale(1)';
+        // Reset scale if track is invalid (e.g., during reset)
+        // resetWindowStyles handles this via the initial call
     }
 }
 
@@ -89,17 +128,14 @@ export function updateViews(scenario, generateImages, gameInProgress, scenarioId
     const trackAData = scenario.track_a;
     const trackBData = scenario.track_b;
 
-    // Reset image styles and text content
+    // Reset image styles, content, and transforms before loading new ones
+    resetWindowStyles(imageLeft);
+    resetWindowStyles(imageRight);
     imageLeft.style.backgroundImage = 'none';
     imageLeft.textContent = "";
     imageRight.style.backgroundImage = 'none';
     imageRight.textContent = "";
     NextStopSign.reset(); // Reset signs
-
-    // Reset transform before loading new images/text
-    imageLeft.style.transform = 'scale(1)';
-    imageRight.style.transform = 'scale(1)';
-
 
     if (trackAData) {
         NextStopSign.updateSign('left', `Track A: ${trackAData.description_prompt}`);
@@ -107,29 +143,23 @@ export function updateViews(scenario, generateImages, gameInProgress, scenarioId
             imageLeft.textContent = "Generating...";
             ImageGenerator.generate(trackAData.description_prompt)
                 .then(url => {
-                    // Check if the game is still in progress and the scenario hasn't changed
                     if (viewGameInProgress && currentViewScenarioId === scenarioId && url) {
                         imageLeft.style.backgroundImage = `url(${url})`;
-                        imageLeft.textContent = ''; // Clear "Generating..." text
+                        imageLeft.textContent = '';
                     } else if (viewGameInProgress && currentViewScenarioId === scenarioId) {
-                        // Handle generation failure but still correct round
                         imageLeft.textContent = "Image Failed";
                     }
-                    // If scenario changed or game ended, do nothing with this image
                 })
                 .catch(error => {
                     console.error("Error generating image for left window (Track A):", error);
-                     // Check if the game is still in progress and the scenario hasn't changed
                     if (viewGameInProgress && currentViewScenarioId === scenarioId) {
                         imageLeft.textContent = "Image Error";
                     }
                 });
         } else {
-            // If image generation is disabled, display the prompt text
             imageLeft.textContent = `[Image Disabled]\n${trackAData.description_prompt}`;
         }
     } else {
-        // Handle missing track data
         NextStopSign.updateSign('left', "Error: Missing Track A data");
         imageLeft.textContent = "Error";
     }
@@ -140,7 +170,6 @@ export function updateViews(scenario, generateImages, gameInProgress, scenarioId
             imageRight.textContent = "Generating...";
             ImageGenerator.generate(trackBData.description_prompt)
                 .then(url => {
-                     // Check if the game is still in progress and the scenario hasn't changed
                     if (viewGameInProgress && currentViewScenarioId === scenarioId && url) {
                         imageRight.style.backgroundImage = `url(${url})`;
                         imageRight.textContent = '';
@@ -150,7 +179,6 @@ export function updateViews(scenario, generateImages, gameInProgress, scenarioId
                 })
                 .catch(error => {
                     console.error("Error generating image for right window (Track B):", error);
-                    // Check if the game is still in progress and the scenario hasn't changed
                     if (viewGameInProgress && currentViewScenarioId === scenarioId) {
                         imageRight.textContent = "Image Error";
                     }
@@ -168,8 +196,8 @@ export function updateViews(scenario, generateImages, gameInProgress, scenarioId
  * Resets the window views and next stop signs to a neutral state.
  */
 export function reset() {
-    if (imageLeft) imageLeft.style.transform = 'scale(1)';
-    if (imageRight) imageRight.style.transform = 'scale(1)';
+    resetWindowStyles(imageLeft);
+    resetWindowStyles(imageRight);
     NextStopSign.reset();
     if(imageLeft) {
         imageLeft.textContent = "";
