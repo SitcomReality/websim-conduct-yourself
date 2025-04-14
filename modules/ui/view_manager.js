@@ -16,8 +16,8 @@ export function initViewManager() {
     console.log("View Manager: Initializing...");
     TrolleyView.init();
     WindowManager.init();
-    NextStopSign.init(); // Initialize the new module
-    // Effects module doesn't currently require an init function
+    NextStopSign.init();
+    Effects.init(); // Initialize effects (includes particle system init)
 }
 
 // --- View Update Functions ---
@@ -45,7 +45,7 @@ export function updateZoom(timeLeft, totalDuration, activeTrack) {
  * @param {boolean} generateImages - Whether to generate images.
  */
 export function prepareRound(scenario, activeTrack, generateImages) {
-    Effects.resetWiper(); // Ensure wiper is in the starting position
+    Effects.resetWiper(); // Ensure wiper is in the starting position and particles are cleared
     TrolleyView.setVisualState(activeTrack); // Set initial trolley orientation/windshield
     WindowManager.updateViews(scenario, generateImages, true, scenario.id); // Update window content (pass game state) - this now includes NextStopSign updates
     // Set initial zoom and perspective state (time = full duration)
@@ -68,8 +68,9 @@ export function switchTrackView(newActiveTrack, timeLeft, totalDuration) {
  * @param {Function} onCompleteCallback - Function to call after the wipe animation finishes.
  */
 export function triggerEndRoundEffects(onCompleteCallback) {
-    Effects.triggerSplat();
-    // Delay the wipe slightly after the splat appears
+    // Trigger particle explosion instead of the old splat
+    Effects.triggerExplosionEffect();
+    // Delay the wipe slightly after the explosion starts
     setTimeout(() => {
         Effects.triggerWipe(onCompleteCallback); // Pass the callback to the wipe function
     }, 300); // Adjust delay as needed
@@ -82,9 +83,7 @@ export function resetView() {
     console.log("View Manager: Resetting view state.");
     WindowManager.reset(); // Reset windows (zoom, content) - this now includes NextStopSign reset
     TrolleyView.reset(); // Reset trolley/windshield visuals
-    Effects.resetWiper(); // Reset effects
+    Effects.resetWiper(); // Reset effects (includes particle system reset)
     NextStopSign.reset(); // Explicitly reset signs (includes perspective)
-    // Explicitly hide splat effect if it wasn't hidden properly
-    const splat = document.getElementById('splat-effect');
-    if (splat) splat.classList.add('hidden');
+    // Particle container is cleared within Effects.resetWiper -> ParticleSystem.reset
 }

@@ -23,26 +23,20 @@
     right: 89px;
 }
 
-#splat-effect {
+/* Container for particles, positioned within the windshield */
+#particle-container {
     position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 60%; /* Make it larger relative to the constrained windshield */
-    height: 80%; /* Adjust aspect ratio if needed */
-    max-width: 200px; /* Optional max size */
-    max-height: 200px;
-    background-color: rgba(180, 0, 0, 0.7); /* Semi-transparent red */
-    border-radius: 50%;
-    transform: translate(-50%, -50%) scale(0); /* Start scaled down */
-    opacity: 0;
-    transition: transform 0.2s ease-out, opacity 0.2s ease-out;
-    z-index: 10; /* Ensure splat is within windshield but potentially below wiper arm base */
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none; /* Particles shouldn't block interactions */
+    overflow: hidden; /* Optional: hide particles going outside this box */
 }
 
-#splat-effect.visible {
-    transform: translate(-50%, -50%) scale(1.2); /* Slightly larger end scale */
-    opacity: 0.7; /* Keep it semi-transparent */
-}
+/* Styles for individual particles are set via JS, but you could add base styles: */
+/* #particle-container div { ... } */
+
 
 #wiper-arm {
     position: absolute;
@@ -52,7 +46,7 @@
     height: 80%; /* Arm height relative to windshield */
     transform-origin: 50% 100%; /* Pivot from the center bottom of the arm itself */
     transform: translateX(-50%) rotate(-60deg); /* Initial position */
-    z-index: 11; /* Above splat */
+    z-index: 11; /* Above splat/particles */
     pointer-events: none;
 }
 

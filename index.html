@@ -22,6 +22,7 @@
             "trolley_view": "./modules/ui/trolley_view.js",
             "window_manager": "./modules/ui/window_manager.js",
             "next_stop_sign": "./modules/ui/next_stop_sign.js",
+            "particle_system": "./modules/ui/particle_system.js",
             "player_state": "./modules/game_logic/player_state.js",
             "scenario_generator": "./modules/game_logic/scenario_generator.js",
             "image_generator": "./modules/ai/image_generator.js",
@@ -77,7 +78,7 @@
 
              <!-- Windshield Effects (Must be above windows and interior) -->
              <div id="windshield">
-                <div id="splat-effect" class="hidden"></div>
+                <div id="particle-container"></div>
                 <div id="wiper-arm">
                     <div id="wiper"></div>
                 </div>
