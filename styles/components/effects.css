@@ -2,7 +2,7 @@
 #windshield {
     position: absolute;
     pointer-events: none; /* Allow interaction with elements behind */
-    overflow: hidden; /* Keep wiper/particles contained */
+    overflow: hidden; /* Keep wiper/particles/blood contained */
     z-index: 10; /* Ensure it's on top of windows, interior, descriptions */
     transition: left 0.3s ease-in-out, right 0.3s ease-in-out, top 0.3s ease-in-out, bottom 0.3s ease-in-out; /* Animate position change smoothly */
     /* Default position will be set by state classes */
@@ -41,9 +41,26 @@
     height: 100%;
     pointer-events: none; /* Particles shouldn't block interactions */
     overflow: hidden; /* Prevent particles escaping windshield visually */
+    z-index: 10; /* Base layer within windshield */
 }
 
 /* Styles for individual particles are set via JS */
+
+/* Blood Drip Overlay */
+#blood-drip-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 0%; /* Start hidden */
+    background: linear-gradient(to bottom, rgba(180, 0, 0, 0.8), rgba(150, 0, 0, 1)); /* Slightly more realistic red gradient */
+    /* background-color: rgba(180, 0, 0, 0.9); Simple red color */
+    opacity: 0; /* Start transparent */
+    z-index: 11; /* Above particles */
+    pointer-events: none;
+    overflow: hidden; /* Ensure content clipped */
+    /* Animation will be applied via class */
+}
 
 
 #wiper-arm {
@@ -54,7 +71,7 @@
     height: 80%; /* Arm length relative to windshield height */
     transform-origin: 50% 100%; /* Pivot from the center bottom */
     transform: translateX(-50%) rotate(-60deg); /* Initial position (pointing left) */
-    z-index: 11; /* Above particles */
+    z-index: 12; /* Above particles and blood */
     pointer-events: none;
 }
 
