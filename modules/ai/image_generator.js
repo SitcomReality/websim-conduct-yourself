@@ -1,15 +1,36 @@
 // Interface with websim.imageGen
 
 /**
- * Generates an image based on a text prompt.
- * @param {string} prompt - The description of the image to generate.
+ * Enhances a prompt to suggest a first-person view from a train.
+ * @param {string} originalPrompt - The original scenario description.
+ * @returns {string} - The enhanced prompt.
+ */
+function enhancePromptForPOV(originalPrompt) {
+    // Remove potentially conflicting prefixes like "A" or "An"
+    let basePrompt = originalPrompt.replace(/^(a|an|the) /i, '').trim();
+
+    // Construct the enhanced prompt
+    // Adding details like "on train tracks", "first-person view", "looking down tracks"
+    // Using photorealistic or illustration style to guide the AI
+    const enhancedPrompt = `First-person perspective view from inside a speeding trolley, looking down the train tracks ahead. On the tracks: ${basePrompt}. Photorealistic style.`;
+    // Alternate style: const enhancedPrompt = `Illustration, first-person view from a trolley, looking ahead down the tracks. Visible on the tracks ahead: ${basePrompt}.`;
+
+    return enhancedPrompt;
+}
+
+
+/**
+ * Generates an image based on a text prompt, enhancing it for POV.
+ * @param {string} prompt - The original description of the image to generate.
  * @returns {Promise<string|null>} - A promise that resolves with the URL of the generated image, or null on failure.
  */
 export async function generate(prompt) {
-    console.log(`Requesting image generation for: "${prompt}"`);
+    console.log(`Original image prompt: "${prompt}"`);
 
-    // Basic prompt sanitization or enhancement could go here
-    const refinedPrompt = prompt; // Example: could add style modifiers
+    // Enhance the prompt for the desired perspective
+    const refinedPrompt = enhancePromptForPOV(prompt);
+    console.log(`Requesting image generation with enhanced prompt: "${refinedPrompt}"`);
+
 
     // --- ACTUAL IMPLEMENTATION ---
     try {

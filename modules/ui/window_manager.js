@@ -134,43 +134,46 @@ export function updateZoom(timeLeft, totalDuration, activeTrack) {
 }
 
 /**
- * Preloads an image for the next round
- * @param {string} prompt - The image prompt to generate
- * @param {Function} callback - Function to call when image is loaded
+ * Preloads an image for the next round.
+ * Pass the original scenario prompt; the image generator will enhance it.
+ * @param {string} originalPrompt - The original image prompt from the scenario.
+ * @param {Function} callback - Function to call when image is loaded.
  */
-export function preloadImage(prompt, callback) {
-    if (!prompt) {
+export function preloadImage(originalPrompt, callback) {
+    if (!originalPrompt) {
         if (callback) callback(null);
         return;
     }
 
-    // Check if we already have this image cached
-    if (preloadedImages[prompt]) {
-        console.log(`WindowManager: Using preloaded image for "${prompt}"`);
-        if (callback) callback(preloadedImages[prompt]);
+    // Check if we already have this image cached (using the original prompt as the key)
+    if (preloadedImages[originalPrompt]) {
+        console.log(`WindowManager: Using preloaded image for "${originalPrompt}"`);
+        if (callback) callback(preloadedImages[originalPrompt]);
         return;
     }
 
-    console.log(`WindowManager: Preloading image for "${prompt}"`);
-    ImageGenerator.generate(prompt)
+    console.log(`WindowManager: Preloading image for "${originalPrompt}" (will be enhanced by generator)`);
+    // Pass the original prompt to the generator. It will handle the enhancement internally.
+    ImageGenerator.generate(originalPrompt)
         .then(url => {
             if (url) {
-                preloadedImages[prompt] = url;
-                console.log(`WindowManager: Successfully preloaded image for "${prompt}"`);
+                preloadedImages[originalPrompt] = url; // Cache using original prompt key
+                console.log(`WindowManager: Successfully preloaded image for "${originalPrompt}"`);
                 if (callback) callback(url);
             } else {
-                console.warn(`WindowManager: Failed to preload image for "${prompt}"`);
+                console.warn(`WindowManager: Failed to preload image for "${originalPrompt}"`);
                 if (callback) callback(null);
             }
         })
         .catch(error => {
-            console.error(`WindowManager: Error preloading image for "${prompt}":`, error);
+            console.error(`WindowManager: Error preloading image for "${originalPrompt}":`, error);
             if (callback) callback(null);
         });
 }
 
 /**
  * Updates the content (text and images) of the track view windows and next stop signs.
+ * Passes the original description_prompt to the image generator.
  * @param {Object} scenario - The current scenario data.
  * @param {boolean} generateImages - Flag indicating if images should be generated.
  * @param {boolean} gameInProgress - Current game progress state.
@@ -199,17 +202,18 @@ export function updateViews(scenario, generateImages, gameInProgress, scenarioId
         NextStopSign.updateSign('left', `Track A: ${trackAData.description_prompt}`);
         if (viewGenerateImages) {
             imageLeft.textContent = "Generating...";
+            const originalPromptA = trackAData.description_prompt;
 
-            // Check for preloaded image first
-            if (preloadedImages[trackAData.description_prompt]) {
-                console.log(`WindowManager: Using preloaded image for Track A: ${trackAData.description_prompt}`);
-                imageLeft.style.backgroundImage = `url(${preloadedImages[trackAData.description_prompt]})`;
+            // Check for preloaded image first (using original prompt)
+            if (preloadedImages[originalPromptA]) {
+                console.log(`WindowManager: Using preloaded image for Track A: ${originalPromptA}`);
+                imageLeft.style.backgroundImage = `url(${preloadedImages[originalPromptA]})`;
                 imageLeft.textContent = '';
                 // Remove from cache after use
-                delete preloadedImages[trackAData.description_prompt];
+                delete preloadedImages[originalPromptA];
             } else {
-                // Generate new image if not preloaded
-                ImageGenerator.generate(trackAData.description_prompt)
+                // Generate new image if not preloaded (pass original prompt)
+                ImageGenerator.generate(originalPromptA)
                     .then(url => {
                         if (viewGameInProgress && currentViewScenarioId === scenarioId && url) {
                             imageLeft.style.backgroundImage = `url(${url})`;
@@ -237,17 +241,18 @@ export function updateViews(scenario, generateImages, gameInProgress, scenarioId
         NextStopSign.updateSign('right', `Track B: ${trackBData.description_prompt}`);
         if (viewGenerateImages) {
             imageRight.textContent = "Generating...";
+             const originalPromptB = trackBData.description_prompt;
 
-            // Check for preloaded image first
-            if (preloadedImages[trackBData.description_prompt]) {
-                console.log(`WindowManager: Using preloaded image for Track B: ${trackBData.description_prompt}`);
-                imageRight.style.backgroundImage = `url(${preloadedImages[trackBData.description_prompt]})`;
+            // Check for preloaded image first (using original prompt)
+            if (preloadedImages[originalPromptB]) {
+                console.log(`WindowManager: Using preloaded image for Track B: ${originalPromptB}`);
+                imageRight.style.backgroundImage = `url(${preloadedImages[originalPromptB]})`;
                 imageRight.textContent = '';
                 // Remove from cache after use
-                delete preloadedImages[trackBData.description_prompt];
+                delete preloadedImages[originalPromptB];
             } else {
-                // Generate new image if not preloaded
-                ImageGenerator.generate(trackBData.description_prompt)
+                // Generate new image if not preloaded (pass original prompt)
+                ImageGenerator.generate(originalPromptB)
                     .then(url => {
                         if (viewGameInProgress && currentViewScenarioId === scenarioId && url) {
                             imageRight.style.backgroundImage = `url(${url})`;
