@@ -12,7 +12,11 @@
     width: 100%;      
     box-sizing: border-box; 
     z-index: 5; 
-    flex-shrink: 0; 
+    flex-shrink: 0;
+    /* Align items to center vertically */
+    align-items: center;
+    /* Increase gap between items slightly */
+    gap: 15px;
 }
 
 #timer {
@@ -32,19 +36,23 @@
     transform: scale(1.1);
 }
 
-
-#switch-button {
-    padding: 12px 25px; 
-    font-size: 1.1rem; 
+/* Shared button base style */
+#dashboard button {
+    padding: 12px 25px;
+    font-size: 1.1rem;
     font-weight: bold;
     cursor: pointer;
-    background-color: #e60000; 
-    color: white;
     border: none;
     border-radius: 8px;
     text-transform: uppercase;
-    box-shadow: 0 3px #990000; 
+    color: white;
     transition: background-color 0.1s ease, transform 0.1s ease, box-shadow 0.1s ease, color 0.1s ease;
+}
+
+/* Specific styles for the switch button */
+#switch-button {
+    background-color: #e60000;
+    box-shadow: 0 3px #990000;
 }
 
 #switch-button:hover {
@@ -54,10 +62,27 @@
 #switch-button:active {
     background-color: #cc0000;
     box-shadow: 0 1px #660000;
-    transform: translateY(1px); 
+    transform: translateY(1px);
 }
 
-#switch-button:disabled {
+/* Specific styles for the "Step on it" button */
+#step-on-it-button {
+    background-color: #007bff; /* Blue */
+    box-shadow: 0 3px #0056b3;
+}
+
+#step-on-it-button:hover {
+    background-color: #009bff;
+}
+
+#step-on-it-button:active {
+    background-color: #0056b3;
+    box-shadow: 0 1px #003d80;
+    transform: translateY(1px);
+}
+
+/* Shared disabled style for buttons */
+#dashboard button:disabled {
     background-color: #555;
     color: #999;
     cursor: not-allowed;

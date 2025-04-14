@@ -8,6 +8,7 @@ let switchCallback = null; // Will point to main.js:switchActiveTrack
 
 const timerDisplay = document.getElementById('timer');
 const switchButton = document.getElementById('switch-button');
+const stepOnItButton = document.getElementById('step-on-it-button'); // Get the new button
 const currentTrackDisplay = document.getElementById('current-track-value');
 const scoresContainer = document.getElementById('philosophy-scores-container'); // Container for scores
 
@@ -40,6 +41,9 @@ function countdown() {
         // Timer reaches zero
         clearInterval(timerInterval); // Stop interval first
         timerInterval = null;
+        if (stepOnItButton) {
+            stepOnItButton.disabled = true; // Ensure disabled when timer hits 0 naturally
+        }
         if (timeoutCallback) {
             timeoutCallback(); // Execute timeout callback (main.js:handleTimeout)
         }
@@ -55,6 +59,11 @@ export function startTimer(duration, onTimeout, onTick) {
         switchButton.disabled = false; // Enable switching when round starts
     } else {
         console.warn("Switch button not found when trying to enable it in startTimer.");
+    }
+    if (stepOnItButton) {
+        stepOnItButton.disabled = false; // Enable step on it button
+    } else {
+        console.warn("Step on it button not found when trying to enable it in startTimer.");
     }
     // Initial display and tick call
     updateTimerDisplay(timeLeft); // Display initial time immediately
@@ -78,6 +87,11 @@ export function stopTimer() {
         switchButton.disabled = true; // Disable button when timer stops/round ends
     } else {
         console.warn("Switch button not found when trying to disable it in stopTimer.");
+    }
+    if (stepOnItButton) {
+        stepOnItButton.disabled = true; // Disable step on it button too
+    } else {
+        console.warn("Step on it button not found when trying to disable it in stopTimer.");
     }
     console.log("Timer stopped.");
 }
@@ -143,6 +157,31 @@ export function updateScoreDisplay(scores) {
     // });
 }
 
+// New function to handle "Step on it" button click
+function handleStepOnIt() {
+    if (!timerInterval || timeLeft <= 1) {
+        console.log("Step on it: ignored (timer not running or less than 1s remaining).");
+        return; // Do nothing if timer isn't running or time is already 1s or less
+    }
+
+    console.log(`Step on it: Reducing timer from ${timeLeft}s to 1s.`);
+    timeLeft = 1; // Set time to 1 second
+
+    // Immediately update the timer display
+    updateTimerDisplay(timeLeft);
+
+    // Immediately trigger the tick callback to update zoom/perspective
+    if (tickCallback) {
+        tickCallback(timeLeft);
+    }
+
+    // Disable the button after use for this round
+    if (stepOnItButton) {
+        stepOnItButton.disabled = true;
+    }
+
+    // The existing interval will handle the final countdown from 1 to 0
+}
 
 export function init(onSwitch) { // onSwitch is main.js:switchActiveTrack
     switchCallback = onSwitch;
@@ -162,6 +201,16 @@ export function init(onSwitch) { // onSwitch is main.js:switchActiveTrack
     } else {
         console.error("Switch button not found during dashboard initialization!");
     }
+
+    // Add event listener for the new button
+    if (stepOnItButton) {
+        stepOnItButton.addEventListener('click', handleStepOnIt);
+        stepOnItButton.disabled = true; // Also initially disabled
+        console.log("Dashboard initialized, step on it button initially disabled.");
+    } else {
+        console.error("Step on it button not found during dashboard initialization!");
+    }
+
      if (timerDisplay) {
         timerDisplay.textContent = config.TIMER_DURATION; // Show initial duration
         timerDisplay.classList.remove('low-time'); // Ensure urgency class is removed initially
