@@ -1,7 +1,7 @@
 // Manages the content and appearance of the left and right window views.
 
-import * as ImageGenerator from '../ai/image_generator.js'; 
-import * as NextStopSign from 'next_stop_sign'; 
+import * as ImageGenerator from '../ai/image_generator.js';
+import * as NextStopSign from 'next_stop_sign';
 
 // --- DOM Element References ---
 let imageLeft = null;
@@ -64,8 +64,10 @@ export function updateZoom(timeLeft, totalDuration, activeTrack) {
     const clampedTimeLeft = Math.max(0, timeLeft);
     const linearProgress = 1 - (clampedTimeLeft / totalDuration);
 
-    // Apply ease-in function (quadratic: progress^2)
-    const easedProgress = linearProgress * linearProgress;
+    // Apply strong ease-in function (power function: progress^N)
+    // Using N=12 to make it reach ~50% progress at 2 seconds left
+    const easedProgress = Math.pow(linearProgress, 12);
+    // console.log(`Time: ${timeLeft}s, Linear: ${linearProgress.toFixed(3)}, Eased: ${easedProgress.toFixed(3)}`); // Debugging
 
     // --- Define Scaling Parameters ---
     // Active window scales from 1.0 up to new max
@@ -123,14 +125,14 @@ export function preloadImage(prompt, callback) {
         if (callback) callback(null);
         return;
     }
-    
+
     // Check if we already have this image cached
     if (preloadedImages[prompt]) {
         console.log(`WindowManager: Image for "${prompt}" already preloaded`);
         if (callback) callback(preloadedImages[prompt]);
         return;
     }
-    
+
     console.log(`WindowManager: Preloading image for "${prompt}"`);
     ImageGenerator.generate(prompt)
         .then(url => {
@@ -179,7 +181,7 @@ export function updateViews(scenario, generateImages, gameInProgress, scenarioId
         NextStopSign.updateSign('left', `Track A: ${trackAData.description_prompt}`);
         if (viewGenerateImages) {
             imageLeft.textContent = "Generating...";
-            
+
             // Check for preloaded image first
             if (preloadedImages[trackAData.description_prompt]) {
                 console.log(`WindowManager: Using preloaded image for Track A: ${trackAData.description_prompt}`);
@@ -217,7 +219,7 @@ export function updateViews(scenario, generateImages, gameInProgress, scenarioId
         NextStopSign.updateSign('right', `Track B: ${trackBData.description_prompt}`);
         if (viewGenerateImages) {
             imageRight.textContent = "Generating...";
-            
+
             // Check for preloaded image first
             if (preloadedImages[trackBData.description_prompt]) {
                 console.log(`WindowManager: Using preloaded image for Track B: ${trackBData.description_prompt}`);
