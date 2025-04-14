@@ -12,6 +12,8 @@ const switchButton = document.getElementById('switch-button');
 const stepOnItButton = document.getElementById('step-on-it-button');
 const currentTrackDisplay = document.getElementById('current-track-value');
 const scoresContainer = document.getElementById('philosophy-scores-container');
+// Reference the timer element here for initialization
+const timerElement = document.getElementById('timer');
 
 function countdown() {
     if (isTimerPaused) return;
@@ -172,7 +174,8 @@ function handleStepOnIt() {
 
 export function init(onSwitch) {
     switchCallback = onSwitch;
-    TimerDisplay.init(); // Initialize the timer display module
+    // Initialize the timer display module, passing the element reference
+    TimerDisplay.init(timerElement, config.TIMER_DURATION);
 
     if (switchButton) {
         switchButton.addEventListener('click', () => {
