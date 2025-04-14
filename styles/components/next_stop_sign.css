@@ -11,12 +11,13 @@
     border: 2px solid #333;
     border-radius: 4px;
     box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.5);
-    /* Removed transitions related to perspective */
+    /* Restore transitions including transform */
     transition: top 0.3s ease-in-out,
                 left 0.3s ease-in-out,
                 right 0.3s ease-in-out,
-                width 0.3s ease-in-out;
-    /* transform-origin is not needed if not transforming */
+                width 0.3s ease-in-out,
+                transform 0.3s ease-in-out; /* Added transform transition */
+    transform-origin: center center; /* Restore transform origin for skew */
 }
 
 /* Default positions */
@@ -28,6 +29,23 @@
 #next-stop-right {
     left: auto; /* Ensure left is not set */
     right: 100px;
+}
+
+/* --- Styles for the skewed (inactive) state --- */
+#next-stop-right.skewed {
+    transform: matrix3d(1, 0, 0, -0.005, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) scale(1.5) rotate3d(0, 0, 1, -25deg);
+    top: -9px;
+    right: 270px;
+    left: auto;
+    width: 230px;
+}
+
+#next-stop-left.skewed {
+    transform: matrix3d(1, 0, 0, 0.005, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) scale(1.5) rotate3d(0, 0, 1, 25deg);
+    top: -9px;
+    left: 270px;
+    right: auto;
+    width: 230px;
 }
 
 .next-stop-sign {
@@ -61,7 +79,6 @@
     padding-left: 100%; /* Start text off-screen to the right */
 }
 
-/* Animation definition (can be triggered by adding a class) */
 @keyframes scroll-left {
     0% {
         transform: translateX(0);

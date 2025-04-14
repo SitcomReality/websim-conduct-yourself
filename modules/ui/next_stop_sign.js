@@ -53,9 +53,9 @@ export function updateSign(side, text) {
     requestAnimationFrame(() => {
         void textElement.offsetWidth;
         const textWidth = textElement.scrollWidth; // Use scrollWidth for more accurate width including potential overflow
-        const signWidth = signContainer.offsetWidth;
+        const signWidth = signContainer.offsetWidth; // Get the container's current width (might be skewed)
 
-        const scrollDistance = textWidth + signWidth;
+        const scrollDistance = textWidth + signWidth; // Adjust scroll distance based on potentially wider text
 
         if (textWidth > signWidth && SCROLL_SPEED_PPS > 0) {
             const duration = scrollDistance / SCROLL_SPEED_PPS;
@@ -73,17 +73,25 @@ export function updateSign(side, text) {
 
 /**
  * Updates the perspective/positioning of the sign containers based on the active track.
- * NOTE: This function no longer applies the 'skewed' class, as perspective is handled by window images.
- * It might be used for other positional adjustments in the future if needed.
+ * Adds the `.skewed` class to the *inactive* sign container.
  * @param {string} activeTrack - The track the trolley is heading towards ('A' or 'B').
  */
 export function updateSignPerspective(activeTrack) {
      if (!signContainerLeft || !signContainerRight) return;
-    // --- Logic to add/remove 'skewed' class is REMOVED ---
-    // The visual perspective is now handled by the .window-image element behind the sign.
-    // This function remains as a placeholder in case other perspective-related
-    // adjustments specific to the signs themselves are needed later.
-     console.log("NextStopSign: updateSignPerspective called for track", activeTrack, "(perspective classes are no longer applied here).");
+
+     console.log("NextStopSign: Updating sign perspective for active track:", activeTrack);
+
+     if (activeTrack === 'A') {
+         signContainerLeft.classList.remove('skewed');
+         signContainerRight.classList.add('skewed');
+     } else if (activeTrack === 'B') {
+         signContainerLeft.classList.add('skewed');
+         signContainerRight.classList.remove('skewed');
+     } else {
+         // If track is invalid (e.g., during reset), remove skew from both
+         signContainerLeft.classList.remove('skewed');
+         signContainerRight.classList.remove('skewed');
+     }
 }
 
 
@@ -107,6 +115,7 @@ export function reset() {
         textRight.style.paddingLeft = '100%'; // Reset start position
          textRight.style.transform = 'translateX(0)';
     }
-    // No need to call updateSignPerspective here anymore to reset skew,
-    // as the classes are no longer used for that effect.
+    // Reset perspective by removing skewed class from both
+    if (signContainerLeft) signContainerLeft.classList.remove('skewed');
+    if (signContainerRight) signContainerRight.classList.remove('skewed');
 }

@@ -25,6 +25,7 @@ export function initViewManager() {
 /**
  * Updates the zoom/perspective effect on the window images based on time remaining.
  * Delegates the actual DOM manipulation to WindowManager.
+ * Also updates the perspective state of the Next Stop Signs.
  * @param {number} timeLeft - Time remaining in the current round.
  * @param {number} totalDuration - Total duration of the round timer.
  * @param {string} activeTrack - The track the trolley is heading towards ('A' or 'B').
@@ -47,9 +48,10 @@ export function updateZoom(timeLeft, totalDuration, activeTrack) {
 export function prepareRound(scenario, activeTrack, generateImages) {
     Effects.resetWiper(); // Ensure wiper is in the starting position and particles are cleared
     TrolleyView.setVisualState(activeTrack); // Set initial trolley orientation/windshield
-    WindowManager.updateViews(scenario, generateImages, true, scenario.id); // Update window content (pass game state) - this now includes NextStopSign updates
+    WindowManager.updateViews(scenario, generateImages, true, scenario.id); // Update window content (pass game state)
     // Set initial zoom and perspective state (time = full duration)
-    updateZoom(config.TIMER_DURATION, config.TIMER_DURATION, activeTrack); // Use updateZoom to handle both zoom and perspective
+    updateZoom(config.TIMER_DURATION, config.TIMER_DURATION, activeTrack); // Use updateZoom to handle both zoom and sign perspective
+    // Note: WindowManager.updateViews now calls NextStopSign.updateSign, so no need to call it separately here.
 }
 
 /**
@@ -60,7 +62,7 @@ export function prepareRound(scenario, activeTrack, generateImages) {
  */
 export function switchTrackView(newActiveTrack, timeLeft, totalDuration) {
     TrolleyView.setVisualState(newActiveTrack); // Update trolley orientation/windshield
-    updateZoom(timeLeft, totalDuration, newActiveTrack); // Update zoom focus AND sign perspective
+    updateZoom(timeLeft, totalDuration, newActiveTrack); // Update window zoom AND sign perspective
 }
 
 /**
@@ -89,9 +91,9 @@ export function triggerEndRoundEffects(onCompleteCallback) {
  */
 export function resetView() {
     console.log("View Manager: Resetting view state.");
-    WindowManager.reset(); // Reset windows (zoom, content) - this now includes NextStopSign reset
+    WindowManager.reset(); // Reset windows (zoom, content)
     TrolleyView.reset(); // Reset trolley/windshield visuals
     Effects.resetWiper(); // Reset effects (includes particle system reset)
-    NextStopSign.reset(); // Explicitly reset signs (includes perspective)
+    NextStopSign.reset(); // Explicitly reset signs (text, animations, perspective)
     // Particle container is cleared within Effects.resetWiper -> ParticleSystem.reset
 }
