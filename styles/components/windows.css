@@ -9,7 +9,7 @@
     background-size: contain; /* Fit the image entirely */
     background-repeat: no-repeat;
     background-position: center center;
-    z-index: 3; /* Above window images, below next-stop-signs/windshield */
+    z-index: 10; /* Increased z-index */
     pointer-events: none; /* Allow clicks/hovers to pass through transparent areas */
     transition: transform 0.3s ease-in-out; /* Add transition for flipping */
 }
@@ -20,7 +20,7 @@
 
 .window-view {
     position: absolute;
-    z-index: 2; /* Behind the background image */
+    z-index: 1; /* Lowered z-index */
     overflow: hidden;
     box-sizing: border-box; /* Include padding/border in size */
     /* Use pixel values instead of % */
@@ -66,5 +66,5 @@
     background-repeat: no-repeat;
     /* Zoom transition - make it smooth */
     transform-origin: center center; /* Ensure scaling originates from the center */
-    transition: transform 0.2s linear; /* Apply transition to transform property */
+    transition: transform 0.2s linear, top 0.2s linear, left 0.2s linear; /* Apply transition to transform and position */
 }

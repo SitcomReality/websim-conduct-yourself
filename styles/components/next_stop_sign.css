@@ -1,7 +1,7 @@
 /* styles/components/next_stop_sign.css */
 .next-stop-sign-container {
     position: absolute;
-    z-index: 4; /* Above trolley interior, below windshield */
+    z-index: 11; /* Increased z-index (above interior) */
     /* Default state properties */
     height: 45px;
     width: 380px;
