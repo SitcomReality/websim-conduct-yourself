@@ -68,11 +68,19 @@ export function switchTrackView(newActiveTrack, timeLeft, totalDuration) {
  * @param {Function} onCompleteCallback - Function to call after the wipe animation finishes.
  */
 export function triggerEndRoundEffects(onCompleteCallback) {
+    console.log("ViewManager: Triggering explosion effect.");
     // Trigger particle explosion instead of the old splat
     Effects.triggerExplosionEffect();
     // Delay the wipe slightly after the explosion starts
+    console.log("ViewManager: Scheduling wipe effect.");
     setTimeout(() => {
-        Effects.triggerWipe(onCompleteCallback); // Pass the callback to the wipe function
+        console.log("ViewManager: Triggering wipe effect.");
+        // Define a wrapper callback to log before calling the original
+        const wrappedCallback = () => {
+            console.log("ViewManager: Received wipe complete callback from Effects.");
+            onCompleteCallback();
+        };
+        Effects.triggerWipe(wrappedCallback); // Pass the wrapped callback to the wipe function
     }, 300); // Adjust delay as needed
 }
 

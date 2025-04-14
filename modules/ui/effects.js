@@ -33,23 +33,35 @@ function triggerBloodDrip() {
 export function triggerWipe(onComplete) {
     if (!wiperArm) return;
 
+    console.log("Effects: Triggering wipe animation.");
     wiperArm.classList.remove('wiping');
-    void wiperArm.offsetWidth; 
+    void wiperArm.offsetWidth; // Force reflow
 
     wiperArm.classList.add('wiping');
 
-    const handleAnimationEnd = () => {
+    const handleAnimationEnd = (event) => {
+        // Ensure the event is for the wiper arm itself, not a descendant
+        if (event.target !== wiperArm) return;
+
+        console.log("Effects: Wiper animation ended.");
         wiperArm.removeEventListener('animationend', handleAnimationEnd);
         if (bloodDripOverlay) {
+            console.log("Effects: Resetting blood overlay after wipe.");
             bloodDripOverlay.style.opacity = '0'; 
             bloodDripOverlay.style.height = '0%'; 
             bloodDripOverlay.classList.remove('dripping'); 
         }
         if (onComplete) {
+            console.log("Effects: Calling onComplete callback.");
             onComplete();
+        } else {
+            console.warn("Effects: Wipe completed but no onComplete callback provided.");
         }
     };
+    // Ensure listener isn't already attached somehow
+    wiperArm.removeEventListener('animationend', handleAnimationEnd);
     wiperArm.addEventListener('animationend', handleAnimationEnd);
+    console.log("Effects: Added animationend listener for wipe.");
 }
 
 export function resetWiper() {
@@ -70,6 +82,7 @@ export function resetWiper() {
 }
 
 export function triggerExplosionEffect() {
+    console.log("Effects: Triggering explosion effect (blood + particles).");
     triggerBloodDrip(); 
     ParticleSystem.triggerExplosion(); 
 }

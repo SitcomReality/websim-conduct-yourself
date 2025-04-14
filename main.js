@@ -1,14 +1,17 @@
 // Import necessary modules for initialization and top-level control
 import * as GameManager from 'game_manager';
 import * as ViewManager from 'view_manager'; 
+import * as Dashboard from 'dashboard'; // Import dashboard to control timer
 
 // --- Global Variables (Keep only those directly related to splash/initial setup) ---
 const splashScreen = document.getElementById('splash-screen');
 const gameContainer = document.getElementById('game-container');
 const startGameButton = document.getElementById('start-game-button');
 const toggleImagesCheckbox = document.getElementById('toggle-images-checkbox');
+const pauseButton = document.getElementById('pause-button'); // Reference pause button
 
 let generateImages = true; 
+let isPaused = false; // Global pause state
 
 // --- Functions ---
 
@@ -18,9 +21,25 @@ function startGame() {
     generateImages = toggleImagesCheckbox.checked;
     console.log(`Image Generation Enabled: ${generateImages}`);
     gameContainer.classList.remove('hidden');
+    pauseButton.classList.remove('hidden'); // Show pause button
 
     // Initialize and start the game via the GameManager
     GameManager.startGame(generateImages);
+}
+
+function togglePause() {
+    isPaused = !isPaused;
+    if (isPaused) {
+        Dashboard.pauseTimer(); // Pause the timer in dashboard
+        pauseButton.textContent = 'Resume Game';
+        console.log("Game Paused.");
+        // Add any other pause logic here (e.g., pausing animations if needed)
+    } else {
+        Dashboard.resumeTimer(); // Resume the timer in dashboard
+        pauseButton.textContent = 'Pause Game';
+        console.log("Game Resumed.");
+        // Add any other resume logic here
+    }
 }
 
 // --- Event Listeners ---
@@ -31,6 +50,13 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
         console.error("Start game button not found!");
     }
+
+    if (pauseButton) {
+        pauseButton.addEventListener('click', togglePause);
+    } else {
+        console.error("Pause button not found!");
+    }
+
     // Any other initial setup needed *before* the game starts can go here.
     // For example, ensuring the game container is hidden initially.
     if (gameContainer) {

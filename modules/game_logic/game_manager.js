@@ -52,7 +52,7 @@ function startRound() {
 function endRound() {
     if (!gameInProgress) return; // Prevent multiple ends
     gameInProgress = false;
-    console.log("Ending round...");
+    console.log("GameManager: Ending round...");
 
     const chosenTrackId = activeTrack; // This is the final track when the timer ends
     const didSwitch = (chosenTrackId !== roundStartTrack); // Compare final track to the start track
@@ -60,7 +60,7 @@ function endRound() {
 
     // Validate scenario data before proceeding
     if (!currentScenario || !currentScenario.track_a || !currentScenario.track_b) {
-        console.error("Scenario data missing in endRound. Aborting scoring, scheduling next round.");
+        console.error("GameManager: Scenario data missing in endRound. Aborting scoring, scheduling next round.");
         ViewManager.resetView(); // Reset zoom etc.
         setTimeout(startRound, 1500); // Schedule next round after a delay
         return;
@@ -69,8 +69,8 @@ function endRound() {
     // Log the outcome
     const impactedTrackData = (chosenTrackId === 'A') ? currentScenario.track_a : currentScenario.track_b;
     const sparedTrackData = (chosenTrackId === 'A') ? currentScenario.track_b : currentScenario.track_a;
-    console.log(`Timer ended. Impact on Track ${chosenTrackId}:`, impactedTrackData);
-    console.log(`Spared Track ${chosenTrackId === 'A' ? 'B' : 'A'}:`, sparedTrackData);
+    console.log(`GameManager: Timer ended. Impact on Track ${chosenTrackId}:`, impactedTrackData);
+    console.log(`GameManager: Spared Track ${chosenTrackId === 'A' ? 'B' : 'A'}:`, sparedTrackData);
 
     // Calculate score changes based on the outcome
     const scoreChanges = PhilosophyEngine.updateScores(
@@ -86,9 +86,12 @@ function endRound() {
     Dashboard.updateScoreDisplay(PlayerState.getScores());
 
     // Trigger visual effects via ViewManager
+    console.log("GameManager: Triggering end round effects...");
     ViewManager.triggerEndRoundEffects(() => {
         // This callback runs after the wipe animation completes
+        console.log("GameManager: End round effects complete callback received.");
         ViewManager.resetView(); // Reset zoom, etc. before the next round starts
+        console.log("GameManager: Scheduling next round start...");
         setTimeout(startRound, 500); // Start the next round after a short delay
     });
 }

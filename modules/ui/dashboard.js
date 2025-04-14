@@ -5,6 +5,7 @@ let timeLeft = config.TIMER_DURATION; // Initialize with config value
 let timeoutCallback = null; // Renamed from timerCallback for clarity
 let tickCallback = null; // Callback for each timer tick
 let switchCallback = null; // Will point to main.js:switchActiveTrack
+let isTimerPaused = false; // Added pause state flag for timer
 
 const timerDisplay = document.getElementById('timer');
 const switchButton = document.getElementById('switch-button');
@@ -29,6 +30,8 @@ export function updateTimerDisplay(value = timeLeft) {
 }
 
 function countdown() {
+    if (isTimerPaused) return; // Do nothing if paused
+
     timeLeft--;
     // Call tick callback BEFORE checking for timeout
     if (tickCallback) {
@@ -52,6 +55,7 @@ function countdown() {
 
 export function startTimer(duration, onTimeout, onTick) {
     stopTimer(); // Clear any existing timer remnants (if any)
+    isTimerPaused = false; // Ensure timer starts unpaused
     timeLeft = duration;
     timeoutCallback = onTimeout;
     tickCallback = onTick; // Store the tick callback
@@ -72,12 +76,13 @@ export function startTimer(duration, onTimeout, onTick) {
     }
 
     timerInterval = setInterval(countdown, 1000);
-    console.log("Timer started with duration:", duration);
+    console.log("Dashboard: Timer started with duration:", duration);
 }
 
 export function stopTimer() {
     clearInterval(timerInterval);
     timerInterval = null;
+    isTimerPaused = false; // Ensure timer is not paused when stopped
     tickCallback = null; // Clear tick callback on stop
     // timeoutCallback is not cleared here, it's used by handleTimeout
     if(timerDisplay) {
@@ -93,7 +98,27 @@ export function stopTimer() {
     } else {
         console.warn("Step on it button not found when trying to disable it in stopTimer.");
     }
-    console.log("Timer stopped.");
+    console.log("Dashboard: Timer stopped.");
+}
+
+// Function to pause the timer
+export function pauseTimer() {
+    if (timerInterval && !isTimerPaused) {
+        isTimerPaused = true;
+        console.log("Dashboard: Timer paused.");
+        // Optionally visually indicate pause (e.g., change timer color)
+        if(timerDisplay) timerDisplay.classList.add('paused');
+    }
+}
+
+// Function to resume the timer
+export function resumeTimer() {
+    if (timerInterval && isTimerPaused) {
+        isTimerPaused = false;
+        console.log("Dashboard: Timer resumed.");
+        // Remove pause indication
+        if(timerDisplay) timerDisplay.classList.remove('paused');
+    }
 }
 
 // New function to get the current time left
