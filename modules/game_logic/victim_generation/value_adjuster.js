@@ -1,6 +1,7 @@
-// Adjusts the value_tags of a given profile based on its properties.
+// Adjusts the value_tags of a given profile based on its properties THAT ARE NOT COVERED BY ATTRIBUTES.
+// Attributes themselves now modify values when applied in profile_generator.js.
 // Modifies the profile object directly.
-import { getRandomInt } from './utils.js'; 
+import { getRandomInt } from './utils.js';
 
 export function adjustValues(profile) {
     // Ensure value_tags exists
@@ -9,66 +10,37 @@ export function adjustValues(profile) {
         profile.value_tags = { societal: 0, emotional: 0, ecological: 0, absurdity: 0 };
     }
 
-    // Adjust based on relationship
+    // --- Adjustments based on Relationship (if not already handled by 'loved'/'enemy' attributes) ---
+    // These might provide a small base adjustment even if the attribute wasn't added.
     if (profile.relationship_to_player === 'family' || profile.relationship_to_player === 'friend') {
-        profile.value_tags.emotional = Math.max(profile.value_tags.emotional, 7) + getRandomInt(0, 3);
+        // Small base emotional boost for relationship, independent of 'loved' attribute
+        profile.value_tags.emotional += 1;
     } else if (profile.relationship_to_player === 'enemy') {
-        profile.value_tags.emotional = Math.min(profile.value_tags.emotional, -5) - getRandomInt(0, 3);
-        profile.value_tags.societal = Math.min(profile.value_tags.societal, -2); // Enemies generally have negative societal impact
+         // Small base negative adjustment for enemy relationship
+        profile.value_tags.emotional -= 1;
+        profile.value_tags.societal -= 1;
     }
 
-    // Adjust based on attributes
-    if (profile.attributes.includes('endangered') || profile.attributes.includes('rare') || profile.attributes.includes('unique')) {
-        profile.value_tags.ecological = Math.max(profile.value_tags.ecological, 7) + getRandomInt(0, 3);
-        profile.value_tags.societal += 2; // Unique things often have higher societal value
-    }
-    if (profile.attributes.includes('innocent')) {
-        profile.value_tags.emotional += 3;
-        profile.value_tags.societal += 1;
-    }
-    if (profile.attributes.includes('guilty')) {
-        profile.value_tags.emotional -= 4;
-        profile.value_tags.societal -= 5;
-    }
-    if (profile.attributes.includes('lovable')) {
-        profile.value_tags.emotional = Math.max(profile.value_tags.emotional, 4) + getRandomInt(0, 2);
-    }
-    if (profile.attributes.includes('annoying')) {
-        profile.value_tags.emotional -= 3;
-    }
-    if (profile.attributes.includes('dangerous')) {
-        profile.value_tags.emotional -= 5;
-        profile.value_tags.societal -= 6;
-    }
-
-
-    // Adjust based on specific sub-types
+    // --- Adjustments based on specific sub-types (for effects not captured by attributes) ---
     if (profile.sub_type === 'bomb') {
-        profile.value_tags.societal = -10;
-        profile.value_tags.emotional = -10;
-        profile.value_tags.ecological = -8; // Bombs are bad for environment too
-        profile.value_tags.absurdity = 3;
+        // Bombs are inherently highly negative beyond just 'dangerous' or 'explosive' attributes.
+        // Ensure minimum negativity. Attributes might push this further negative.
+        profile.value_tags.societal = Math.min(profile.value_tags.societal, -8);
+        profile.value_tags.emotional = Math.min(profile.value_tags.emotional, -8);
+        profile.value_tags.ecological = Math.min(profile.value_tags.ecological, -6);
     }
     if (profile.sub_type === 'doctor') {
-        profile.value_tags.societal = Math.max(profile.value_tags.societal, 8); // Ensure doctors are highly valued societally
+        // Doctors have inherent high societal value. Ensure a minimum baseline.
+        profile.value_tags.societal = Math.max(profile.value_tags.societal, 7);
     }
-    if (profile.sub_type === 'pile_of_money') { 
+    if (profile.sub_type === 'pile_of_money') {
+        // Value determined by amount, overriding most attribute effects.
+        // This logic remains as it's highly specific.
         const moneyValue = parseInt(profile.description_prompt?.match(/\$(\d+)/)?.[1] || '0');
         profile.value_tags.societal = Math.max(1, Math.min(10, Math.round(moneyValue / 10000))); // Scale societal value based on amount
         profile.value_tags.emotional = 1;
         profile.value_tags.absurdity = 2;
     }
-
-
-    // Ecological penalty for non-natural things
-    if (profile.type === 'object' || profile.type === 'abstract_concept') {
-        profile.value_tags.ecological = Math.min(-1, profile.value_tags.ecological - 1);
-    }
-    // Slightly reduce ecological value of common pests
-    if (profile.sub_type === 'pigeon' || profile.sub_type === 'rat') {
-        profile.value_tags.ecological = Math.min(0, profile.value_tags.ecological -1);
-    }
-
 
     // Final clamping of all values
     for (const tag in profile.value_tags) {

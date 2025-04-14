@@ -51,6 +51,7 @@ touch conduct-yourself/modules/game_logic/victim_generation/description_generato
 touch conduct-yourself/modules/game_logic/victim_generation/value_adjuster.js
 touch conduct-yourself/modules/game_logic/victim_generation/quantity_determiner.js
 touch conduct-yourself/modules/game_logic/victim_generation/utils.js
+touch conduct-yourself/modules/game_logic/victim_generation/attribute_definitions.js # New attribute file
 
 
 # Ensure cydesign.md exists
@@ -87,6 +88,7 @@ echo \|   \|   \|   \|-- description_generator.js
 echo \|   \|   \|   \|-- value_adjuster.js
 echo \|   \|   \|   \|-- quantity_determiner.js
 echo \|   \|   \|   \|-- utils.js
+echo \|   \|   \|   \|-- attribute_definitions.js # New attribute file
 echo \|   \|   \|-- philosophy_engine.js
 echo \|   \|   \|-- scoring/
 echo \|   \|   \|   \|-- scoring_utils.js
