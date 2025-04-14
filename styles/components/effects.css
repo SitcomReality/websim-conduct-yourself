@@ -16,19 +16,19 @@
 /* Adjust these precisely based on visual inspection of trolley.png */
 
 .windshield-state-a {
-    top: 69px;
-    bottom: 212px;
-    left: 96px;
+    left: 92px;
     right: 515px;
-    border-radius: 22px;
+	top: 64px;
+    bottom: 212px;
+    border-radius: 20px;
 }
 
 .windshield-state-b {
-    left: 518px;
-    right: 96px;
-    top: 68px;
+    left: 515px;
+    right: 92px;
+    top: 64px;
     bottom: 212px;
-    border-radius: 17px;
+    border-radius: 18px;
 }
 
 
