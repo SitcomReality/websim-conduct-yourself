@@ -28,15 +28,22 @@ function triggerBloodDrip() {
     console.log("Triggering blood drip effect.");
     // Ensure reset before applying animation class
     bloodDripOverlay.classList.remove('dripping');
+    // It might be safer to reset animation properties directly
     bloodDripOverlay.style.animation = 'none';
-    bloodDripOverlay.style.height = '0%'; 
-    bloodDripOverlay.style.opacity = '0'; 
-    void bloodDripOverlay.offsetWidth; // Force reflow
+    bloodDripOverlay.style.height = '0%'; // Reset height
+    bloodDripOverlay.style.opacity = '0'; // Reset opacity just in case
 
-    bloodDripOverlay.style.height = '0%'; // Set starting height
-    bloodDripOverlay.style.opacity = '0.8'; // Set starting opacity
+    // Force reflow to ensure the reset takes effect before re-adding the class
+    void bloodDripOverlay.offsetWidth;
 
+    // Add the class to start the animation.
+    // The animation's 0% keyframe should set the starting opacity (0.8).
     bloodDripOverlay.classList.add('dripping');
+
+    // Optional: Log element state after adding class for debugging
+    // requestAnimationFrame(() => {
+    //     console.log("Blood drip style after adding class:", window.getComputedStyle(bloodDripOverlay).animation, window.getComputedStyle(bloodDripOverlay).opacity, window.getComputedStyle(bloodDripOverlay).height);
+    // });
 }
 
 /**
@@ -68,10 +75,11 @@ function finalizeWipe(onComplete) {
     // Reset visual state
     if (bloodDripOverlay) {
         console.log("Effects: Resetting blood overlay after wipe.");
-        bloodDripOverlay.style.opacity = '0'; 
-        bloodDripOverlay.style.height = '0%'; 
-        bloodDripOverlay.classList.remove('dripping'); 
-        bloodDripOverlay.style.animation = 'none'; // Stop animation if somehow still running
+        // Explicitly reset animation and styles after wipe completion
+        bloodDripOverlay.classList.remove('dripping');
+        bloodDripOverlay.style.animation = 'none';
+        bloodDripOverlay.style.height = '0%';
+        bloodDripOverlay.style.opacity = '0';
         void bloodDripOverlay.offsetWidth; // Reflow
     }
     if (wiperArm) {
@@ -139,6 +147,7 @@ function resetWiperState() {
         wiperArm.style.transform = 'translateX(-50%) rotate(-60deg)'; // Reset position explicitly
         void wiperArm.offsetWidth; // Reflow
     }
+    // Reset blood overlay state more thoroughly here too
     if (bloodDripOverlay) {
         bloodDripOverlay.classList.remove('dripping');
         bloodDripOverlay.style.animation = 'none';
