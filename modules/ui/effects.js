@@ -2,6 +2,11 @@ import * as ParticleSystem from './particle_system.js';
 
 const wiperArm = document.getElementById('wiper-arm');
 const bloodDripOverlay = document.getElementById('blood-drip-overlay'); 
+const WIPE_ANIMATION_DURATION_MS = 1500; // Match CSS animation duration
+
+let wipeTimeoutId = null; // To store the setTimeout ID
+let wipeCompleteListener = null; // To store the event listener function reference
+let wipeCallbackCalled = false; // Flag to prevent double execution
 
 export function init() {
     ParticleSystem.init(); 
@@ -14,71 +19,140 @@ export function init() {
         bloodDripOverlay.style.height = '0%';
         bloodDripOverlay.style.opacity = '0';
     }
+    resetWiper(); // Ensure clean state on init
 }
 
 function triggerBloodDrip() {
     if (!bloodDripOverlay) return;
 
     console.log("Triggering blood drip effect.");
+    // Ensure reset before applying animation class
     bloodDripOverlay.classList.remove('dripping');
     bloodDripOverlay.style.animation = 'none';
-    void bloodDripOverlay.offsetWidth; 
-
     bloodDripOverlay.style.height = '0%'; 
-    bloodDripOverlay.style.opacity = '0.8'; 
+    bloodDripOverlay.style.opacity = '0'; 
+    void bloodDripOverlay.offsetWidth; // Force reflow
+
+    bloodDripOverlay.style.height = '0%'; // Set starting height
+    bloodDripOverlay.style.opacity = '0.8'; // Set starting opacity
 
     bloodDripOverlay.classList.add('dripping');
 }
 
+/**
+ * Cleans up wiper state and calls the completion callback if not already done.
+ * @param {Function} onComplete - The callback function to execute.
+ */
+function finalizeWipe(onComplete) {
+    if (wipeCallbackCalled) {
+        // console.log("Effects: finalizeWipe called but callback already executed.");
+        return; // Prevent double execution
+    }
+    wipeCallbackCalled = true; // Set the flag
+
+    console.log("Effects: Finalizing wipe animation state.");
+
+    // Clear timeout if it exists
+    if (wipeTimeoutId) {
+        clearTimeout(wipeTimeoutId);
+        wipeTimeoutId = null;
+    }
+
+    // Remove event listener if it exists
+    if (wiperArm && wipeCompleteListener) {
+        wiperArm.removeEventListener('animationend', wipeCompleteListener);
+        // console.log("Effects: Removed animationend listener.");
+    }
+    wipeCompleteListener = null;
+
+    // Reset visual state
+    if (bloodDripOverlay) {
+        console.log("Effects: Resetting blood overlay after wipe.");
+        bloodDripOverlay.style.opacity = '0'; 
+        bloodDripOverlay.style.height = '0%'; 
+        bloodDripOverlay.classList.remove('dripping'); 
+        bloodDripOverlay.style.animation = 'none'; // Stop animation if somehow still running
+        void bloodDripOverlay.offsetWidth; // Reflow
+    }
+    if (wiperArm) {
+         wiperArm.classList.remove('wiping'); // Ensure class is removed
+         // Optionally reset transform here if needed, though resetWiper() covers it later
+    }
+
+    // Execute the callback
+    if (onComplete) {
+        console.log("Effects: Calling onComplete callback.");
+        onComplete();
+    } else {
+        console.warn("Effects: Wipe finalized but no onComplete callback provided.");
+    }
+}
+
 export function triggerWipe(onComplete) {
-    if (!wiperArm) return;
+    if (!wiperArm) {
+         if (onComplete) onComplete(); // If no wiper, just call complete immediately
+        return;
+    }
 
     console.log("Effects: Triggering wipe animation.");
-    wiperArm.classList.remove('wiping');
-    void wiperArm.offsetWidth; // Force reflow
+    resetWiperState(); // Clean up previous state before starting
+
+    wipeCallbackCalled = false; // Reset flag for this wipe instance
 
     wiperArm.classList.add('wiping');
 
-    const handleAnimationEnd = (event) => {
-        // Ensure the event is for the wiper arm itself, not a descendant
-        if (event.target !== wiperArm) return;
-
-        console.log("Effects: Wiper animation ended.");
-        wiperArm.removeEventListener('animationend', handleAnimationEnd);
-        if (bloodDripOverlay) {
-            console.log("Effects: Resetting blood overlay after wipe.");
-            bloodDripOverlay.style.opacity = '0'; 
-            bloodDripOverlay.style.height = '0%'; 
-            bloodDripOverlay.classList.remove('dripping'); 
-        }
-        if (onComplete) {
-            console.log("Effects: Calling onComplete callback.");
-            onComplete();
-        } else {
-            console.warn("Effects: Wipe completed but no onComplete callback provided.");
+    // Define the event listener function
+    wipeCompleteListener = (event) => {
+        // Ensure the event is for the wiper arm itself
+        if (event.target === wiperArm) {
+            console.log("Effects: Wiper 'animationend' event fired.");
+            finalizeWipe(onComplete);
         }
     };
-    // Ensure listener isn't already attached somehow
-    wiperArm.removeEventListener('animationend', handleAnimationEnd);
-    wiperArm.addEventListener('animationend', handleAnimationEnd);
-    console.log("Effects: Added animationend listener for wipe.");
+
+    // Attach the listener
+    wiperArm.addEventListener('animationend', wipeCompleteListener);
+    // console.log("Effects: Added animationend listener for wipe.");
+
+    // Set a timeout as a fallback mechanism
+    wipeTimeoutId = setTimeout(() => {
+        console.warn("Effects: Wipe animation fallback timeout triggered.");
+        finalizeWipe(onComplete);
+    }, WIPE_ANIMATION_DURATION_MS + 100); // Add slight buffer to duration
 }
 
-export function resetWiper() {
+/**
+ * Helper to clean up ongoing wipe state (listeners, timeouts, classes) without resetting particles.
+ */
+function resetWiperState() {
+    if (wipeTimeoutId) {
+        clearTimeout(wipeTimeoutId);
+        wipeTimeoutId = null;
+    }
+    if (wiperArm && wipeCompleteListener) {
+        wiperArm.removeEventListener('animationend', wipeCompleteListener);
+    }
+    wipeCompleteListener = null;
     if (wiperArm) {
         wiperArm.classList.remove('wiping');
-        wiperArm.style.animation = 'none'; 
-        wiperArm.style.transform = 'translateX(-50%) rotate(-60deg)'; 
-        void wiperArm.offsetWidth;
+        wiperArm.style.animation = 'none'; // Stop any potentially stuck animation
+        wiperArm.style.transform = 'translateX(-50%) rotate(-60deg)'; // Reset position explicitly
+        void wiperArm.offsetWidth; // Reflow
     }
     if (bloodDripOverlay) {
         bloodDripOverlay.classList.remove('dripping');
         bloodDripOverlay.style.animation = 'none';
         bloodDripOverlay.style.height = '0%';
         bloodDripOverlay.style.opacity = '0';
-        void bloodDripOverlay.offsetWidth; 
+        void bloodDripOverlay.offsetWidth;
     }
-    ParticleSystem.reset();
+    wipeCallbackCalled = false; // Ensure flag is reset
+}
+
+export function resetWiper() {
+    console.log("Effects: resetWiper called.");
+    resetWiperState(); // Reset wiper/blood specific state
+    ParticleSystem.reset(); // Also reset particles
 }
 
 export function triggerExplosionEffect() {
