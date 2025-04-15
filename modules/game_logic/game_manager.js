@@ -2,7 +2,7 @@
 
 import { config } from 'config';
 import * as Dashboard from '../ui/dashboard.js';
-import * as TimerDisplay from 'timer_display'; 
+import * as TimerDisplay from 'timer_display';
 import * as PlayerState from './player_state.js';
 import * as ScenarioGenerator from './scenario_generator.js';
 import * as PhilosophyEngine from './philosophy_engine.js';
@@ -17,17 +17,19 @@ let roundStartTrack = '?';  // The track the trolley was on when the round began
 let gameInProgress = false; // Flag indicating if a round is active
 let roundStartTime = 0;     // Timestamp when the round started (not currently used but could be)
 let shouldGenerateImages = true; // Flag from initial settings
+let gameMode = 'infinite'; // Current game mode ('infinite' or 'quiz')
+let roundNumber = 0; // Counter for current round number
+let currentRoundDuration = config.INFINITE_TIMER_DURATION; // Duration for the *current* round
 
 // --- Core Game Functions ---
 
 /**
- * Ends the current round, calculates scores, triggers effects, and prepares for the next round.
- * The actual start of the next round is now initiated by the player via the "Next Round" button.
+ * Ends the current round, calculates scores, triggers effects, and prepares for the next round or ends the quiz.
  */
 function endRound() {
     if (!gameInProgress) return; // Prevent multiple ends
     gameInProgress = false;
-    console.log("GameManager: Ending round...");
+    console.log(`GameManager: Ending round ${roundNumber}...`);
 
     const chosenTrackId = activeTrack; // This is the final track when the timer ends
     const didSwitch = (chosenTrackId !== roundStartTrack); // Compare final track to the start track
@@ -60,17 +62,24 @@ function endRound() {
     PlayerState.updateScores(scoreChanges);
     Dashboard.updateScoreDisplay(PlayerState.getScores());
 
-    // Trigger visual effects via ViewManager.
-    // The callback now defines what happens AFTER the wipe animation finishes,
-    // which is initiated by the player clicking "Next Round".
-    console.log("GameManager: Triggering end round effects (will wait for player action)...");
-    ViewManager.triggerEndRoundEffects(() => {
-        // This callback runs *after* the wipe animation (triggered by proceedToNextRound) completes
-        console.log("GameManager: End round effects complete callback received (after wipe).");
-        console.log("GameManager: Starting next round generation and setup...");
-        // ViewManager.resetView(); // Reset is now part of prepareRound in startRound
-        startRound(); // Generate and start the next round
-    });
+    // Check if Quiz Mode is over
+    if (gameMode === 'quiz' && roundNumber >= config.QUIZ_ROUNDS) {
+        console.log("GameManager: Quiz mode complete!");
+        // Show the quiz over screen via ViewManager
+        ViewManager.showQuizOverScreen(PlayerState.getScores());
+    } else {
+        // Trigger visual effects for the end of the round (Infinite mode or Quiz mode not finished)
+        // The callback now defines what happens AFTER the wipe animation finishes,
+        // which is initiated by the player clicking "Next Round".
+        console.log("GameManager: Triggering end round effects (will wait for player action)...");
+        ViewManager.triggerEndRoundEffects(() => {
+            // This callback runs *after* the wipe animation (triggered by proceedToNextRound) completes
+            console.log("GameManager: End round effects complete callback received (after wipe).");
+            console.log("GameManager: Starting next round generation and setup...");
+            // ViewManager.resetView(); // Reset is now part of prepareRound in startRound
+            startRound(); // Generate and start the next round
+        });
+    }
 }
 
 /**
@@ -78,7 +87,7 @@ function endRound() {
  * @param {Object} scenario - The scenario to use for this round
  */
 function startRoundWithScenario(scenario) {
-    console.log("GameManager: Starting round with provided scenario...");
+    console.log(`GameManager: Starting round ${roundNumber} (Mode: ${gameMode})...`);
     gameInProgress = true;
 
     // Determine starting track: Use previous round's end track, or initial config/random for the first round.
@@ -87,28 +96,39 @@ function startRoundWithScenario(scenario) {
     }
     roundStartTrack = activeTrack; // Record the track at the very start of the decision phase
 
-    console.log(`GameManager: Round ${scenario.id}, initially heading towards: ${roundStartTrack}`);
+    console.log(`GameManager: Round ${roundNumber}, initially heading towards: ${roundStartTrack}`);
+
+    // Calculate timer duration for this round
+    if (gameMode === 'quiz') {
+        // Timer decreases each round: Initial - (RoundNum - 1)
+        // Example: R1 -> 30 - 0 = 30, R2 -> 30 - 1 = 29, ..., R30 -> 30 - 29 = 1
+        currentRoundDuration = Math.max(1, config.QUIZ_INITIAL_TIMER - (roundNumber - 1));
+    } else {
+        currentRoundDuration = config.INFINITE_TIMER_DURATION;
+    }
+    console.log(`GameManager: Round ${roundNumber} Timer Duration: ${currentRoundDuration}s`);
 
     // Use the pre-generated scenario
     currentScenario = scenario;
 
     // Prepare the visual elements for the new round using ViewManager
     // This now handles resetting the view before updating
-    ViewManager.prepareRound(currentScenario, roundStartTrack, shouldGenerateImages);
+    ViewManager.prepareRound(currentScenario, roundStartTrack, shouldGenerateImages, gameMode, roundNumber, config.QUIZ_ROUNDS); // Pass mode info
 
     // Update the dashboard display
     Dashboard.updateCurrentTrack(roundStartTrack);
 
-    // Start the countdown timer
+    // Start the countdown timer with the calculated duration
     roundStartTime = Date.now();
-    Dashboard.startTimer(config.TIMER_DURATION, handleTimeout, handleTimerTick);
+    Dashboard.startTimer(currentRoundDuration, handleTimeout, handleTimerTick); // Use currentRoundDuration
 }
 
 /**
  * Generates and starts a new round of the game.
  */
 function startRound() {
-    console.log("GameManager: Generating next scenario...");
+    roundNumber++; // Increment round counter *before* generating/starting
+    console.log(`GameManager: Generating scenario for round ${roundNumber}...`);
     const nextScenario = ScenarioGenerator.getNextScenario(PlayerState.getScores());
     startRoundWithScenario(nextScenario);
 }
@@ -133,7 +153,8 @@ function handleTimerTick(timeLeft) {
     // Update the timer display via the TimerDisplay module
     TimerDisplay.update(timeLeft);
     // Update the visual zoom/perspective effect via ViewManager
-    ViewManager.updateZoom(timeLeft, config.TIMER_DURATION, activeTrack);
+    // Pass the correct total duration for THIS round
+    ViewManager.updateZoom(timeLeft, currentRoundDuration, activeTrack);
 }
 
 /**
@@ -153,7 +174,7 @@ function switchActiveTrack(targetTrack) {
 
     // Update the visual representation (trolley flip, zoom focus) via ViewManager
     const timeLeft = Dashboard.getTimeLeft(); // Get current time for zoom calculation
-    ViewManager.switchTrackView(activeTrack, timeLeft, config.TIMER_DURATION);
+    ViewManager.switchTrackView(activeTrack, timeLeft, currentRoundDuration);
 }
 
 // --- Initialization ---
@@ -161,12 +182,15 @@ function switchActiveTrack(targetTrack) {
 /**
  * Initializes the game manager and related modules. Called once when the game starts.
  * @param {boolean} generateImages - Whether to generate images, based on user setting.
+ * @param {string} mode - The game mode ('infinite' or 'quiz')
  */
-export function startGame(generateImages) {
+export function startGame(generateImages, mode) {
     console.log("Game Manager: Initializing game...");
     shouldGenerateImages = generateImages; // Store the image generation preference
+    gameMode = mode; // Store the game mode preference
     activeTrack = '?'; // Reset track state
     gameInProgress = false; // Ensure game isn't marked as in progress yet
+    roundNumber = 0; // Reset round counter
 
     // Initialize other modules
     PlayerState.init();
@@ -177,7 +201,7 @@ export function startGame(generateImages) {
     // Update displays to initial state
     Dashboard.updateScoreDisplay(PlayerState.getScores());
     Dashboard.updateCurrentTrack('?'); // Show placeholder initially
-    TimerDisplay.reset(config.TIMER_DURATION); // Reset timer display to full time initially
+    TimerDisplay.reset(config.INFINITE_TIMER_DURATION); // Reset timer display to full time initially
     ViewManager.resetView(); // Set initial visual state (no zoom, default orientation)
 
     // Start the first round after a brief delay

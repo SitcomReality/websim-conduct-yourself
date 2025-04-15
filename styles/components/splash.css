@@ -24,16 +24,36 @@
 
 #splash-screen p {
     font-size: 1.2rem;
-    margin-bottom: 40px;
+    margin-bottom: 30px; /* Adjusted margin */
     max-width: 600px;
 }
 
 #splash-screen .settings {
     margin-bottom: 30px; /* Space between settings and button */
     background-color: rgba(255, 255, 255, 0.1);
-    padding: 10px 20px;
+    padding: 15px 25px; /* Increased padding */
     border-radius: 5px;
     border: 1px solid #555;
+    display: flex; /* Use flexbox for alignment */
+    flex-direction: column; /* Stack items vertically */
+    gap: 15px; /* Space between settings items */
+    align-items: flex-start; /* Align labels to the left */
+}
+
+/* Styling for the mode selection fieldset */
+#splash-screen .settings .mode-selection {
+    border: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    gap: 20px; /* Space between radio buttons */
+    align-items: center; /* Align items vertically */
+}
+
+#splash-screen .settings .mode-selection legend {
+    font-weight: bold;
+    margin-right: 10px; /* Space after legend */
+     padding: 0; /* Remove default padding */
 }
 
 #splash-screen .settings label {
@@ -43,11 +63,13 @@
     align-items: center;
 }
 
-#splash-screen .settings input[type="checkbox"] {
+#splash-screen .settings input[type="checkbox"],
+#splash-screen .settings input[type="radio"] {
     margin-right: 10px;
-    transform: scale(1.2); /* Make checkbox slightly larger */
+    transform: scale(1.2); /* Make controls slightly larger */
     cursor: pointer;
 }
+
 
 #start-game-button {
     padding: 15px 40px;

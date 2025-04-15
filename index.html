@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="styles/components/scores.css">
     <link rel="stylesheet" href="styles/components/next_stop_sign.css">
     <link rel="stylesheet" href="styles/components/console.css">
+    <link rel="stylesheet" href="styles/components/quiz_over.css">
     <link rel="stylesheet" href="styles/animations.css">
     <link rel="stylesheet" href="styles/utilities.css">
     <script type="importmap">
@@ -42,6 +43,15 @@
         <h1>Conduct Yourself</h1>
         <p>The ethical dilemma simulator. Make your choice.</p>
         <div class="settings">
+             <fieldset class="mode-selection">
+                 <legend>Game Mode:</legend>
+                 <label for="mode-infinite">
+                     <input type="radio" id="mode-infinite" name="game-mode" value="infinite" checked> Infinite
+                 </label>
+                 <label for="mode-quiz">
+                     <input type="radio" id="mode-quiz" name="game-mode" value="quiz"> Quiz (30 Rounds)
+                 </label>
+             </fieldset>
             <label for="toggle-images-checkbox">
                 <input type="checkbox" id="toggle-images-checkbox" checked> Generate Images
             </label>
@@ -50,7 +60,8 @@
     </div>
     <div id="game-container" class="hidden">
         <header>
-            <h1>Conduct Yourself</h1>
+            <!-- Added round counter display -->
+            <h1>Conduct Yourself <span id="round-counter-display" class="hidden">Round: <span id="round-number">1</span>/<span id="total-rounds">30</span></span></h1>
         </header>
         <main id="trolley-view">
              <!-- Trolley Interior Background -->
@@ -115,6 +126,17 @@
 
     <!-- Pause Button (Added below game container) -->
     <button id="pause-button" class="hidden">Pause Game</button>
+
+    <!-- Quiz Over Screen (Added) -->
+    <div id="quiz-over-screen" class="hidden">
+        <h2>Quiz Complete!</h2>
+        <p>Here are your final philosophical inclinations:</p>
+        <div id="final-scores-container">
+            <!-- Final scores will be populated here -->
+        </div>
+        <button id="return-to-menu-button">Return to Menu</button>
+    </div>
+
 
     <script type="module" src="main.js"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>

@@ -1,0 +1,91 @@
+/* styles/components/quiz_over.css */
+#quiz-over-screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(10, 10, 10, 0.95); /* Very dark overlay */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 100; /* Ensure it's on top */
+    color: #eee;
+    text-align: center;
+    padding: 30px;
+    box-sizing: border-box;
+}
+
+#quiz-over-screen h2 {
+    font-size: 2.5rem;
+    margin-bottom: 15px;
+    color: #ffcc00; /* Gold color */
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.7);
+}
+
+#quiz-over-screen p {
+    font-size: 1.1rem;
+    margin-bottom: 30px;
+    color: #ccc;
+}
+
+#final-scores-container {
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid #444;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 40px;
+    display: flex;
+    flex-wrap: wrap; /* Allow scores to wrap */
+    justify-content: center; /* Center score items */
+    gap: 10px 25px; /* Spacing between score items */
+    max-width: 80%;
+}
+
+/* Re-use score item styling from scores.css but maybe adjust */
+#final-scores-container .score-item {
+    font-size: 1rem; /* Slightly larger for final screen */
+    color: #ddd;
+    white-space: nowrap;
+    background-color: rgba(0,0,0,0.2);
+    padding: 5px 10px;
+    border-radius: 4px;
+}
+
+#final-scores-container .score-item span {
+    font-weight: bold;
+    color: #ffdd57; /* Brighter gold for score value */
+    min-width: 30px;
+    display: inline-block;
+    text-align: right;
+    margin-left: 5px;
+}
+
+#return-to-menu-button {
+    padding: 12px 35px;
+    font-size: 1.3rem;
+    font-weight: bold;
+    cursor: pointer;
+    background-color: #007bff; /* Blue */
+    color: white;
+    border: none;
+    border-radius: 6px;
+    text-transform: uppercase;
+    box-shadow: 0 3px #0056b3;
+    transition: background-color 0.1s ease, transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+#return-to-menu-button:hover {
+    background-color: #009bff;
+}
+
+#return-to-menu-button:active {
+    background-color: #0056b3;
+    box-shadow: 0 1px #003d80;
+    transform: translateY(1px);
+}
+
+#quiz-over-screen.hidden {
+    display: none !important;
+}
