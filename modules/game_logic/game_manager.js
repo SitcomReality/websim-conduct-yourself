@@ -76,7 +76,7 @@ function endRound() {
             // This callback runs *after* the wipe animation (triggered by proceedToNextRound) completes
             console.log("GameManager: End round effects complete callback received (after wipe).");
             console.log("GameManager: Starting next round generation and setup...");
-            // ViewManager.resetView(); // Reset is now part of prepareRound in startRound
+            // ViewManager.resetView(); // Reset is handled before preparing the round
             startRound(); // Generate and start the next round
         });
     }
