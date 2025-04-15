@@ -147,12 +147,17 @@ function resetWiperState() {
     if (wiperArm) {
         wiperArm.classList.remove('wiping');
         wiperArm.style.animation = ''; // Remove inline animation override if any
-        // Reset position explicitly to the starting side (left)
-        wiperArm.style.transform = 'translateX(0)';
-        wiperArm.style.left = '-5px'; // Ensure it's back at the start position
+        wiperArm.style.transform = 'translateX(-50%) rotate(-60deg)'; // Reset position explicitly
         void wiperArm.offsetWidth; // Reflow
     }
     // --- DO NOT RESET BLOOD OVERLAY HERE ---
+    // The blood effect should persist during the wipe and be cleared in finalizeWipe.
+    // if (bloodDripOverlay) {
+    //     bloodDripOverlay.classList.remove('dripping');
+    //     bloodDripOverlay.style.height = '0%';
+    //     bloodDripOverlay.style.opacity = '0';
+    //     void bloodDripOverlay.offsetWidth;
+    // }
     wipeCallbackCalled = false; // Ensure flag is reset
 }
 

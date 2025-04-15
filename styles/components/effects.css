@@ -65,24 +65,23 @@
 
 #wiper-arm {
     position: absolute;
-    bottom: 2.5%; /* Center vertically */
-    left: -5px; /* Start slightly off-screen left */
-    width: 15px; /* Thickness of the wiper arm */
-    height: 95%; /* Almost full height */
+    bottom: -5px; /* Position slightly below bottom edge of windshield */
+    left: 50%; /* Center pivot horizontally within windshield */
+    width: 100%; /* Arm base width (can adjust) */
+    height: 80%; /* Arm length relative to windshield height */
+    transform-origin: 50% 100%; /* Pivot from the center bottom */
+    transform: translateX(-50%) rotate(-60deg); /* Initial position (pointing left) */
     z-index: 12; /* Above particles and blood */
     pointer-events: none;
-    background-color: transparent; /* Arm itself is just a container now */
-    transform: translateX(0); /* Initial position */
 }
 
 #wiper {
     position: absolute;
-    top: 0;
+    bottom: 0; /* At the end of the arm */
     left: 0;
     width: 100%; /* Blade is full width of the arm container */
-    height: 100%; /* Blade is full height of the arm container */
+    height: 20px; /* Thickness of the wiper blade */
     background-color: #111;
     border: 2px solid #444;
-    border-radius: 3px; /* Slightly rounded edges */
-    box-shadow: 1px 0 3px rgba(0,0,0,0.5); /* Add a subtle shadow */
+    border-radius: 5px;
 }
