@@ -9,7 +9,10 @@ body {
     min-height: 100vh; /* Use min-height */
     margin: 0;
     padding: 20px 0; /* Add some padding top/bottom */
-    background-color: #222;
+    /* Updated background */
+    background-image: url('/trolleyquestionbg.jpg');
+    background-repeat: repeat; /* Tile the image */
+    background-color: #222; /* Fallback color */
     color: #eee;
 }
 
