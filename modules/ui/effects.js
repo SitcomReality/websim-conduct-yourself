@@ -47,6 +47,8 @@ function triggerBloodDrip() {
     if (bloodDripOverlay) {
         bloodDripOverlay.style.animation = ''; // Clear just in case
         bloodDripOverlay.classList.add('dripping');
+        // We set opacity inline during drip to ensure it's set for the shrink later
+        bloodDripOverlay.style.opacity = '0.5';
     }
 
     // Start second layer drip after delay
@@ -54,6 +56,8 @@ function triggerBloodDrip() {
         if (bloodDripOverlay2) {
             bloodDripOverlay2.style.animation = ''; // Clear just in case
             bloodDripOverlay2.classList.add('dripping');
+            // We set opacity inline during drip to ensure it's set for the shrink later
+             bloodDripOverlay2.style.opacity = '0.5';
         }
         dripTimeoutId = null;
     }, BLOOD_DRIP_DELAY_MS);
@@ -126,21 +130,14 @@ export function triggerWipe(onComplete) {
 
     // --- Add Listeners ---
     wipeCompleteListener = (event) => {
+        // Only finalize if the wipe animation on the arm itself finishes
         if (event.target === wiperArm && event.animationName === 'wipe') {
             console.log("Effects: Wiper 'animationend' event fired. Finalizing.");
             finalizeWipe();
         }
     };
 
-    wipeIterationListener = (event) => {
-        // Note: 'animationiteration' fires *between* iterations. For a single 'forwards' animation, it won't fire.
-        // We need to rely on timing or split the animation. Let's use a timeout instead for the midpoint.
-        // We'll trigger the second shrink via timeout started simultaneously with the main wipe.
-        console.log("Effects: Wiper 'animationiteration' (should not happen for forwards anim)");
-    };
-
     wiperArm.addEventListener('animationend', wipeCompleteListener);
-    // wiperArm.addEventListener('animationiteration', wipeIterationListener); // Not needed for 'forwards'
 
     // --- Start Animations ---
     wipeCallbackCalled = false;
@@ -151,20 +148,25 @@ export function triggerWipe(onComplete) {
     wiperArm.classList.add('wiping');
 
     // 2. Start shrinking first blood layer (left-to-right)
-    bloodDripOverlay.classList.remove('shrinking-left'); // Clean up just in case
-    bloodDripOverlay.style.animation = ''; // Clear previous
+    bloodDripOverlay.classList.remove('dripping', 'shrinking-left'); // Remove conflicting classes/animations
+    bloodDripOverlay.style.animation = ''; // Clear previous inline animation styles
+    // Set starting state for shrinking: Full height, correct opacity
+    bloodDripOverlay.style.height = '100%';
+    bloodDripOverlay.style.opacity = '0.5'; // Ensure opacity is set (might have been reset)
     void bloodDripOverlay.offsetWidth; // Reflow
     bloodDripOverlay.style.animationDuration = `${WIPE_HALF_DURATION_S}s`;
     bloodDripOverlay.classList.add('shrinking-right');
     console.log(`Effects: Started shrinking layer 1 (right) for ${WIPE_HALF_DURATION_S}s`);
 
     // 3. Set timeout to start shrinking second blood layer at midpoint
-    // Use a timeout slightly *before* the exact midpoint to ensure overlap isn't weird
     const shrinkLayer2Delay = (WIPE_ANIMATION_DURATION_MS / 2) - 50; // Start slightly before midpoint
     wipeTimeoutId = setTimeout(() => {
         console.log("Effects: Midpoint timeout. Starting shrink layer 2 (left).");
-        bloodDripOverlay2.classList.remove('shrinking-right'); // Clean up
-        bloodDripOverlay2.style.animation = ''; // Clear previous
+        bloodDripOverlay2.classList.remove('dripping', 'shrinking-right'); // Remove conflicting classes/animations
+        bloodDripOverlay2.style.animation = ''; // Clear previous inline animation styles
+        // Set starting state for shrinking: Full height, correct opacity
+        bloodDripOverlay2.style.height = '100%';
+        bloodDripOverlay2.style.opacity = '0.5'; // Ensure opacity is set
         void bloodDripOverlay2.offsetWidth; // Reflow
         bloodDripOverlay2.style.animationDuration = `${WIPE_HALF_DURATION_S}s`;
         bloodDripOverlay2.classList.add('shrinking-left');
@@ -172,6 +174,7 @@ export function triggerWipe(onComplete) {
         wipeTimeoutId = null; // Clear this specific timeout ID
 
         // Set the main fallback timeout now that the second phase has started
+        // This timeout ensures finalization even if animationend doesn't fire
         wipeTimeoutId = setTimeout(() => {
             console.warn("Effects: Wipe animation fallback timeout triggered. Finalizing.");
             finalizeWipe();
