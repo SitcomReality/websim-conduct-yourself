@@ -1,7 +1,7 @@
 import * as ParticleSystem from './particle_system.js';
 
 const wiperArm = document.getElementById('wiper-arm');
-const bloodDripOverlay = document.getElementById('blood-drip-overlay'); 
+const bloodDripOverlay = document.getElementById('blood-drip-overlay');
 const WIPE_ANIMATION_DURATION_MS = 1500; // Match CSS animation duration
 const BLOOD_DRIP_ANIMATION_DURATION_MS = 3000; // Match CSS animation duration
 
@@ -10,7 +10,7 @@ let wipeCompleteListener = null; // To store the event listener function referen
 let wipeCallbackCalled = false; // Flag to prevent double execution
 
 export function init() {
-    ParticleSystem.init(); 
+    ParticleSystem.init();
     if (!wiperArm) {
         console.error("Effects: Wiper arm element not found!");
     }
@@ -86,7 +86,7 @@ function finalizeWipe(onComplete) {
     }
     if (wiperArm) {
          wiperArm.classList.remove('wiping'); // Ensure class is removed
-         resetWiperStateTransform(); // Reset transform specifically
+         resetWiperStateTransform(); // Reset transform specifically back to origin
     }
 
     // Execute the callback
@@ -109,14 +109,20 @@ export function triggerWipe(onComplete) {
 
     wipeCallbackCalled = false; // Reset flag for this wipe instance
 
+    // Apply the class to start the CSS animation
     wiperArm.classList.add('wiping');
+    // Log to verify class is added
+    // console.log("Wiper arm classes after adding .wiping:", wiperArm.classList);
+
 
     // Define the event listener function
     wipeCompleteListener = (event) => {
-        // Ensure the event is for the wiper arm itself
-        if (event.target === wiperArm) {
-            console.log("Effects: Wiper 'animationend' event fired.");
+        // Ensure the event is for the wiper arm itself and the animation name matches
+        if (event.target === wiperArm && event.animationName === 'wipe') {
+            console.log("Effects: Wiper 'animationend' event fired for 'wipe'.");
             finalizeWipe(onComplete);
+        } else if (event.target === wiperArm) {
+            // console.log(`Effects: Ignoring animationend event for ${event.animationName} on wiper arm.`);
         }
     };
 
@@ -134,8 +140,12 @@ export function triggerWipe(onComplete) {
 /** Helper to reset just the wiper arm's transform to the initial state */
 function resetWiperStateTransform() {
     if (wiperArm) {
-        wiperArm.style.transform = 'translateX(0%)'; // Reset position to left edge explicitly
+        // Reset transform to the initial state defined in CSS (translateX(0%))
+        wiperArm.style.transform = 'translateX(0%)';
+        // Also ensure left is reset if it was ever manipulated by JS (it shouldn't be now)
+        // wiperArm.style.left = '0'; // Keep commented unless debugging issues persist
         void wiperArm.offsetWidth; // Reflow
+        // console.log("Wiper transform reset to:", wiperArm.style.transform);
     }
 }
 
@@ -156,6 +166,7 @@ function resetWiperState() {
         wiperArm.classList.remove('wiping');
         wiperArm.style.animation = ''; // Remove inline animation override if any
         resetWiperStateTransform(); // Reset transform to initial state
+        // console.log("Wiper state reset. Classes:", wiperArm.classList);
     }
     // --- DO NOT RESET BLOOD OVERLAY HERE ---
     wipeCallbackCalled = false; // Ensure flag is reset
@@ -176,6 +187,6 @@ export function resetWiper() {
 
 export function triggerExplosionEffect() {
     console.log("Effects: Triggering explosion effect (blood + particles).");
-    triggerBloodDrip(); 
-    ParticleSystem.triggerExplosion(); 
+    triggerBloodDrip();
+    ParticleSystem.triggerExplosion();
 }
