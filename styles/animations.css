@@ -1,14 +1,18 @@
 /* styles/animations.css */
 
-/* Wiper Animation */
+/* Wiper Animation - Side to Side */
 @keyframes wipe {
-    0% { transform: translateX(-50%) rotate(-60deg); }
-    50% { transform: translateX(-50%) rotate(60deg); }
-    100% { transform: translateX(-50%) rotate(-60deg); }
+    0% { transform: translateX(0%); } /* Start at left */
+    50% { transform: translateX(calc(100% - 15px)); } /* Move to right edge (account for width) */
+    100% { transform: translateX(0%); } /* Return to left */
 }
 
 #wiper-arm.wiping { /* Apply animation via class on the arm */
     animation: wipe 1.5s ease-in-out forwards;
+    /* Calculate required translation dynamically to reach the other side */
+    /* This assumes the parent (#windshield) width changes */
+    /* Let's calculate based on 100% width minus arm width */
+    --target-translation: calc(100% - var(--wiper-arm-width, 15px)); /* Define a variable */
 }
 
 /* Blood Drip Animation */

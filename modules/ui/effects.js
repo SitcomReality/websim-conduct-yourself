@@ -86,7 +86,7 @@ function finalizeWipe(onComplete) {
     }
     if (wiperArm) {
          wiperArm.classList.remove('wiping'); // Ensure class is removed
-         // Optionally reset transform here if needed, though resetWiper() covers it later
+         resetWiperStateTransform(); // Reset transform specifically
     }
 
     // Execute the callback
@@ -131,6 +131,14 @@ export function triggerWipe(onComplete) {
     }, WIPE_ANIMATION_DURATION_MS + 200); // Increased buffer
 }
 
+/** Helper to reset just the wiper arm's transform to the initial state */
+function resetWiperStateTransform() {
+    if (wiperArm) {
+        wiperArm.style.transform = 'translateX(0%)'; // Reset position to left edge explicitly
+        void wiperArm.offsetWidth; // Reflow
+    }
+}
+
 /**
  * Helper to clean up ongoing wipe state (listeners, timeouts, classes) without resetting particles.
  * Importantly, this NO LONGER resets the blood overlay, allowing it to persist until finalizeWipe.
@@ -147,17 +155,9 @@ function resetWiperState() {
     if (wiperArm) {
         wiperArm.classList.remove('wiping');
         wiperArm.style.animation = ''; // Remove inline animation override if any
-        wiperArm.style.transform = 'translateX(-50%) rotate(-60deg)'; // Reset position explicitly
-        void wiperArm.offsetWidth; // Reflow
+        resetWiperStateTransform(); // Reset transform to initial state
     }
     // --- DO NOT RESET BLOOD OVERLAY HERE ---
-    // The blood effect should persist during the wipe and be cleared in finalizeWipe.
-    // if (bloodDripOverlay) {
-    //     bloodDripOverlay.classList.remove('dripping');
-    //     bloodDripOverlay.style.height = '0%';
-    //     bloodDripOverlay.style.opacity = '0';
-    //     void bloodDripOverlay.offsetWidth;
-    // }
     wipeCallbackCalled = false; // Ensure flag is reset
 }
 
