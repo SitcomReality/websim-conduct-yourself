@@ -7,6 +7,7 @@ const WIPE_ANIMATION_DURATION_MS = 1500;
 const BLOOD_DRIP_DURATION_MS = 3000;
 const BLOOD_DRIP_DELAY_MS = BLOOD_DRIP_DURATION_MS * 0.3;
 const WIPE_HALF_DURATION_S = (WIPE_ANIMATION_DURATION_MS / 2) / 1000; // Duration for shrinking animations in seconds
+const SECOND_SHRINK_DELAY_MS = 50; // User requested delay for the second shrink to start
 
 let wipeTimeoutId = null;
 let dripTimeoutId = null;
@@ -179,9 +180,12 @@ export function triggerWipe(onComplete) {
     console.log(`Effects: Started shrinking layer 1 (right) for ${WIPE_HALF_DURATION_S}s`);
 
     // 3. Set timeout to start shrinking second blood layer at midpoint (right-to-left -> requires shrinking left)
-    const shrinkLayer2Delay = (WIPE_ANIMATION_DURATION_MS / 2) - 50; // Start slightly before midpoint
+    // Calculate the delay: Midpoint + user requested delay
+    const shrinkLayer2Delay = (WIPE_ANIMATION_DURATION_MS / 2) + SECOND_SHRINK_DELAY_MS;
+    console.log(`Effects: Scheduling shrink layer 2 with delay: ${shrinkLayer2Delay}ms`);
+
     wipeTimeoutId = setTimeout(() => {
-        console.log("Effects: Midpoint timeout. Starting shrink layer 2 (left).");
+        console.log("Effects: Midpoint+delay timeout. Starting shrink layer 2 (left).");
         bloodDripOverlay2.classList.remove('shrinking-right'); // Remove conflicting classes/animations
         bloodDripOverlay2.style.animation = ''; // Clear previous inline animation styles
         // **Set correct starting position for shrinking left** (should already be left: 0, right: auto)
