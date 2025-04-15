@@ -1,14 +1,16 @@
 /* Wiper Animation - Side to Side */
 @keyframes wipe {
     0% { transform: translateX(0%); }
-    50% { transform: translateX(2500%); } /* Move across */
-    100% { transform: translateX(0%); } /* Return */
+    /* Move across (halfway point) */
+    50% { transform: translateX(2500%); } 
+    /* Return */
+    100% { transform: translateX(0%); } 
 }
 
 /* Apply animation via class on the arm */
 #wiper-arm.wiping {
-    animation: wipe 1.5s ease-in-out forwards;
-    /* The animation is forwards, so it stays at 0% at the end */
+    /* Changed from ease-in-out to linear to match shrink animations */
+    animation: wipe 1.5s linear forwards; 
 }
 
 /* Blood Drip Animation (Used by both overlays, duration set in JS/CSS class) */
@@ -57,6 +59,7 @@
 #blood-drip-overlay.shrinking-right {
     transform-origin: right center; 
     animation-name: shrink-right;
+    /* Ensure linear timing */
     animation-timing-function: linear; 
     animation-fill-mode: forwards; 
     left: auto; 
@@ -66,6 +69,7 @@
 #blood-drip-overlay-2.shrinking-left {
     transform-origin: left center; 
     animation-name: shrink-left;
+    /* Ensure linear timing */
     animation-timing-function: linear; 
     animation-fill-mode: forwards; 
     left: 0; 
