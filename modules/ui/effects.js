@@ -35,6 +35,9 @@ function triggerBloodDrip() {
         if (!overlay) return;
         overlay.classList.remove('dripping', 'shrinking-right', 'shrinking-left');
         overlay.style.animation = 'none'; // Clear any inline animation styles
+        // Reset positioning for correct attachment during shrink
+        overlay.style.left = '0';
+        overlay.style.right = 'auto';
         overlay.style.width = '100%'; // Ensure full width
         overlay.style.height = '0%';
         overlay.style.opacity = '0';
@@ -95,7 +98,9 @@ function finalizeWipe() {
         if (!overlay) return;
         overlay.classList.remove('dripping', 'shrinking-right', 'shrinking-left');
         overlay.style.animation = ''; // Remove animations
-        // Reset to full width, but keep hidden until next drip
+        // Reset to full width, 0 height, 0 opacity, and default position
+        overlay.style.left = '0';
+        overlay.style.right = 'auto';
         overlay.style.width = '100%';
         overlay.style.height = '0%';
         overlay.style.opacity = '0';
@@ -142,34 +147,50 @@ export function triggerWipe(onComplete) {
     // --- Start Animations ---
     wipeCallbackCalled = false;
 
+    // **Ensure both layers are fully visible (dripped) before starting any shrinking**
+    [bloodDripOverlay, bloodDripOverlay2].forEach(overlay => {
+        if(overlay) {
+            overlay.classList.remove('dripping'); // Stop drip animation if still running
+            overlay.style.height = '100%';
+            overlay.style.opacity = '0.5';
+            // Keep default position (left: 0, right: auto) initially
+            overlay.style.left = '0';
+            overlay.style.right = 'auto';
+            overlay.style.width = '100%';
+        }
+    });
+    void bloodDripOverlay.offsetWidth; // Reflow to apply the full height/opacity
+
     // 1. Start wiper animation
     wiperArm.style.animation = ''; // Clear previous just in case
     void wiperArm.offsetWidth; // Reflow
     wiperArm.classList.add('wiping');
 
-    // 2. Start shrinking first blood layer (left-to-right)
-    bloodDripOverlay.classList.remove('dripping', 'shrinking-left'); // Remove conflicting classes/animations
+    // 2. Start shrinking first blood layer (left-to-right -> requires shrinking right)
+    bloodDripOverlay.classList.remove('shrinking-left'); // Remove conflicting classes/animations
     bloodDripOverlay.style.animation = ''; // Clear previous inline animation styles
-    // Set starting state for shrinking: Full height, correct opacity
-    bloodDripOverlay.style.height = '100%';
-    bloodDripOverlay.style.opacity = '0.5'; // Ensure opacity is set (might have been reset)
+    // **Set correct starting position for shrinking right**
+    bloodDripOverlay.style.left = 'auto'; // Detach from left
+    bloodDripOverlay.style.right = '0';   // Attach to right
+    bloodDripOverlay.style.width = '100%'; // Ensure starting at full width relative to right anchor
     void bloodDripOverlay.offsetWidth; // Reflow
     bloodDripOverlay.style.animationDuration = `${WIPE_HALF_DURATION_S}s`;
-    bloodDripOverlay.classList.add('shrinking-right');
+    bloodDripOverlay.classList.add('shrinking-right'); // Add class AFTER setting position
     console.log(`Effects: Started shrinking layer 1 (right) for ${WIPE_HALF_DURATION_S}s`);
 
-    // 3. Set timeout to start shrinking second blood layer at midpoint
+    // 3. Set timeout to start shrinking second blood layer at midpoint (right-to-left -> requires shrinking left)
     const shrinkLayer2Delay = (WIPE_ANIMATION_DURATION_MS / 2) - 50; // Start slightly before midpoint
     wipeTimeoutId = setTimeout(() => {
         console.log("Effects: Midpoint timeout. Starting shrink layer 2 (left).");
-        bloodDripOverlay2.classList.remove('dripping', 'shrinking-right'); // Remove conflicting classes/animations
+        bloodDripOverlay2.classList.remove('shrinking-right'); // Remove conflicting classes/animations
         bloodDripOverlay2.style.animation = ''; // Clear previous inline animation styles
-        // Set starting state for shrinking: Full height, correct opacity
-        bloodDripOverlay2.style.height = '100%';
-        bloodDripOverlay2.style.opacity = '0.5'; // Ensure opacity is set
+        // **Set correct starting position for shrinking left** (should already be left: 0, right: auto)
+        bloodDripOverlay2.style.left = '0';
+        bloodDripOverlay2.style.right = 'auto';
+        bloodDripOverlay2.style.width = '100%'; // Ensure starting at full width relative to left anchor
         void bloodDripOverlay2.offsetWidth; // Reflow
         bloodDripOverlay2.style.animationDuration = `${WIPE_HALF_DURATION_S}s`;
-        bloodDripOverlay2.classList.add('shrinking-left');
+        bloodDripOverlay2.classList.add('shrinking-left'); // Add class AFTER setting position
         console.log(`Effects: Started shrinking layer 2 (left) for ${WIPE_HALF_DURATION_S}s`);
         wipeTimeoutId = null; // Clear this specific timeout ID
 
@@ -211,6 +232,9 @@ function resetWiperState() {
         if (!overlay) return;
         overlay.classList.remove('dripping', 'shrinking-right', 'shrinking-left');
         overlay.style.animation = '';
+        // Reset position to default (left)
+        overlay.style.left = '0';
+        overlay.style.right = 'auto';
         overlay.style.width = '100%'; // Reset width
         overlay.style.height = '0%'; // Keep hidden until drip
         overlay.style.opacity = '0'; // Keep hidden until drip

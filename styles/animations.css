@@ -1,5 +1,3 @@
-/* styles/animations.css */
-
 /* Wiper Animation - Side to Side */
 @keyframes wipe {
     0% { transform: translateX(0%); }
@@ -57,17 +55,19 @@
 
 /* Classes to apply the shrink animations */
 #blood-drip-overlay.shrinking-right {
-    transform-origin: right center; /* Keep right edge fixed */
+    transform-origin: right center; 
     animation-name: shrink-right;
-    animation-timing-function: linear; /* Match wiper speed */
-    animation-fill-mode: forwards; /* Stay shrunk */
-    /* Duration will be set by JS to match half the wipe time */
+    animation-timing-function: linear; 
+    animation-fill-mode: forwards; 
+    left: auto; 
+    right: 0; 
 }
 
 #blood-drip-overlay-2.shrinking-left {
-    transform-origin: left center; /* Keep left edge fixed */
+    transform-origin: left center; 
     animation-name: shrink-left;
-    animation-timing-function: linear; /* Match wiper speed */
-    animation-fill-mode: forwards; /* Stay shrunk */
-    /* Duration will be set by JS to match half the wipe time */
+    animation-timing-function: linear; 
+    animation-fill-mode: forwards; 
+    left: 0; 
+    right: auto; 
 }
