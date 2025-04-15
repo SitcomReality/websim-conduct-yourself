@@ -2,27 +2,26 @@
 
 /* Wiper Animation - Side to Side */
 @keyframes wipe {
-    0% { transform: translateX(0%); } /* Start at edge (defined by left/right in effects.css) */
-    /* Move across the windshield. 2500% should be enough given the arm width vs windshield width. */
-    50% { transform: translateX(2500%); }
-    100% { transform: translateX(0%); } /* Return to start edge */
+    0% { transform: translateX(0%); }
+    50% { transform: translateX(2500%); } /* Move across */
+    100% { transform: translateX(0%); } /* Return */
 }
 
 /* Apply animation via class on the arm */
 #wiper-arm.wiping {
     animation: wipe 1.5s ease-in-out forwards;
-    /* Variable --target-translation is no longer needed or defined here */
+    /* The animation is forwards, so it stays at 0% at the end */
 }
 
 /* Blood Drip Animation (Used by both overlays, duration set in JS/CSS class) */
 @keyframes drip-down {
     0% {
         height: 0%;
-        opacity: 0.5; /* Start visible but semi-transparent */
+        opacity: 0.5;
     }
     100% {
         height: 100%;
-        opacity: 0.5; /* Maintain semi-transparency */
+        opacity: 0.5;
     }
 }
 
@@ -34,11 +33,41 @@
     animation-fill-mode: forwards;
 }
 
-/* Specific durations for each layer */
 #blood-drip-overlay.dripping {
-    animation-duration: 3s; /* Base duration */
+    animation-duration: 3s;
 }
 
 #blood-drip-overlay-2.dripping {
-    animation-duration: 2.8s; /* Slightly faster */
+    animation-duration: 2.8s;
+}
+
+/* --- NEW: Blood Shrink Animations --- */
+
+/* Shrinks the layer towards the right edge */
+@keyframes shrink-right {
+    0% { width: 100%; }
+    100% { width: 0%; }
+}
+
+/* Shrinks the layer towards the left edge */
+@keyframes shrink-left {
+    0% { width: 100%; }
+    100% { width: 0%; }
+}
+
+/* Classes to apply the shrink animations */
+#blood-drip-overlay.shrinking-right {
+    transform-origin: right center; /* Keep right edge fixed */
+    animation-name: shrink-right;
+    animation-timing-function: linear; /* Match wiper speed */
+    animation-fill-mode: forwards; /* Stay shrunk */
+    /* Duration will be set by JS to match half the wipe time */
+}
+
+#blood-drip-overlay-2.shrinking-left {
+    transform-origin: left center; /* Keep left edge fixed */
+    animation-name: shrink-left;
+    animation-timing-function: linear; /* Match wiper speed */
+    animation-fill-mode: forwards; /* Stay shrunk */
+    /* Duration will be set by JS to match half the wipe time */
 }

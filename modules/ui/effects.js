@@ -2,16 +2,18 @@ import * as ParticleSystem from './particle_system.js';
 
 const wiperArm = document.getElementById('wiper-arm');
 const bloodDripOverlay = document.getElementById('blood-drip-overlay');
-const bloodDripOverlay2 = document.getElementById('blood-drip-overlay-2'); 
-const WIPE_ANIMATION_DURATION_MS = 1500; 
-const BLOOD_DRIP_DURATION_MS = 3000; 
-const BLOOD_DRIP_DELAY_MS = BLOOD_DRIP_DURATION_MS * 0.3; 
+const bloodDripOverlay2 = document.getElementById('blood-drip-overlay-2');
+const WIPE_ANIMATION_DURATION_MS = 1500;
+const BLOOD_DRIP_DURATION_MS = 3000;
+const BLOOD_DRIP_DELAY_MS = BLOOD_DRIP_DURATION_MS * 0.3;
+const WIPE_HALF_DURATION_S = (WIPE_ANIMATION_DURATION_MS / 2) / 1000; // Duration for shrinking animations in seconds
 
-let wipeTimeoutId = null; 
-let wipePhase1TimeoutId = null; 
-let dripTimeoutId = null; 
-let wipeCompleteListener = null; 
-let wipeCallbackCalled = false; 
+let wipeTimeoutId = null;
+let dripTimeoutId = null;
+let wipeCompleteListener = null; // For animationend
+let wipeIterationListener = null; // For animationiteration
+let wipeCallbackCalled = false;
+let onWipeCompleteCallback = null;
 
 export function init() {
     ParticleSystem.init();
@@ -19,163 +21,212 @@ export function init() {
     if (!bloodDripOverlay) console.error("Effects: Blood drip overlay 1 element not found!");
     if (!bloodDripOverlay2) console.error("Effects: Blood drip overlay 2 element not found!");
 
-    resetWiper(); 
+    resetWiper();
 }
 
 function triggerBloodDrip() {
     if (!bloodDripOverlay || !bloodDripOverlay2) return;
-    if (dripTimeoutId) clearTimeout(dripTimeoutId); 
+    if (dripTimeoutId) clearTimeout(dripTimeoutId);
 
     console.log("Triggering blood drip effect (2 layers).");
 
+    // Reset both layers before starting drip
     [bloodDripOverlay, bloodDripOverlay2].forEach(overlay => {
-        overlay.classList.remove('dripping');
+        if (!overlay) return;
+        overlay.classList.remove('dripping', 'shrinking-right', 'shrinking-left');
+        overlay.style.animation = 'none'; // Clear any inline animation styles
+        overlay.style.width = '100%'; // Ensure full width
         overlay.style.height = '0%';
         overlay.style.opacity = '0';
     });
 
+    // Force reflow to apply reset styles before adding new animation class
     void bloodDripOverlay.offsetWidth;
 
-    bloodDripOverlay.classList.add('dripping');
+    // Start first layer drip
+    if (bloodDripOverlay) {
+        bloodDripOverlay.style.animation = ''; // Clear just in case
+        bloodDripOverlay.classList.add('dripping');
+    }
 
+    // Start second layer drip after delay
     dripTimeoutId = setTimeout(() => {
-        console.log("Starting second blood drip layer.");
-        bloodDripOverlay2.classList.add('dripping');
-        dripTimeoutId = null; 
+        if (bloodDripOverlay2) {
+            bloodDripOverlay2.style.animation = ''; // Clear just in case
+            bloodDripOverlay2.classList.add('dripping');
+        }
+        dripTimeoutId = null;
     }, BLOOD_DRIP_DELAY_MS);
 }
 
-function hideBloodOverlay(overlay) {
-    if (!overlay) return;
-    overlay.classList.remove('dripping'); 
-    overlay.style.opacity = '0';
-    overlay.style.height = '0%'; 
+function cleanUpWipeListeners() {
+    if (wiperArm) {
+        if (wipeCompleteListener) {
+            wiperArm.removeEventListener('animationend', wipeCompleteListener);
+        }
+        if (wipeIterationListener) {
+            wiperArm.removeEventListener('animationiteration', wipeIterationListener);
+        }
+    }
+    wipeCompleteListener = null;
+    wipeIterationListener = null;
 }
 
-function finalizeWipe(onComplete) {
+function finalizeWipe() {
+    // This function is called ONLY when the wipe sequence *completes* (or times out)
     if (wipeCallbackCalled) return;
     wipeCallbackCalled = true;
 
     console.log("Effects: Finalizing wipe animation state.");
 
     if (wipeTimeoutId) clearTimeout(wipeTimeoutId);
-    if (wipePhase1TimeoutId) clearTimeout(wipePhase1TimeoutId);
-    if (dripTimeoutId) clearTimeout(dripTimeoutId); 
+    if (dripTimeoutId) clearTimeout(dripTimeoutId);
     wipeTimeoutId = null;
-    wipePhase1TimeoutId = null;
     dripTimeoutId = null;
 
+    cleanUpWipeListeners();
 
-    if (wiperArm && wipeCompleteListener) {
-        wiperArm.removeEventListener('animationend', wipeCompleteListener);
-    }
-    wipeCompleteListener = null;
-
-    hideBloodOverlay(bloodDripOverlay);
-    hideBloodOverlay(bloodDripOverlay2);
-    requestAnimationFrame(() => {
-        if (bloodDripOverlay) bloodDripOverlay.style.height = '0%';
-        if (bloodDripOverlay2) bloodDripOverlay2.style.height = '0%';
+    // Clean up blood overlay states explicitly
+    [bloodDripOverlay, bloodDripOverlay2].forEach(overlay => {
+        if (!overlay) return;
+        overlay.classList.remove('dripping', 'shrinking-right', 'shrinking-left');
+        overlay.style.animation = ''; // Remove animations
+        // Reset to full width, but keep hidden until next drip
+        overlay.style.width = '100%';
+        overlay.style.height = '0%';
+        overlay.style.opacity = '0';
     });
 
     if (wiperArm) {
-         wiperArm.classList.remove('wiping'); 
-         resetWiperStateTransform(); 
+        wiperArm.classList.remove('wiping');
+        wiperArm.style.animation = ''; // Remove animation
+        resetWiperStateTransform(); // Ensure it's visually at the start
     }
 
-    if (onComplete) {
+    // Call the original completion callback
+    if (onWipeCompleteCallback) {
         console.log("Effects: Calling onComplete callback.");
-        onComplete();
+        onWipeCompleteCallback();
     } else {
         console.warn("Effects: Wipe finalized but no onComplete callback provided.");
     }
+    onWipeCompleteCallback = null; // Clear callback after use
 }
 
 export function triggerWipe(onComplete) {
-    if (!wiperArm) {
-         if (onComplete) onComplete(); 
+    if (!wiperArm || !bloodDripOverlay || !bloodDripOverlay2) {
+        console.warn("Effects: Cannot trigger wipe, essential elements missing.");
+        if (onComplete) onComplete();
         return;
     }
 
-    console.log("Effects: Triggering wipe animation (2-phase blood removal).");
-    resetWiperState(); 
+    console.log("Effects: Triggering wipe animation with blood shrinking.");
+    resetWiperState(); // Clean up previous state and listeners
+    onWipeCompleteCallback = onComplete; // Store the callback
 
-    wipeCallbackCalled = false; 
-
-    wiperArm.classList.add('wiping');
-
-    wipePhase1TimeoutId = setTimeout(() => {
-        console.log("Effects: Wipe Phase 1 - Hiding blood layer 1.");
-        hideBloodOverlay(bloodDripOverlay); 
-        wipePhase1TimeoutId = null; 
-    }, (WIPE_ANIMATION_DURATION_MS / 2) + 50); 
-
+    // --- Add Listeners ---
     wipeCompleteListener = (event) => {
         if (event.target === wiperArm && event.animationName === 'wipe') {
-            console.log("Effects: Wiper 'animationend' event fired for 'wipe'. Hiding layer 2 and finalizing.");
-            hideBloodOverlay(bloodDripOverlay2);
-            finalizeWipe(onComplete);
+            console.log("Effects: Wiper 'animationend' event fired. Finalizing.");
+            finalizeWipe();
         }
     };
 
-    wiperArm.addEventListener('animationend', wipeCompleteListener);
+    wipeIterationListener = (event) => {
+        // Note: 'animationiteration' fires *between* iterations. For a single 'forwards' animation, it won't fire.
+        // We need to rely on timing or split the animation. Let's use a timeout instead for the midpoint.
+        // We'll trigger the second shrink via timeout started simultaneously with the main wipe.
+        console.log("Effects: Wiper 'animationiteration' (should not happen for forwards anim)");
+    };
 
+    wiperArm.addEventListener('animationend', wipeCompleteListener);
+    // wiperArm.addEventListener('animationiteration', wipeIterationListener); // Not needed for 'forwards'
+
+    // --- Start Animations ---
+    wipeCallbackCalled = false;
+
+    // 1. Start wiper animation
+    wiperArm.style.animation = ''; // Clear previous just in case
+    void wiperArm.offsetWidth; // Reflow
+    wiperArm.classList.add('wiping');
+
+    // 2. Start shrinking first blood layer (left-to-right)
+    bloodDripOverlay.classList.remove('shrinking-left'); // Clean up just in case
+    bloodDripOverlay.style.animation = ''; // Clear previous
+    void bloodDripOverlay.offsetWidth; // Reflow
+    bloodDripOverlay.style.animationDuration = `${WIPE_HALF_DURATION_S}s`;
+    bloodDripOverlay.classList.add('shrinking-right');
+    console.log(`Effects: Started shrinking layer 1 (right) for ${WIPE_HALF_DURATION_S}s`);
+
+    // 3. Set timeout to start shrinking second blood layer at midpoint
+    // Use a timeout slightly *before* the exact midpoint to ensure overlap isn't weird
+    const shrinkLayer2Delay = (WIPE_ANIMATION_DURATION_MS / 2) - 50; // Start slightly before midpoint
     wipeTimeoutId = setTimeout(() => {
-        console.warn("Effects: Wipe animation fallback timeout triggered. Hiding layer 2 and finalizing.");
-        hideBloodOverlay(bloodDripOverlay2);
-        finalizeWipe(onComplete);
-    }, WIPE_ANIMATION_DURATION_MS + 200);
+        console.log("Effects: Midpoint timeout. Starting shrink layer 2 (left).");
+        bloodDripOverlay2.classList.remove('shrinking-right'); // Clean up
+        bloodDripOverlay2.style.animation = ''; // Clear previous
+        void bloodDripOverlay2.offsetWidth; // Reflow
+        bloodDripOverlay2.style.animationDuration = `${WIPE_HALF_DURATION_S}s`;
+        bloodDripOverlay2.classList.add('shrinking-left');
+        console.log(`Effects: Started shrinking layer 2 (left) for ${WIPE_HALF_DURATION_S}s`);
+        wipeTimeoutId = null; // Clear this specific timeout ID
+
+        // Set the main fallback timeout now that the second phase has started
+        wipeTimeoutId = setTimeout(() => {
+            console.warn("Effects: Wipe animation fallback timeout triggered. Finalizing.");
+            finalizeWipe();
+        }, WIPE_ANIMATION_DURATION_MS / 2 + 200); // Timeout after the second half + buffer
+
+    }, shrinkLayer2Delay);
+
 }
 
 function resetWiperStateTransform() {
     if (wiperArm) {
+        // Ensure the wiper is visually back at the start position
         wiperArm.style.transform = 'translateX(0%)';
-        void wiperArm.offsetWidth; 
+        // Force reflow to apply style immediately
+        void wiperArm.offsetWidth;
     }
 }
 
 function resetWiperState() {
+    // Clears timeouts, listeners, classes, and resets visual state BEFORE starting a new wipe
     if (wipeTimeoutId) clearTimeout(wipeTimeoutId);
-    if (wipePhase1TimeoutId) clearTimeout(wipePhase1TimeoutId);
-    if (dripTimeoutId) clearTimeout(dripTimeoutId);
     wipeTimeoutId = null;
-    wipePhase1TimeoutId = null;
-    dripTimeoutId = null;
 
-    if (wiperArm && wipeCompleteListener) {
-        wiperArm.removeEventListener('animationend', wipeCompleteListener);
-    }
-    wipeCompleteListener = null;
+    cleanUpWipeListeners(); // Remove listeners
+
     if (wiperArm) {
         wiperArm.classList.remove('wiping');
-        wiperArm.style.animation = ''; 
-        resetWiperStateTransform(); 
+        wiperArm.style.animation = ''; // Remove animation properties
+        resetWiperStateTransform(); // Ensure it's visually at the start
     }
-    wipeCallbackCalled = false; 
+
+    // Reset blood layers completely - remove animations and reset styles
+    [bloodDripOverlay, bloodDripOverlay2].forEach(overlay => {
+        if (!overlay) return;
+        overlay.classList.remove('dripping', 'shrinking-right', 'shrinking-left');
+        overlay.style.animation = '';
+        overlay.style.width = '100%'; // Reset width
+        overlay.style.height = '0%'; // Keep hidden until drip
+        overlay.style.opacity = '0'; // Keep hidden until drip
+        overlay.style.transformOrigin = ''; // Reset transform origin
+    });
+
+    wipeCallbackCalled = false; // Reset flag for next wipe
+    onWipeCompleteCallback = null; // Clear any pending callback
 }
 
 export function resetWiper() {
-    console.log("Effects: resetWiper called.");
-    resetWiperState(); 
-
-    hideBloodOverlay(bloodDripOverlay);
-    hideBloodOverlay(bloodDripOverlay2);
-    requestAnimationFrame(() => {
-        if (bloodDripOverlay) {
-             bloodDripOverlay.style.height = '0%';
-             bloodDripOverlay.style.opacity = '0';
-        }
-        if (bloodDripOverlay2) {
-             bloodDripOverlay2.style.height = '0%';
-             bloodDripOverlay2.style.opacity = '0';
-        }
-    });
-
-    ParticleSystem.reset(); 
+    // Public reset function, called between rounds or on init
+    console.log("Effects: resetWiper called (public).");
+    resetWiperState(); // Perform all state clearing and visual resets
+    ParticleSystem.reset(); // Reset particles
 }
 
 export function triggerExplosionEffect() {
     console.log("Effects: Triggering explosion effect (blood + particles).");
-    triggerBloodDrip(); 
+    triggerBloodDrip();
     ParticleSystem.triggerExplosion();
 }

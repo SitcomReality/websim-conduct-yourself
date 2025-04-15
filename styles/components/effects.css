@@ -9,12 +9,6 @@
 }
 
 /* Specific states for windshield positioning based on trolley.png layout */
-/* These values correspond to the clear window areas in trolley.png */
-/* Assumes game container is 1000px wide, 700px tall */
-/* Assumes window views are 430px wide, 420px tall, top 70px */
-/* Assumes left window starts at 50px, right window starts at 520px */
-/* Adjust these precisely based on visual inspection of trolley.png */
-
 .windshield-state-a {
     left: 92px;
     right: 515px;
@@ -51,14 +45,16 @@
 #blood-drip-overlay-2 {
     position: absolute;
     top: 0;
-    left: 0;
-    width: 100%;
+    left: 0; /* Default left position */
+    width: 100%; /* Default width */
     height: 0%; /* Start hidden */
     opacity: 0; /* Start fully transparent */
     background: linear-gradient(to bottom, rgb(180, 0, 0), rgb(150, 0, 0));
     pointer-events: none;
-    overflow: hidden; /* Ensure content clipped */
+    /* Removed overflow: hidden here to ensure shrinking works */
     /* Animation will be applied via class */
+    /* Ensure base state has no animation */
+    animation: none;
 }
 
 #blood-drip-overlay {
@@ -82,6 +78,8 @@
     transform: translateX(0%); /* Initial position/transform state */
     z-index: 13; /* Above particles and blood */
     pointer-events: none;
+    /* Ensure base state has no animation */
+    animation: none;
 }
 
 /* Hide the inner wiper blade element as the arm is now the blade */
