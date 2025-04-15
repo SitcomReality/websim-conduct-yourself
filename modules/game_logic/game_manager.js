@@ -8,7 +8,7 @@ import * as ScenarioGenerator from './scenario_generator.js';
 import * as PhilosophyEngine from './philosophy_engine.js';
 import * as ViewManager from '../ui/view_manager.js';
 import * as WindowManager from '../ui/window_manager.js';
-
+import * as Effects from '../ui/effects.js';
 
 // --- Game State Variables ---
 let currentScenario = null;
@@ -71,18 +71,29 @@ function endRound() {
         ViewManager.showQuizOverScreen(PlayerState.getScores());
     } else {
         // Trigger visual effects for the end of the round (Infinite mode or Quiz mode not finished)
-        // Pass autoPlow setting to ViewManager to handle whether button is shown or wipe starts automatically
         console.log("GameManager: Triggering end round effects...");
-        ViewManager.triggerEndRoundEffects(
-            () => { // This is the onProceedCallback
-                // This callback runs *after* the wipe animation completes (either via button or auto-plow)
-                console.log("GameManager: End round effects complete callback received (after wipe).");
-                console.log("GameManager: Starting next round generation and setup...");
-                // ViewManager.resetView(); // Reset is handled before preparing the round
-                startRound(); // Generate and start the next round
-            },
-            autoPlowEnabled // Pass the setting
-        );
+        // Define the callback for when the wipe completes
+        const proceedCallback = () => {
+            console.log("GameManager: End round effects complete callback received (after wipe).");
+            console.log("GameManager: Starting next round generation and setup...");
+            startRound(); // Generate and start the next round
+        };
+
+        if (autoPlowEnabled) {
+            // If auto-plow is on, trigger the explosion and then immediately trigger the wipe with the callback
+            console.log("GameManager: Auto-Plow enabled, triggering wipe automatically after explosion.");
+            ViewManager.triggerEndRoundEffects(null); // Trigger explosion/blood only
+            // Wait for the blood effect duration before triggering the wipe
+            setTimeout(() => {
+                 if (!gameInProgress) { // Check if game ended while waiting
+                    Effects.triggerWipe(proceedCallback);
+                 }
+            }, 3000); // Wait for blood animation
+        } else {
+            // If auto-plow is off, trigger explosion and pass the callback to ViewManager
+            // The 'Next Round' button will eventually call `proceedToNextRound`, which triggers the wipe with the callback.
+            ViewManager.triggerEndRoundEffects(proceedCallback);
+        }
     }
 }
 
@@ -124,7 +135,8 @@ function startRoundWithScenario(scenario) {
 
     // Start the countdown timer with the calculated duration
     roundStartTime = Date.now();
-    Dashboard.startTimer(currentRoundDuration, handleTimeout, handleTimerTick); // Use currentRoundDuration
+    // **Pass the function to check game progress state**
+    Dashboard.startTimer(currentRoundDuration, handleTimeout, handleTimerTick, () => gameInProgress);
 
     // Keanu Bullock Mode: Automatically "Step On It" if enabled
     if (keanuBullockEnabled) {

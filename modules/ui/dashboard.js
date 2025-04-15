@@ -38,6 +38,13 @@ function countdown() {
     }
 }
 
+/**
+ * Starts the timer.
+ * @param {number} duration - The timer duration in seconds.
+ * @param {Function} onTimeout - Callback when the timer runs out.
+ * @param {Function} onTick - Callback on each timer tick.
+ * @param {Function} checkGameProgress - Function that returns true if the game is currently in progress.
+ */
 export function startTimer(duration, onTimeout, onTick, checkGameProgress) {
     stopTimer(); // Clear any existing timer remnants
     isTimerPaused = false;
@@ -73,7 +80,8 @@ export function stopTimer() {
     timerInterval = null;
     isTimerPaused = false;
     tickCallback = null;
-    gameInProgressRef = () => false; // Reset game progress checker
+    // Reset game progress checker to the default safe function
+    gameInProgressRef = () => false;
 
     // Reset timer display state via TimerDisplay module
     TimerDisplay.reset(0); // Show 0 when stopped explicitly
@@ -161,8 +169,12 @@ export function updateScoreDisplay(scores) {
  */
 function performStepOnIt() {
      // Check if the game is actually in progress using the reference function
-    if (!gameInProgressRef() || !timerInterval || timeLeft <= 1) {
+     // Also verify that gameInProgressRef is actually a function before calling it
+    if (typeof gameInProgressRef !== 'function' || !gameInProgressRef() || !timerInterval || timeLeft <= 1) {
         console.log("Step on it: ignored (game not in progress, timer not running, or less than 1s remaining).");
+        if (typeof gameInProgressRef !== 'function') {
+            console.error("Step on it: gameInProgressRef is not a function!");
+        }
         return;
     }
 
@@ -224,4 +236,5 @@ export function init(onSwitch) {
          console.error("Scores container not found during dashboard initialization!");
      }
     TimerDisplay.reset(config.TIMER_DURATION); // Ensure initial display is set via new module
+    gameInProgressRef = () => false; // Ensure it's reset to a safe default function on init
 }

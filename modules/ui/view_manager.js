@@ -114,7 +114,7 @@ export function switchTrackView(newActiveTrack, timeLeft, totalDuration) {
 /**
  * Triggers the visual effects for the end of a round (explosion and blood).
  * Waits for blood animation before showing the 'Next Round' button.
- * @param {Function} onProceedCallback - Function to call when the 'Next Round' button is clicked and the wipe finishes.
+ * @param {Function | null} onProceedCallback - Function to call when the 'Next Round' button is clicked OR if auto-plow is enabled. Can be null if handled elsewhere.
  */
 export function triggerEndRoundEffects(onProceedCallback) {
     console.log("ViewManager: Triggering end round effects.");
@@ -122,7 +122,7 @@ export function triggerEndRoundEffects(onProceedCallback) {
         nextRoundButton.classList.add('hidden'); // Ensure hidden at start
         nextRoundButton.disabled = true;
     }
-    storedNextRoundCallback = onProceedCallback; // Store the callback for later
+    storedNextRoundCallback = onProceedCallback; // Store the callback for later (used by button press)
 
     // Trigger particle explosion AND blood drip
     Effects.triggerExplosionEffect();
@@ -135,27 +135,33 @@ export function triggerEndRoundEffects(onProceedCallback) {
     setTimeout(() => {
         console.log("ViewManager: Blood animation duration complete (3s elapsed).");
         bloodAnimationComplete = true;
-        checkEnableNextRoundButton(); // Check if button can be enabled now
+        // If auto-plow is NOT enabled, check if we can show the button now
+        if (!document.getElementById('toggle-auto-plow-checkbox')?.checked) {
+            checkEnableNextRoundButton(); // Check if button can be enabled now
+        }
     }, 3000); // 3 seconds for blood drip
 
     // --- Check and Enable Next Round Button ---
     // Function to check if all conditions are met to show/enable the button
     function checkEnableNextRoundButton() {
         console.log(`ViewManager: checkEnableNextRoundButton called. Condition: bloodAnim=${bloodAnimationComplete}`);
-        // Check condition: blood animation finished
+        // Check condition: blood animation finished AND button exists
         if (bloodAnimationComplete && nextRoundButton) {
-            console.log("ViewManager: All conditions met, enabling Next Round button.");
+            console.log("ViewManager: Enabling Next Round button.");
             nextRoundButton.classList.remove('hidden');
             nextRoundButton.disabled = false;
-            // DO NOT trigger wipe here. Wait for button click.
         } else {
              // Log why button isn't enabling yet (for debugging)
-             if(!nextRoundButton) console.warn("Next Round button not found in checkEnableNextRoundButton");
+             if (!bloodAnimationComplete) console.log("ViewManager: Next Round button not enabled yet (blood effect ongoing).");
+             if (!nextRoundButton) console.warn("Next Round button not found in checkEnableNextRoundButton");
         }
     }
 
-    // Call checkEnableNextRoundButton immediately in case blood animation is somehow already complete (unlikely)
-    checkEnableNextRoundButton();
+    // Call checkEnableNextRoundButton immediately ONLY IF auto-plow is OFF
+    // If auto-plow is on, the button never gets enabled.
+    if (!document.getElementById('toggle-auto-plow-checkbox')?.checked) {
+        checkEnableNextRoundButton();
+    }
 }
 
 /**
@@ -199,7 +205,6 @@ export function resetView() {
     if (quizOverScreen) quizOverScreen.classList.add('hidden');
     if (roundCounterDisplay) roundCounterDisplay.classList.add('hidden');
 }
-
 
 /**
  * Displays the Quiz Over screen and populates it with final scores.
