@@ -7,7 +7,7 @@ const WIPE_ANIMATION_DURATION_MS = 1500;
 const BLOOD_DRIP_DURATION_MS = 3000;
 const BLOOD_DRIP_DELAY_MS = BLOOD_DRIP_DURATION_MS * 0.3;
 const WIPE_HALF_DURATION_S = (WIPE_ANIMATION_DURATION_MS / 2) / 1000; // Duration for shrinking animations in seconds
-const SECOND_SHRINK_DELAY_MS = 20; // User requested delay for the second shrink to start
+const SECOND_SHRINK_DELAY_MS = 8; // User requested delay for the second shrink to start
 
 let wipeTimeoutId = null;
 let dripTimeoutId = null;
