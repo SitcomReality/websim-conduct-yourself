@@ -20,6 +20,8 @@ let shouldGenerateImages = true; // Flag from initial settings
 let gameMode = 'infinite'; // Current game mode ('infinite' or 'quiz')
 let roundNumber = 0; // Counter for current round number
 let currentRoundDuration = config.INFINITE_TIMER_DURATION; // Duration for the *current* round
+let autoPlowEnabled = false; // Added setting
+let keanuBullockEnabled = false; // Added setting
 
 // --- Core Game Functions ---
 
@@ -69,16 +71,18 @@ function endRound() {
         ViewManager.showQuizOverScreen(PlayerState.getScores());
     } else {
         // Trigger visual effects for the end of the round (Infinite mode or Quiz mode not finished)
-        // The callback now defines what happens AFTER the wipe animation finishes,
-        // which is initiated by the player clicking "Next Round".
-        console.log("GameManager: Triggering end round effects (will wait for player action)...");
-        ViewManager.triggerEndRoundEffects(() => {
-            // This callback runs *after* the wipe animation (triggered by proceedToNextRound) completes
-            console.log("GameManager: End round effects complete callback received (after wipe).");
-            console.log("GameManager: Starting next round generation and setup...");
-            // ViewManager.resetView(); // Reset is handled before preparing the round
-            startRound(); // Generate and start the next round
-        });
+        // Pass autoPlow setting to ViewManager to handle whether button is shown or wipe starts automatically
+        console.log("GameManager: Triggering end round effects...");
+        ViewManager.triggerEndRoundEffects(
+            () => { // This is the onProceedCallback
+                // This callback runs *after* the wipe animation completes (either via button or auto-plow)
+                console.log("GameManager: End round effects complete callback received (after wipe).");
+                console.log("GameManager: Starting next round generation and setup...");
+                // ViewManager.resetView(); // Reset is handled before preparing the round
+                startRound(); // Generate and start the next round
+            },
+            autoPlowEnabled // Pass the setting
+        );
     }
 }
 
@@ -121,6 +125,18 @@ function startRoundWithScenario(scenario) {
     // Start the countdown timer with the calculated duration
     roundStartTime = Date.now();
     Dashboard.startTimer(currentRoundDuration, handleTimeout, handleTimerTick); // Use currentRoundDuration
+
+    // Keanu Bullock Mode: Automatically "Step On It" if enabled
+    if (keanuBullockEnabled) {
+        // Use a small delay to ensure the timer has actually started
+        // and visual elements are ready before triggering the speed-up.
+        console.log("GameManager: Keanu Bullock mode active, triggering Step On It soon...");
+        setTimeout(() => {
+            if (gameInProgress) { // Check if still in the round
+                 Dashboard.triggerStepOnIt();
+            }
+        }, 100); // 100ms delay
+    }
 }
 
 /**
@@ -182,12 +198,16 @@ function switchActiveTrack(targetTrack) {
 /**
  * Initializes the game manager and related modules. Called once when the game starts.
  * @param {boolean} generateImages - Whether to generate images, based on user setting.
- * @param {string} mode - The game mode ('infinite' or 'quiz')
+ * @param {string} mode - The game mode ('infinite' or 'quiz').
+ * @param {boolean} autoPlow - Whether auto-plow mode is enabled.
+ * @param {boolean} keanuMode - Whether Keanu Bullock mode is enabled.
  */
-export function startGame(generateImages, mode) {
+export function startGame(generateImages, mode, autoPlow, keanuMode) {
     console.log("Game Manager: Initializing game...");
     shouldGenerateImages = generateImages; // Store the image generation preference
     gameMode = mode; // Store the game mode preference
+    autoPlowEnabled = autoPlow; // Store auto-plow preference
+    keanuBullockEnabled = keanuMode; // Store Keanu preference
     activeTrack = '?'; // Reset track state
     gameInProgress = false; // Ensure game isn't marked as in progress yet
     roundNumber = 0; // Reset round counter

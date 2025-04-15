@@ -7,6 +7,7 @@ let timeoutCallback = null;
 let tickCallback = null;
 let switchCallback = null;
 let isTimerPaused = false;
+let gameInProgressRef = () => false; // Reference to check game progress state
 
 const switchButton = document.getElementById('switch-button');
 const stepOnItButton = document.getElementById('step-on-it-button');
@@ -37,12 +38,13 @@ function countdown() {
     }
 }
 
-export function startTimer(duration, onTimeout, onTick) {
+export function startTimer(duration, onTimeout, onTick, checkGameProgress) {
     stopTimer(); // Clear any existing timer remnants
     isTimerPaused = false;
     timeLeft = duration;
     timeoutCallback = onTimeout;
     tickCallback = onTick;
+    gameInProgressRef = checkGameProgress; // Store the function to check game state
     if (switchButton) {
         switchButton.disabled = false;
     } else {
@@ -71,6 +73,7 @@ export function stopTimer() {
     timerInterval = null;
     isTimerPaused = false;
     tickCallback = null;
+    gameInProgressRef = () => false; // Reset game progress checker
 
     // Reset timer display state via TimerDisplay module
     TimerDisplay.reset(0); // Show 0 when stopped explicitly
@@ -153,9 +156,13 @@ export function updateScoreDisplay(scores) {
     }
 }
 
-function handleStepOnIt() {
-    if (!timerInterval || timeLeft <= 1) {
-        console.log("Step on it: ignored (timer not running or less than 1s remaining).");
+/**
+ * Logic for the "Step On It" button action. Reduces timer to 1 second.
+ */
+function performStepOnIt() {
+     // Check if the game is actually in progress using the reference function
+    if (!gameInProgressRef() || !timerInterval || timeLeft <= 1) {
+        console.log("Step on it: ignored (game not in progress, timer not running, or less than 1s remaining).");
         return;
     }
 
@@ -168,8 +175,19 @@ function handleStepOnIt() {
     }
 
     if (stepOnItButton) {
-        stepOnItButton.disabled = true;
+        stepOnItButton.disabled = true; // Disable button after use
     }
+}
+
+// Internal handler for the button click
+function handleStepOnItClick() {
+    performStepOnIt();
+}
+
+// Exported function for programmatic triggering (e.g., Keanu Mode)
+export function triggerStepOnIt() {
+    console.log("Dashboard: Programmatically triggering Step On It.");
+    performStepOnIt();
 }
 
 export function init(onSwitch) {
@@ -193,7 +211,7 @@ export function init(onSwitch) {
     }
 
     if (stepOnItButton) {
-        stepOnItButton.addEventListener('click', handleStepOnIt);
+        stepOnItButton.addEventListener('click', handleStepOnItClick);
         stepOnItButton.disabled = true;
         console.log("Dashboard initialized, step on it button initially disabled.");
     } else {
