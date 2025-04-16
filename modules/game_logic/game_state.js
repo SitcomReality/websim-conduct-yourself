@@ -8,7 +8,7 @@ let activeTrack = '?';
 let roundStartTrack = '?';
 let gameInProgress = false;
 let roundStartTime = 0;
-let shouldGenerateImages = true;
+let shouldGenerateImages;
 let gameMode = 'infinite';
 let roundNumber = 0;
 let currentRoundDuration = config.INFINITE_TIMER_DURATION;
@@ -55,12 +55,7 @@ export function setActiveTrack(track) { activeTrack = track; }
 export function setRoundStartTrack(track) { roundStartTrack = track; }
 export function setGameInProgress(status) { gameInProgress = status; }
 export function setRoundStartTime(time) { roundStartTime = time; }
-// Settings are usually set at init, but setters could be added if needed
-// export function setShouldGenerateImages(status) { shouldGenerateImages = status; }
-// export function setGameMode(mode) { gameMode = mode; }
 export function setCurrentRoundDuration(duration) { currentRoundDuration = duration; }
-// export function setAutoPlowEnabled(status) { autoPlowEnabled = status; }
-// export function setKeanuBullockEnabled(status) { keanuBullockEnabled = status; }
 export function setIsPreparingNextRound(status) { isPreparingNextRound = status; }
 
 // --- Modifiers ---
