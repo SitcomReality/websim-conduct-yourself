@@ -4,6 +4,7 @@
     display: flex;
     /* flex-wrap: wrap; <-- Removed wrapping */
     justify-content: center; /* Center scores */
+    font-family: 'Limelight', cursive; /* Apply Limelight */
     font-size: 0.75rem; /* Smaller font */
     color: #aaa;
     min-height: 1em; /* Ensure container has some height even when empty */
@@ -17,7 +18,8 @@
 
 /* Style the actual score value span within the item */
 .score-item span {
-    font-weight: bold;
+    font-family: 'Limelight', cursive; /* Ensure span uses the font */
+    font-weight: normal; /* Adjust weight if needed */
     color: #ddd; /* Slightly brighter than the label */
     min-width: 20px; /* Ensure some space for score */
     display: inline-block; /* Allow min-width */

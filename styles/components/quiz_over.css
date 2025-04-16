@@ -18,13 +18,16 @@
 }
 
 #quiz-over-screen h2 {
+    font-family: 'Rye', serif; /* Use Rye */
     font-size: 2.5rem;
     margin-bottom: 15px;
     color: #ffcc00; /* Gold color */
     text-shadow: 1px 1px 3px rgba(0,0,0,0.7);
+    font-weight: normal; /* Adjust weight */
 }
 
 #quiz-over-screen p {
+    font-family: 'Limelight', cursive; /* Use Limelight */
     font-size: 1.1rem;
     margin-bottom: 30px;
     color: #ccc;
@@ -45,6 +48,7 @@
 
 /* Re-use score item styling from scores.css but maybe adjust */
 #final-scores-container .score-item {
+    font-family: 'Limelight', cursive; /* Use Limelight */
     font-size: 1rem; /* Slightly larger for final screen */
     color: #ddd;
     white-space: nowrap;
@@ -54,7 +58,8 @@
 }
 
 #final-scores-container .score-item span {
-    font-weight: bold;
+    font-family: 'Limelight', cursive; /* Use Limelight */
+    font-weight: normal; /* Adjust weight */
     color: #ffdd57; /* Brighter gold for score value */
     min-width: 30px;
     display: inline-block;
@@ -63,9 +68,10 @@
 }
 
 #return-to-menu-button {
+    font-family: 'Limelight', cursive; /* Use Limelight */
     padding: 12px 35px;
     font-size: 1.3rem;
-    font-weight: bold;
+    font-weight: normal; /* Adjust weight */
     cursor: pointer;
     background-color: #007bff; /* Blue */
     color: white;

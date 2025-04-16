@@ -1,6 +1,7 @@
 /* styles/base.css */
 body {
-    font-family: Arial, sans-serif;
+    /* Apply Limelight as the base font */
+    font-family: 'Limelight', cursive;
     display: flex;
     /* Modified to allow stacking of game and pause button */
     flex-direction: column;
@@ -16,13 +17,59 @@ body {
     color: #eee;
 }
 
-h1 { /* Base h1 styling, maybe override in components */
-    font-size: 1.3rem; /* Adjusted size */
+h1, h2, h3, h4, h5, h6, legend { /* Apply Rye to all heading levels and legends */
+    font-family: 'Rye', serif;
     color: #eee;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
     margin: 0;
     text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+}
+
+/* Specific H1 styling (adjust size if needed) */
+h1 {
+    font-size: 1.3rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+/* Base paragraph styling */
+p {
+   font-family: 'Limelight', cursive; /* Ensure paragraphs also use Limelight */
+}
+
+/* Ensure buttons and other elements inherit or explicitly use Limelight */
+button, label, span, div {
+     font-family: 'Limelight', cursive;
+}
+
+/* Style for the next stop sign text explicitly */
+.next-stop-text {
+   font-family: 'Limelight', cursive !important; /* Override if needed, adjust size */
+   font-size: 22px; /* Slightly smaller for Limelight */
+   font-weight: normal; /* Limelight is bold-ish already */
+   color: #ff8c00;
+   text-shadow: 0 0 3px #ff8c00, 0 0 5px #ffcc00;
+   text-transform: uppercase;
+   letter-spacing: 1px; /* Adjust spacing */
+}
+
+/* Timer needs specific font */
+#timer {
+    font-family: 'Rye', serif; /* Use Rye for timer */
+    font-size: 1.8rem;
+    font-weight: normal; /* Rye is typically bold enough */
+    color: #ff4d4d;
+    background-color: #000;
+    border-radius: 5px;
+    border: 1px solid #555;
+    transition: color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+    z-index: 13;
+    position: absolute;
+    top: 488px;
+    left: 46%;
+    right: 46%;
+    transform: matrix3d(1, 0, 0, 0, 0, 1, 0, -0.005, 0, 0, 1, 0, 0, 0, 0, 1);
+    text-align: center;
+    padding: 6px 10px 3px;
 }
 
 /* Other global resets or base styles could go here */
@@ -94,4 +141,23 @@ h1 { /* Base h1 styling, maybe override in components */
 
 #next-round-button.hidden {
     display: none;
+}
+
+/* Ensure quiz over text uses Limelight */
+#quiz-over-screen p {
+    font-family: 'Limelight', cursive;
+    font-size: 1.1rem;
+    margin-bottom: 30px;
+    color: #ccc;
+}
+
+/* Ensure quiz over scores use Limelight */
+#final-scores-container .score-item {
+     font-family: 'Limelight', cursive;
+     font-size: 1rem;
+     color: #ddd;
+     white-space: nowrap;
+     background-color: rgba(0,0,0,0.2);
+     padding: 5px 10px;
+     border-radius: 4px;
 }

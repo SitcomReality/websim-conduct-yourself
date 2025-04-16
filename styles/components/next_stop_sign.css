@@ -18,7 +18,7 @@
                 width 0.3s ease-in-out,
                 transform 0.3s ease-in-out; /* Added transform transition */
     transform-origin: center center; /* Restore transform origin for skew */
-  box-shadow: 0px 3px 7px 1px black;
+    box-shadow: 0px 3px 7px 1px black;
 }
 
 /* Default positions */
@@ -67,14 +67,8 @@
 }
 
 .next-stop-text {
+    /* Font style set in base.css now */
     display: inline-block; /* Allows transform and prevents wrapping */
-    font-family: 'Courier New', Courier, monospace; /* Monospaced font */
-    font-size: 24px; /* Adjust size as needed */
-    font-weight: bold;
-    color: #ff8c00; /* Amber/Orange color */
-    text-shadow: 0 0 3px #ff8c00, 0 0 5px #ffcc00; /* Glow effect */
-    text-transform: uppercase;
-    letter-spacing: 2px; /* Space out letters */
     white-space: nowrap; /* Ensure text stays on one line */
     /* Animation will be applied via JS */
     padding-left: 100%; /* Start text off-screen to the right */

@@ -17,12 +17,15 @@
 }
 
 #splash-screen h1 {
+    font-family: 'Rye', serif; /* Explicitly set for splash */
     font-size: 3rem;
     margin-bottom: 20px;
     text-shadow: 2px 2px 4px rgba(255,0,0,0.5);
+    font-weight: normal; /* Rye doesn't usually need bold */
 }
 
 #splash-screen p {
+    font-family: 'Limelight', cursive; /* Explicitly set for splash */
     font-size: 1.2rem;
     margin-bottom: 30px; /* Adjusted margin */
     max-width: 600px;
@@ -51,12 +54,14 @@
 }
 
 #splash-screen .settings .mode-selection legend {
-    font-weight: bold;
+    font-family: 'Rye', serif; /* Use Rye for legend */
+    font-weight: normal; /* Adjust weight if needed */
     margin-right: 10px; /* Space after legend */
      padding: 0; /* Remove default padding */
 }
 
 #splash-screen .settings label {
+    font-family: 'Limelight', cursive; /* Use Limelight for labels */
     font-size: 1.1rem;
     cursor: pointer;
     display: flex;
@@ -72,9 +77,10 @@
 
 
 #start-game-button {
+    font-family: 'Limelight', cursive; /* Use Limelight for button */
     padding: 15px 40px;
     font-size: 1.5rem;
-    font-weight: bold;
+    font-weight: normal; /* Adjust weight if needed */
     cursor: pointer;
     background-color: #e60000; /* Bright red */
     color: white;
