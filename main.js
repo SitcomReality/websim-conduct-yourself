@@ -2,11 +2,12 @@
 import * as RoundManager from 'round_manager'; // Updated import from game_manager
 import * as ViewManager from 'view_manager';
 import * as Dashboard from 'dashboard'; // Keep dashboard import for pause/resume logic
+import * as QuizOverView from 'quiz_over_view'; // Added import
 
 // --- Global Variables ---
 const splashScreen = document.getElementById('splash-screen');
 const gameContainer = document.getElementById('game-container');
-const quizOverScreen = document.getElementById('quiz-over-screen');
+// const quizOverScreen = document.getElementById('quiz-over-screen'); // Managed by QuizOverView
 const startGameButton = document.getElementById('start-game-button');
 const toggleImagesCheckbox = document.getElementById('toggle-images-checkbox');
 const toggleAutoPlowCheckbox = document.getElementById('toggle-auto-plow-checkbox');
@@ -22,12 +23,13 @@ let isPaused = false; // Global pause state
 function hideAllScreens() {
      if(splashScreen) splashScreen.classList.add('hidden');
      if(gameContainer) gameContainer.classList.add('hidden');
-     if(quizOverScreen) quizOverScreen.classList.add('hidden');
+     // Call the hide function of the QuizOverView module
+     QuizOverView.hide();
      if(pauseButton) pauseButton.classList.add('hidden');
 }
 
 function showSplashScreen() {
-    hideAllScreens();
+    hideAllScreens(); // This now correctly hides the quiz over screen via QuizOverView.hide()
     if(splashScreen) splashScreen.classList.remove('hidden');
     // Reset checkboxes on return to menu
     if (toggleImagesCheckbox) toggleImagesCheckbox.checked = true;
@@ -76,6 +78,9 @@ function togglePause() {
 // --- Event Listeners ---
 
 document.addEventListener('DOMContentLoaded', () => {
+    // Initialize modules that need DOM references early
+    ViewManager.initViewManager(); // Initializes sub-modules including QuizOverView
+
     if (startGameButton) {
         startGameButton.addEventListener('click', startGame);
     } else {
@@ -98,7 +103,7 @@ document.addEventListener('DOMContentLoaded', () => {
         console.error("Next Round button not found!");
     }
 
-    // Add listener for the return to menu button
+    // Add listener for the return to menu button (remains the same, showSplashScreen handles hiding)
     if (returnToMenuButton) {
         returnToMenuButton.addEventListener('click', showSplashScreen);
     } else {

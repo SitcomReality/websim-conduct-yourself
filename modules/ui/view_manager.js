@@ -4,14 +4,16 @@ import { config } from 'config'; // Use import map key
 import * as Effects from './effects.js'; // Use relative path
 import * as TrolleyView from './trolley_view.js';
 import * as WindowManager from './window_manager.js';
-import * as NextStopSign from './next_stop_sign.js'; // Use relative path
+import * as NextStopSign from 'next_stop_sign'; // Use relative path
 import * as RoundManager from '../game_logic/round_manager.js'; // Import RoundManager to call startRoundWithScenario
+import * as QuizOverView from './quiz_over_view.js'; // Import the new Quiz Over module
 
 // --- Module State ---
 let nextRoundButton = null;
 let preparedScenarioForNextRound = null; // Stores the scenario object prepared before the button/wipe
-let quizOverScreen = null; // Reference to the quiz over screen
-let finalScoresContainer = null; // Reference to the final scores container
+// References removed, managed by QuizOverView now
+// let quizOverScreen = null;
+// let finalScoresContainer = null;
 let roundCounterDisplay = null; // Reference to the round counter display span
 let roundNumberElement = null; // Reference to the round number element
 let totalRoundsElement = null; // Reference to the total rounds element
@@ -26,8 +28,7 @@ let captionRightTextElement = null; // Reference for right caption text span
 export function initViewManager() {
     console.log("View Manager: Initializing...");
     nextRoundButton = document.getElementById('next-round-button');
-    quizOverScreen = document.getElementById('quiz-over-screen');
-    finalScoresContainer = document.getElementById('final-scores-container');
+    // QuizOverScreen references removed, initialized in QuizOverView.init()
     roundCounterDisplay = document.getElementById('round-counter-display');
     roundNumberElement = document.getElementById('round-number');
     totalRoundsElement = document.getElementById('total-rounds');
@@ -42,12 +43,7 @@ export function initViewManager() {
         nextRoundButton.classList.add('hidden');
         nextRoundButton.disabled = true;
     }
-    if (!quizOverScreen) {
-        console.error("ViewManager: Quiz Over screen not found!");
-    }
-    if (!finalScoresContainer) {
-        console.error("ViewManager: Final Scores container not found!");
-    }
+    // Removed QuizOverScreen checks
     if (!roundCounterDisplay || !roundNumberElement || !totalRoundsElement) {
         console.error("ViewManager: Round counter elements not found!");
     }
@@ -59,6 +55,7 @@ export function initViewManager() {
     WindowManager.init();
     NextStopSign.init();
     Effects.init(); // Initialize effects (includes particle system init)
+    QuizOverView.init(); // Initialize the Quiz Over module
 }
 
 // --- View Update Functions ---
@@ -150,7 +147,7 @@ export function switchTrackView(scenario, newActiveTrack, timeLeft, totalDuratio
 
 /**
  * Triggers the visual effects for the end of a round (explosion and blood).
- */ 
+ */
 export function triggerEndRoundEffects() {
     console.log("ViewManager: Triggering end round effects (visual only).");
     if (nextRoundButton) {
@@ -257,7 +254,7 @@ export function triggerAutoWipeAndStart(scenario) {
     }
     console.log("ViewManager: Triggering automatic wipe...");
     preparedScenarioForNextRound = scenario; // Store the prepared scenario
-    
+
     // Ensure button state is reset even if not shown
     if (nextRoundButton) {
         nextRoundButton.textContent = "Next Round";
@@ -288,9 +285,9 @@ export function resetView() {
     TrolleyView.reset(); // Reset trolley/windshield visuals
     Effects.resetWiper(); // Reset effects (includes particle system reset AND explicit blood reset)
     NextStopSign.reset(); // Explicitly reset signs (text, animations, perspective)
-
-    // Hide the quiz over screen and round counter
-    if (quizOverScreen) quizOverScreen.classList.add('hidden');
+    QuizOverView.hide(); // Use the new module to hide the quiz over screen
+    // Hide the quiz over screen and round counter (Moved QuizOverView call above)
+    // if (quizOverScreen) quizOverScreen.classList.add('hidden');
     if (roundCounterDisplay) roundCounterDisplay.classList.add('hidden');
 
     // Clear console captions
@@ -300,43 +297,17 @@ export function resetView() {
 
 /**
  * Displays the Quiz Over screen and populates it with final scores.
+ * Delegates the work to the new QuizOverView module.
  * @param {Object} finalScores - The final scores object from PlayerState.
  */
 export function showQuizOverScreen(finalScores) {
-    if (!quizOverScreen || !finalScoresContainer) {
-        console.error("Cannot show Quiz Over screen, elements missing.");
-        return;
-    }
+    console.log("ViewManager: Requesting Quiz Over screen display.");
+    QuizOverView.show(finalScores); // Call the show method of the new module
 
-    console.log("ViewManager: Showing Quiz Over screen.");
-
-    // Clear previous scores
-    finalScoresContainer.innerHTML = '';
-
-    // Populate final scores
-    for (const philosophy in finalScores) {
-        // Use philosophyRules to get the displayName if available
-        const displayName = philosophy.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()); // Basic formatting as fallback
-        const scoreValue = finalScores[philosophy];
-        const elementId = `final-score-${philosophy.toLowerCase().replace(/ /g, '_')}`; // Unique ID
-
-        const scoreItemDiv = document.createElement('div');
-        scoreItemDiv.classList.add('score-item');
-
-        scoreItemDiv.textContent = `${displayName}: `;
-
-        const scoreElement = document.createElement('span');
-        scoreElement.id = elementId;
-        scoreElement.textContent = scoreValue.toFixed(0); // Display rounded score
-
-        scoreItemDiv.appendChild(scoreElement);
-        finalScoresContainer.appendChild(scoreItemDiv);
-    }
-
-    // Hide game elements and show the quiz over screen
+    // Hide game elements
     const gameContainer = document.getElementById('game-container');
     const pauseButton = document.getElementById('pause-button');
     if (gameContainer) gameContainer.classList.add('hidden');
     if (pauseButton) pauseButton.classList.add('hidden');
-    quizOverScreen.classList.remove('hidden');
+    // The quiz over screen is made visible by QuizOverView.show()
 }

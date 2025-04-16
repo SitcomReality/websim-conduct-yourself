@@ -32,11 +32,13 @@
             "next_stop_sign": "./modules/ui/next_stop_sign.js",
             "particle_system": "./modules/ui/particle_system.js",
             "timer_display": "./modules/ui/console/timer_display.js",
+            "quiz_over_view": "./modules/ui/quiz_over_view.js",
             "player_state": "./modules/game_logic/player_state.js",
             "scenario_generator": "./modules/game_logic/scenario_generator.js",
             "image_generator": "./modules/ai/image_generator.js",
             "pov_enhancer": "./modules/ai/prompt_engineering/pov_enhancer.js",
             "subject_enhancer": "./modules/ai/prompt_engineering/subject_enhancer.js",
+            "personality_assessment": "./modules/ai/personality_assessment.js",
             "philosophy_engine": "./modules/game_logic/philosophy_engine.js",
             "round_manager": "./modules/game_logic/round_manager.js",
             "game_state": "./modules/game_logic/game_state.js",
@@ -153,12 +155,19 @@
     <!-- Pause Button (Added below game container) -->
     <button id="pause-button" class="hidden">Pause Game</button>
 
-    <!-- Quiz Over Screen (Added) -->
+    <!-- Quiz Over Screen (Managed by quiz_over_view.js) -->
     <div id="quiz-over-screen" class="hidden">
         <h2>Quiz Complete!</h2>
         <p>Here are your final philosophical inclinations:</p>
         <div id="final-scores-container">
             <!-- Final scores will be populated here -->
+        </div>
+        <div id="personality-assessment-container">
+            <h3>Philosophical Diagnosis</h3>
+            <p id="assessment-loading-text">Diagnosing your conduct...</p>
+            <div id="assessment-text-content">
+                <!-- AI Generated Assessment Text -->
+            </div>
         </div>
         <button id="return-to-menu-button">Return to Menu</button>
     </div>
