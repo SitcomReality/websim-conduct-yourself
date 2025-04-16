@@ -61,7 +61,7 @@ function endRound() {
     Dashboard.updateScoreDisplay(PlayerState.getScores());
 
     // Check if Quiz Mode is over
-    if (GameState.getGameMode() === 'quiz' && GameState.getRoundNumber() >= config.QUIZ_ROUNDS) {
+    if (GameState.getRoundNumber() >= GameState.getTotalRounds()) {
         console.log("RoundManager: Quiz mode complete!");
         ViewManager.showQuizOverScreen(PlayerState.getScores());
     } else {
@@ -98,7 +98,8 @@ async function prepareNextScenario() {
     GameState.setIsPreparingNextRound(true);
     GameState.incrementRoundNumber();
     const roundNumber = GameState.getRoundNumber();
-    console.log(`RoundManager: Preparing scenario for round ${roundNumber}...`);
+    const totalRounds = GameState.getTotalRounds();
+    console.log(`RoundManager: Preparing scenario for round ${roundNumber}/${totalRounds}...`);
 
     ViewManager.showGeneratingState();
 
@@ -177,8 +178,8 @@ export function startRoundWithScenario(scenario) {
     }
 
     const roundNumber = GameState.getRoundNumber();
-    const gameMode = GameState.getGameMode();
-    console.log(`RoundManager: Visually starting round ${roundNumber} (Mode: ${gameMode})...`);
+    const totalRounds = GameState.getTotalRounds();
+    console.log(`RoundManager: Visually starting round ${roundNumber}/${totalRounds}...`);
     GameState.setGameInProgress(true);
     GameState.setCurrentScenario(scenario); 
     GameState.setPreparedScenario(null); 
@@ -186,7 +187,7 @@ export function startRoundWithScenario(scenario) {
     // Determine starting track
     let startTrack = GameState.getActiveTrack();
     if (startTrack !== 'A' && startTrack !== 'B') {
-        startTrack = config.INITIAL_TRACK === 'RANDOM' ? (Math.random() < 0.5 ? 'A' : 'B') : config.INITIAL_TRACK;
+        startTrack = roundNumber === 1 ? 'A' : (Math.random() < 0.5 ? 'A' : 'B');
     }
     GameState.setActiveTrack(startTrack); 
     GameState.setRoundStartTrack(startTrack); 
@@ -194,12 +195,10 @@ export function startRoundWithScenario(scenario) {
     console.log(`RoundManager: Round ${roundNumber}, initially heading towards: ${startTrack}`);
 
     // Calculate timer duration for this round
-    let currentRoundDuration;
-    if (gameMode === 'quiz') {
-        currentRoundDuration = Math.max(1, config.QUIZ_INITIAL_TIMER - (roundNumber - 1));
-    } else {
-        currentRoundDuration = config.INFINITE_TIMER_DURATION;
-    }
+    const baseDuration = config.QUIZ_INITIAL_TIMER;
+    const reductionPerRound = totalRounds > 1 ? (baseDuration - 1) / (totalRounds - 1) : 0; 
+    const currentRoundDuration = Math.max(1, Math.round(baseDuration - (roundNumber - 1) * reductionPerRound));
+
     GameState.setCurrentRoundDuration(currentRoundDuration); 
     console.log(`RoundManager: Round ${roundNumber} Timer Duration: ${currentRoundDuration}s`);
 
@@ -208,9 +207,8 @@ export function startRoundWithScenario(scenario) {
         scenario,
         startTrack,
         GameState.shouldGenerateImages(),
-        gameMode,
         roundNumber,
-        config.QUIZ_ROUNDS
+        totalRounds
     );
 
     // Update the dashboard display
@@ -265,27 +263,26 @@ function handleTimerTick(timeLeft) {
 /**
  * Initializes the game manager and related modules. Called once when the game starts.
  * @param {boolean} generateImages - Whether to generate images, based on user setting.
- * @param {string} mode - The game mode ('infinite' or 'quiz').
+ * @param {number} quizLength - The number of rounds for the quiz.
  * @param {boolean} autoPlow - Whether auto-plow mode is enabled.
  * @param {boolean} keanuMode - Whether Keanu Bullock mode is enabled.
  */
-export function startGame(generateImages, mode, autoPlow, keanuMode) {
+export function startGame(generateImages, quizLength, autoPlow, keanuMode) {
     console.log("Round Manager: Initializing game...");
 
     // Initialize Game State first
-    GameState.init(generateImages, mode, autoPlow, keanuMode);
+    GameState.init(generateImages, quizLength, autoPlow, keanuMode);
 
     // Initialize other modules that depend on state or need setup
     PlayerState.init();
     ActionHandler.init(); 
     Dashboard.init(ActionHandler.handleSwitchTrackAction);
-    ViewManager.initViewManager();
     WindowManager.clearImageCache();
 
     // Update displays to initial state
     Dashboard.updateScoreDisplay(PlayerState.getScores());
     Dashboard.updateCurrentTrack('?');
-    TimerDisplay.reset(config.INFINITE_TIMER_DURATION);
+    TimerDisplay.reset(config.QUIZ_INITIAL_TIMER);
     ViewManager.resetView();
 
     // Start the first round preparation after a brief delay
