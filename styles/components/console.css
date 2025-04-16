@@ -76,7 +76,7 @@
 
 /* Style for the new caption panels */
 .console-caption {
-    position: relative; /* Needed for absolute positioning of arrows and results */
+    position: relative; /* Needed for absolute positioning of arrows */
     font-family: 'Bricolage Grotesque', sans-serif; /* Use Bricolage Grotesque */
     font-size: 0.9rem; /* Smaller text */
     font-weight: normal;
@@ -93,7 +93,7 @@
     display: flex; /* Use flex to center text vertically */
     align-items: center;
     justify-content: center;
-    overflow: hidden; /* Hide overflowing text AND results initially */
+    overflow: hidden; /* Hide overflowing text */
     cursor: pointer; /* Indicate clickable */
     transition: background-color 0.1s ease, border-color 0.1s ease;
 }
@@ -144,52 +144,58 @@
     right: 5px; /* Position right arrow on the right edge */
 }
 
-/* --- New Result Indicator Styles --- */
+/* ++ NEW: Choice Result Styles ++ */
 .choice-result {
     position: absolute;
-    top: 50%;
-    transform: translateY(-50%); /* Initial transform */
-    font-family: 'Rye', serif; /* Use Rye font */
-    font-size: 1.1rem;
-    padding: 4px 10px;
-    border-radius: 4px;
-    background-color: rgba(30, 20, 12, 0.8); /* Dark brown transparent background */
-    border: 2px solid; /* Border color set by saved/sacrificed */
-    text-shadow: 1px 1px 2px rgba(0,0,0,0.7);
-    z-index: 20; /* Above caption text */
-    opacity: 0; /* Start hidden */
-    pointer-events: none; /* Not interactive */
-    transition: opacity 0.3s ease-in-out; /* Smooth fade */
+    bottom: 110px; /* Position slightly above the console captions */
+    width: 150px; /* Fixed width */
+    padding: 8px 12px;
+    font-family: 'Rye', serif;
+    font-size: 1.4rem;
+    text-align: center;
+    border-width: 3px;
+    border-style: dashed;
+    border-radius: 6px;
+    background-color: rgba(30, 20, 12, 0.8); /* Dark semi-transparent background */
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    z-index: 15; /* Above console, below windshield effects */
+    pointer-events: none; /* Don't block clicks */
+    opacity: 0; /* Hidden by default */
+    transition: opacity 0.3s ease-in-out;
+    transform: rotate(0deg); /* Reset rotation initially */
 }
 
-/* Add visible class */
 .choice-result.visible {
     opacity: 1;
 }
 
-/* Positioning */
+/* Position left result indicator */
 .choice-result.left {
-    left: 50%;
-    transform: translate(-50%, -50%); /* Center horizontally within left caption */
+    left: 10%; /* Adjust percentage as needed */
+    transform: translateX(-50%) rotate(-8deg); /* Position center based on left edge, add slight rotation */
 }
 
+/* Position right result indicator */
 .choice-result.right {
-    right: 50%;
-    transform: translate(50%, -50%); /* Center horizontally within right caption */
+    right: 10%; /* Adjust percentage as needed */
+    transform: translateX(50%) rotate(8deg); /* Position center based on right edge, add slight rotation */
 }
 
-/* Appearance based on outcome */
 .choice-result.sacrificed {
-    color: #ff4d4d; /* Red */
-    border-color: #8b0000; /* Dark Red */
+    border-color: #b9732e; /* Orange-brown border */
+    color: #b9732e; /* Orange-brown text */
+    text-shadow: 0 0 5px rgba(255, 100, 0, 0.7);
 }
 
 .choice-result.saved {
-    color: #4dffff; /* Cyan */
-    border-color: #008b8b; /* Dark Cyan */
+    border-color: #9e9173; /* Dull brown border */
+    color: #ecdfbc; /* Pale yellow text */
+    text-shadow: 0 0 5px rgba(236, 223, 188, 0.5);
 }
 
-/* Hide using utility class (redundant with opacity but good practice) */
+/* Keep hidden utility */
 .choice-result.hidden {
     display: none;
 }
+/* ++ END NEW ++ */
