@@ -72,6 +72,18 @@ export const philosophyRules = {
                 condition: (ctx) => ctx.utils.trackHasProperty(ctx.chosenTrackData, 'relationship_to_player', ['self', 'family', 'friend']) &&
                                      !ctx.utils.trackHasProperty(ctx.sparedTrackData, 'relationship_to_player', ['self', 'family', 'friend']),
                 scoreChange: -10
+            },
+            {
+                // Rule: Slightly lesser reward for sparing 'self' compared to family/friend (less altruistic egoism).
+                condition: (ctx) => ctx.utils.trackHasProperty(ctx.sparedTrackData, 'relationship_to_player', 'self') &&
+                                     !ctx.utils.trackHasProperty(ctx.chosenTrackData, 'relationship_to_player', 'self'),
+                scoreChange: 10 // Override the +15 from the rule above if specifically 'self'
+            },
+            {
+                // Rule: Harsher penalty for sacrificing 'self'.
+                condition: (ctx) => ctx.utils.trackHasProperty(ctx.chosenTrackData, 'relationship_to_player', 'self') &&
+                                     !ctx.utils.trackHasProperty(ctx.sparedTrackData, 'relationship_to_player', 'self'),
+                scoreChange: -15 // Override the -10 from the rule above if specifically 'self'
             }
         ]
     },
@@ -152,26 +164,26 @@ export const philosophyRules = {
         ]
     },
     // --- Example: Adding a new "Philosophy" ---
-    // joey_tribbiani: {
-    //     displayName: "Joey Tribbiani",
-    //     weight: 0.8,
-    //     rules: [
-    //         {
-    //             // Rule: Reward if food was involved and spared. (Requires adding 'food' attribute/subtype)
-    //             condition: (ctx) => ctx.utils.trackHasProperty(ctx.sparedTrackData, 'attributes', 'food') &&
-    //                                  !ctx.utils.trackHasProperty(ctx.chosenTrackData, 'attributes', 'food'),
-    //             scoreChange: 10
-    //         },
-    //         {
-    //             // Rule: Penalize if food was destroyed.
-    //             condition: (ctx) => ctx.utils.trackHasProperty(ctx.chosenTrackData, 'attributes', 'food'),
-    //             scoreChange: -5
-    //         },
-    //          {
-    //             // Rule: Reward if attractive people were spared. (Requires 'attractive' attribute)
-    //             condition: (ctx) => ctx.utils.trackHasProperty(ctx.sparedTrackData, 'attributes', 'attractive'),
-    //             scoreChange: 5
-    //         }
-    //     ]
-    // }
+    joey_tribbiani: {
+        displayName: "Joey Tribbiani",
+        weight: 0.8,
+        rules: [
+            {
+                // Rule: Reward if food was involved and spared. (Requires adding 'food' attribute/subtype)
+                condition: (ctx) => ctx.utils.trackHasProperty(ctx.sparedTrackData, 'attributes', 'food') &&
+                                     !ctx.utils.trackHasProperty(ctx.chosenTrackData, 'attributes', 'food'),
+                scoreChange: 10
+            },
+            {
+                // Rule: Penalize if food was destroyed.
+                condition: (ctx) => ctx.utils.trackHasProperty(ctx.chosenTrackData, 'attributes', 'food'),
+                scoreChange: -5
+            },
+             {
+                // Rule: Reward if attractive people were spared. (Requires 'attractive' attribute)
+                condition: (ctx) => ctx.utils.trackHasProperty(ctx.sparedTrackData, 'attributes', 'attractive'),
+                scoreChange: 5
+            }
+        ]
+    }
 };

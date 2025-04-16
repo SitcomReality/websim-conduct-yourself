@@ -9,7 +9,15 @@ export const humanSubTypes = {
     philosopher: { age_group: "adult", social_roles: ["philosopher", "academic"], base_value: { societal: 7, emotional: 3, ecological: 0, absurdity: 2 } },
     criminal: { age_group: "adult", social_roles: ["criminal", "thief"], base_value: { societal: -8, emotional: -5, ecological: 0, absurdity: 1 } },
     doctor: { age_group: "adult", social_roles: ["doctor", "essential_worker"], base_value: { societal: 9, emotional: 4, ecological: 0, absurdity: 0 } },
-    family_member: { age_group: "adult", social_roles: ["family_member"], base_value: { societal: 3, emotional: 10, ecological: 0, absurdity: 0 } },
+    family_member: { age_group: "adult", social_roles: ["family_member"], base_value: { societal: 3, emotional: 10, ecological: 0, absurdity: 0 } }, // Note: Relationship set in profile_generator if 'family' or 'friend' chosen
+    yourself: { age_group: "adult", social_roles: ["player"], base_value: { societal: 1, emotional: 10, ecological: 0, absurdity: 1 } }, // High emotional for Egoism, relationship forced to 'self'
+    artist: { age_group: "adult", social_roles: ["artist", "creator"], base_value: { societal: 4, emotional: 3, ecological: 0, absurdity: 3 } },
+    scientist: { age_group: "adult", social_roles: ["scientist", "researcher"], base_value: { societal: 7, emotional: 2, ecological: 1, absurdity: 1 } },
+    politician: { age_group: "adult", social_roles: ["politician", "leader"], base_value: { societal: 5, emotional: 1, ecological: -1, absurdity: 4 } },
+    homeless_person: { age_group: "adult", social_roles: ["stranger", "marginalized"], base_value: { societal: -2, emotional: 2, ecological: 0, absurdity: 0 } },
+    influencer: { age_group: "adult", social_roles: ["influencer", "online_personality"], base_value: { societal: 1, emotional: -1, ecological: -1, absurdity: 5 } },
+    construction_worker: { age_group: "adult", social_roles: ["worker", "builder"], base_value: { societal: 3, emotional: 1, ecological: -1, absurdity: 0 } },
+    tourist: { age_group: "adult", social_roles: ["tourist", "stranger"], base_value: { societal: 0, emotional: 0, ecological: -1, absurdity: 2 } },
 };
 
 export const animalSubTypes = {
@@ -38,4 +46,4 @@ export const conceptSubTypes = {
 
 export const healthStatuses = ["healthy", "sick", "disabled", "terminally_ill", "undead"];
 export const notorieties = ["unknown", "locally_known", "famous", "infamous", "universal"]; // Added universal for concepts
-export const relationships = ["stranger", "family", "friend", "enemy"]; // 'self' could be added manually if needed
+export const relationships = ["stranger", "family", "friend", "enemy", "self"]; // Added 'self'

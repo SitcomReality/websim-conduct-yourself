@@ -13,6 +13,14 @@ const MAX_ATTRIBUTES = 3;
  */
 function applyAttributes(profile, attributesToAdd) {
     const appliedGroups = new Set(); // Track applied mutually exclusive groups
+    // Also track groups of attributes already present on the profile
+    profile.attributes.forEach(existingAttrId => {
+        const definition = AttributeDefinitions[existingAttrId];
+        if (definition?.mutually_exclusive_group) {
+            appliedGroups.add(definition.mutually_exclusive_group);
+        }
+    });
+
 
     attributesToAdd.forEach(attrId => {
         const definition = AttributeDefinitions[attrId];
@@ -38,7 +46,7 @@ function applyAttributes(profile, attributesToAdd) {
 
         // Check incompatibility with already added attributes
         const isIncompatible = profile.attributes.some(existingAttrId =>
-            definition.incompatible_with?.includes(existingAttrId)
+            definition.incompatible_with?.includes(existingAttrId) || AttributeDefinitions[existingAttrId]?.incompatible_with?.includes(attrId)
         );
         if (isIncompatible) {
             // console.log(`Attribute '${attrId}' skipped due to incompatibility with existing attributes.`);
@@ -82,7 +90,7 @@ export function generateBaseProfile(playerScores = {}) {
         health_status: "unknown",
         social_role: "unknown",
         notoriety: "unknown",
-        relationship_to_player: "stranger",
+        relationship_to_player: "stranger", // Default relationship
         attributes: [], // Initialize empty, filled by applyAttributes
         value_tags: { societal: 0, emotional: 0, ecological: 0, absurdity: 0 },
         description_prompt: "", // Generated later
@@ -112,12 +120,7 @@ export function generateBaseProfile(playerScores = {}) {
             subTypePool = DataPools.humanSubTypes;
             profile.health_status = getRandomElement(DataPools.healthStatuses.filter(s => s !== 'undead'));
             profile.notoriety = getRandomElement(DataPools.notorieties);
-            // Bias relationship based on egoism score
-            if (Math.random() < 0.05 + (playerScores.egoism || 0) / 500) {
-                profile.relationship_to_player = getRandomElement(DataPools.relationships.filter(r => r !== 'stranger' && r !== 'enemy'));
-            } else {
-                profile.relationship_to_player = "stranger";
-            }
+            // Set relationship AFTER subtype selection below
             break;
         case "animal":
             subTypePool = DataPools.animalSubTypes;
@@ -148,8 +151,28 @@ export function generateBaseProfile(playerScores = {}) {
         const subTypeData = subTypePool[profile.sub_type];
         profile.age_group = subTypeData.age_group || profile.age_group;
         profile.social_role = getRandomElement(subTypeData.social_roles) || profile.social_role;
-        // `attributes` are no longer directly copied from subtype data
         baseValues = subTypeData.base_value || {};
+
+        // --- Special Relationship Handling for Human Subtypes ---
+        if (profile.type === 'human') {
+            if (profile.sub_type === 'yourself') {
+                profile.relationship_to_player = 'self';
+            } else if (profile.sub_type === 'family_member') {
+                 // Assign 'family' or 'friend' based on egoism or random chance
+                 const baseChance = 0.05 + (playerScores.egoism || 0) / 500;
+                 profile.relationship_to_player = (Math.random() < baseChance) ? getRandomElement(['family', 'friend']) : 'stranger';
+                 // If still stranger after this, might revert subtype? No, let 'family_member' be a stranger sometimes.
+            } else {
+                // Default to stranger for other human subtypes unless egoism bias overrides
+                if (Math.random() < 0.01 + (playerScores.egoism || 0) / 1000) { // Lower chance for non-family subtypes
+                     profile.relationship_to_player = getRandomElement(DataPools.relationships.filter(r => r !== 'stranger' && r !== 'enemy' && r !== 'self'));
+                 } else {
+                     profile.relationship_to_player = "stranger";
+                 }
+            }
+        }
+        // --- End Special Relationship Handling ---
+
     }
 
     // Assign slightly randomized initial value tags from base values
@@ -167,7 +190,19 @@ export function generateBaseProfile(playerScores = {}) {
     });
 
     let attributesToAdd = [];
-    const numAttributes = getRandomInt(0, MAX_ATTRIBUTES); // Decide how many attributes to add
+    // Reduced chance of multiple attributes: 70% chance of 0, 25% chance of 1, 5% chance of 2
+    const numAttributesRoll = Math.random();
+    let numAttributes = 0;
+    if (numAttributesRoll < 0.05 && MAX_ATTRIBUTES >= 2) {
+        numAttributes = 2;
+    } else if (numAttributesRoll < 0.30) { // 0.05 + 0.25 = 0.30
+        numAttributes = 1;
+    } else {
+        numAttributes = 0;
+    }
+    // Ensure we don't try to add more attributes than MAX_ATTRIBUTES allows
+    numAttributes = Math.min(numAttributes, MAX_ATTRIBUTES);
+
 
     for (let i = 0; i < numAttributes && availableAttributes.length > 0; i++) {
         const randomIndex = getRandomInt(0, availableAttributes.length - 1);
@@ -180,38 +215,54 @@ export function generateBaseProfile(playerScores = {}) {
     // -----------------------------
 
 
-    // Special case: ensure family/friend start with 'loved' attribute if not incompatible
+    // --- Special Attribute Application (Post-Random) ---
+    // Apply these attributes *if* the condition is met AND they are not incompatible with existing random attributes.
+
+    // Ensure family/friend start with 'loved' attribute if relationship matches and not incompatible
     if ((profile.relationship_to_player === 'family' || profile.relationship_to_player === 'friend')) {
-         if (!profile.attributes.some(attrId => AttributeDefinitions['loved']?.incompatible_with?.includes(attrId))) {
-            // Only add 'loved' if it's not incompatible with existing attributes and isn't already there
-            if (!profile.attributes.includes('loved')) {
-                 applyAttributes(profile, ['loved']);
-            }
+         const lovedDef = AttributeDefinitions['loved'];
+         const isCompatible = !profile.attributes.some(attrId => lovedDef?.incompatible_with?.includes(attrId) || AttributeDefinitions[attrId]?.incompatible_with?.includes('loved'));
+         if (isCompatible && !profile.attributes.includes('loved')) {
+             applyAttributes(profile, ['loved']);
          }
     }
-    // Special case: Ensure criminal starts with 'guilty' attribute if not incompatible
+    // Ensure 'self' has 'loved' applied (for Egoism scoring consistency) if not incompatible
+    if (profile.relationship_to_player === 'self') {
+        const lovedDef = AttributeDefinitions['loved'];
+        const isCompatible = !profile.attributes.some(attrId => lovedDef?.incompatible_with?.includes(attrId) || AttributeDefinitions[attrId]?.incompatible_with?.includes('loved'));
+        if (isCompatible && !profile.attributes.includes('loved')) {
+             applyAttributes(profile, ['loved']);
+        }
+    }
+
+    // Ensure criminal starts with 'guilty' attribute if not incompatible
     if (profile.sub_type === 'criminal') {
-         if (!profile.attributes.some(attrId => AttributeDefinitions['guilty']?.incompatible_with?.includes(attrId))) {
-            if (!profile.attributes.includes('guilty')) {
-                 applyAttributes(profile, ['guilty']);
-            }
+        const guiltyDef = AttributeDefinitions['guilty'];
+        const isCompatible = !profile.attributes.some(attrId => guiltyDef?.incompatible_with?.includes(attrId) || AttributeDefinitions[attrId]?.incompatible_with?.includes('guilty'));
+         if (isCompatible && !profile.attributes.includes('guilty')) {
+            applyAttributes(profile, ['guilty']);
          }
     }
-    // Special case: Ensure child starts with 'innocent' attribute if not incompatible
+    // Ensure child starts with 'innocent' attribute if not incompatible
     if (profile.sub_type === 'child') {
-         if (!profile.attributes.some(attrId => AttributeDefinitions['innocent']?.incompatible_with?.includes(attrId))) {
-            if (!profile.attributes.includes('innocent')) {
-                 applyAttributes(profile, ['innocent']);
-            }
-         }
+        const innocentDef = AttributeDefinitions['innocent'];
+        const isCompatible = !profile.attributes.some(attrId => innocentDef?.incompatible_with?.includes(attrId) || AttributeDefinitions[attrId]?.incompatible_with?.includes('innocent'));
+        if (isCompatible && !profile.attributes.includes('innocent')) {
+            applyAttributes(profile, ['innocent']);
+        }
     }
-    // Special case: Ensure bomb starts with 'dangerous' and 'explosive' if applicable and not incompatible
+    // Ensure bomb starts with 'dangerous' and 'explosive' if applicable and not incompatible
     if (profile.sub_type === 'bomb') {
         let bombAttrs = [];
-        if(AttributeDefinitions['dangerous'].applicable_types.includes(profile.type) && !profile.attributes.includes('dangerous') && !profile.attributes.some(attrId => AttributeDefinitions['dangerous']?.incompatible_with?.includes(attrId))) {
+        const dangerousDef = AttributeDefinitions['dangerous'];
+        const explosiveDef = AttributeDefinitions['explosive'];
+        const dangerousCompatible = !profile.attributes.some(attrId => dangerousDef?.incompatible_with?.includes(attrId) || AttributeDefinitions[attrId]?.incompatible_with?.includes('dangerous'));
+        const explosiveCompatible = !profile.attributes.some(attrId => explosiveDef?.incompatible_with?.includes(attrId) || AttributeDefinitions[attrId]?.incompatible_with?.includes('explosive'));
+
+        if(dangerousDef.applicable_types.includes(profile.type) && !profile.attributes.includes('dangerous') && dangerousCompatible) {
              bombAttrs.push('dangerous');
         }
-        if(AttributeDefinitions['explosive'].applicable_types.includes(profile.type) && !profile.attributes.includes('explosive') && !profile.attributes.some(attrId => AttributeDefinitions['explosive']?.incompatible_with?.includes(attrId))) {
+        if(explosiveDef.applicable_types.includes(profile.type) && !profile.attributes.includes('explosive') && explosiveCompatible) {
              bombAttrs.push('explosive');
         }
         if(bombAttrs.length > 0) {
