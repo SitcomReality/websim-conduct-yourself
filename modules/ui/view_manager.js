@@ -7,7 +7,6 @@ import * as WindowManager from './window_manager.js';
 import * as NextStopSign from './next_stop_sign.js'; // Use relative path
 import * as GameManager from '../game_logic/game_manager.js'; // Import GameManager to call startRound
 
-
 // --- Module State ---
 let nextRoundButton = null;
 let preparedScenarioForNextRound = null; // Stores the scenario object prepared before the button/wipe
@@ -16,8 +15,8 @@ let finalScoresContainer = null; // Reference to the final scores container
 let roundCounterDisplay = null; // Reference to the round counter display span
 let roundNumberElement = null; // Reference to the round number element
 let totalRoundsElement = null; // Reference to the total rounds element
-let captionLeftElement = null; // Reference for left caption panel
-let captionRightElement = null; // Reference for right caption panel
+let captionLeftTextElement = null; // Reference for left caption text span
+let captionRightTextElement = null; // Reference for right caption text span
 
 // --- Initialization ---
 
@@ -32,8 +31,9 @@ export function initViewManager() {
     roundCounterDisplay = document.getElementById('round-counter-display');
     roundNumberElement = document.getElementById('round-number');
     totalRoundsElement = document.getElementById('total-rounds');
-    captionLeftElement = document.getElementById('caption-left');
-    captionRightElement = document.getElementById('caption-right');
+    // Get the inner text span elements for updating
+    captionLeftTextElement = document.querySelector('#caption-left .caption-text');
+    captionRightTextElement = document.querySelector('#caption-right .caption-text');
 
     if (!nextRoundButton) {
         console.error("ViewManager: Next Round button not found!");
@@ -51,8 +51,8 @@ export function initViewManager() {
     if (!roundCounterDisplay || !roundNumberElement || !totalRoundsElement) {
         console.error("ViewManager: Round counter elements not found!");
     }
-    if (!captionLeftElement || !captionRightElement) {
-        console.error("ViewManager: Console caption elements not found!");
+    if (!captionLeftTextElement || !captionRightTextElement) {
+        console.error("ViewManager: Console caption text elements not found!");
     }
 
     TrolleyView.init();
@@ -78,16 +78,16 @@ export function updateZoom(scenario, timeLeft, totalDuration, activeTrack) {
     NextStopSign.updateSignPerspective(activeTrack);
 
     // Update console captions - Clear both first
-    if (captionLeftElement) captionLeftElement.textContent = "";
-    if (captionRightElement) captionRightElement.textContent = "";
+    if (captionLeftTextElement) captionLeftTextElement.textContent = "";
+    if (captionRightTextElement) captionRightTextElement.textContent = "";
 
     // Update captions based on scenario data
     // Check if scenario and track data exist before accessing properties
-    if (scenario && scenario.track_a && captionLeftElement) {
-        captionLeftElement.textContent = scenario.track_a.description_prompt || "Error: No Prompt";
+    if (scenario && scenario.track_a && captionLeftTextElement) {
+        captionLeftTextElement.textContent = scenario.track_a.description_prompt || "Error: No Prompt";
     }
-    if (scenario && scenario.track_b && captionRightElement) {
-        captionRightElement.textContent = scenario.track_b.description_prompt || "Error: No Prompt";
+    if (scenario && scenario.track_b && captionRightTextElement) {
+        captionRightTextElement.textContent = scenario.track_b.description_prompt || "Error: No Prompt";
     }
 }
 
@@ -294,8 +294,8 @@ export function resetView() {
     if (roundCounterDisplay) roundCounterDisplay.classList.add('hidden');
 
     // Clear console captions
-    if (captionLeftElement) captionLeftElement.textContent = "";
-    if (captionRightElement) captionRightElement.textContent = "";
+    if (captionLeftTextElement) captionLeftTextElement.textContent = "";
+    if (captionRightTextElement) captionRightTextElement.textContent = "";
 }
 
 /**

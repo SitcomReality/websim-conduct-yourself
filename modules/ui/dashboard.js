@@ -13,8 +13,11 @@ const switchButton = document.getElementById('switch-button');
 const stepOnItButton = document.getElementById('step-on-it-button');
 const currentTrackDisplay = document.getElementById('current-track-value');
 const scoresContainer = document.getElementById('philosophy-scores-container');
-// Reference the timer element here for initialization
 const timerElement = document.getElementById('timer');
+// --- New: Caption references ---
+const captionLeft = document.getElementById('caption-left');
+const captionRight = document.getElementById('caption-right');
+// --- End New ---
 
 function countdown() {
     if (isTimerPaused) return;
@@ -196,6 +199,19 @@ function handleStepOnItClick() {
     performStepOnIt();
 }
 
+// --- New: Caption Click Handlers ---
+function handleCaptionClick(targetTrack) {
+    console.log(`Caption clicked for track ${targetTrack}.`);
+    if (switchCallback && typeof gameInProgressRef === 'function' && gameInProgressRef()) {
+        // Call the existing switchCallback, it should handle the logic
+        // of checking if the game is active and if the track is different.
+        switchCallback(targetTrack);
+    } else {
+        console.log("Ignoring caption click (no switch callback, game not in progress, or ref missing).");
+    }
+}
+// --- End New ---
+
 // Exported function for programmatic triggering (e.g., Keanu Mode)
 export function triggerStepOnIt() {
     console.log("Dashboard: Programmatically triggering Step On It.");
@@ -209,12 +225,17 @@ export function init(onSwitch) {
 
     if (switchButton) {
         switchButton.addEventListener('click', () => {
-             const currentTrack = currentTrackDisplay?.textContent || 'A';
-             const targetTrack = (currentTrack === 'A') ? 'B' : 'A';
-            console.log(`Switch button clicked. Current: ${currentTrack}, Requesting switch to: ${targetTrack}`);
-            if (switchCallback) {
-                switchCallback(targetTrack);
-            }
+             // Check if game is running before allowing switch
+             if (typeof gameInProgressRef === 'function' && gameInProgressRef()) {
+                 const currentTrack = currentTrackDisplay?.textContent || 'A';
+                 const targetTrack = (currentTrack === 'A') ? 'B' : 'A';
+                 console.log(`Switch button clicked. Current: ${currentTrack}, Requesting switch to: ${targetTrack}`);
+                 if (switchCallback) {
+                     switchCallback(targetTrack);
+                 }
+             } else {
+                 console.log("Switch button clicked, but game not in progress.");
+             }
         });
          switchButton.disabled = true;
          console.log("Dashboard initialized, switch button initially disabled.");
@@ -229,6 +250,22 @@ export function init(onSwitch) {
     } else {
         console.error("Step on it button not found during dashboard initialization!");
     }
+
+    // --- New: Add listeners for captions ---
+    if (captionLeft) {
+        captionLeft.addEventListener('click', () => handleCaptionClick('A'));
+        console.log("Dashboard initialized, click listener added to left caption.");
+    } else {
+        console.error("Left caption panel not found during dashboard initialization!");
+    }
+
+    if (captionRight) {
+        captionRight.addEventListener('click', () => handleCaptionClick('B'));
+         console.log("Dashboard initialized, click listener added to right caption.");
+    } else {
+        console.error("Right caption panel not found during dashboard initialization!");
+    }
+    // --- End New ---
 
      if (scoresContainer) {
         scoresContainer.innerHTML = '';
