@@ -23,35 +23,54 @@ export function init() {
  * @param {string} track - The currently active track ('A' or 'B').
  */
 export function setVisualState(track) {
-    if (!trolleyInterior || !windshield) return;
+    // --- Enhanced Debugging ---
+    const trackType = typeof track;
+    console.log(`[TrolleyView] setVisualState received: value=${JSON.stringify(track)}, type=${trackType}`);
+    // --- End Enhanced Debugging ---
 
-    console.log(`[TrolleyView] Setting visual state for track: ${track}. Element found: ${!!trolleyInterior}`); // Debug log
-    if (trolleyInterior) {
-        console.log(`[TrolleyView] BEFORE change - classList: ${trolleyInterior.classList}`); // Debug log
+    if (!trolleyInterior || !windshield) {
+        console.warn("[TrolleyView] Missing trolleyInterior or windshield element.");
+        return;
     }
 
-    // Flip trolley interior based on track
-    if (track === 'B') {
-        trolleyInterior.classList.add('flipped');
-        console.log(`[TrolleyView] Attempted to ADD .flipped`); // Debug log
+    // Ensure track is treated as a string for comparison
+    const trackString = String(track);
+    const shouldBeFlipped = (trackString === 'B');
+
+    console.log(`[TrolleyView] Comparing trackString: '${trackString}'. Should be flipped: ${shouldBeFlipped}`);
+
+    // --- Original Logic with added checks ---
+    if (trolleyInterior) {
+        console.log(`[TrolleyView] BEFORE change - classList: ${trolleyInterior.classList}`);
+        try {
+            if (shouldBeFlipped) {
+                trolleyInterior.classList.add('flipped');
+                console.log(`[TrolleyView] Attempted to ADD .flipped`);
+            } else {
+                trolleyInterior.classList.remove('flipped');
+                console.log(`[TrolleyView] Attempted to REMOVE .flipped`);
+            }
+            // Log the classList again *immediately* after the operation
+             console.log(`[TrolleyView] AFTER change - classList: ${trolleyInterior.classList}`);
+        } catch (e) {
+             console.error("[TrolleyView] Error modifying trolleyInterior classList:", e);
+        }
+
     } else {
-        trolleyInterior.classList.remove('flipped');
-         console.log(`[TrolleyView] Attempted to REMOVE .flipped`); // Debug log
+        console.warn("[TrolleyView] trolleyInterior element not available for class manipulation.");
     }
+    // --- End Original Logic ---
 
-    if (trolleyInterior) {
-        // Log the classList again *immediately* after the operation
-        console.log(`[TrolleyView] AFTER change - classList: ${trolleyInterior.classList}`); // Debug log
-    }
 
-    // Set windshield class based on track
+    // Set windshield class based on trackString
     windshield.classList.remove('windshield-state-a', 'windshield-state-b');
-    if (track === 'A') {
+    if (trackString === 'A') {
         windshield.classList.add('windshield-state-a');
-    } else if (track === 'B') {
+    } else if (trackString === 'B') {
         windshield.classList.add('windshield-state-b');
     } else {
         // Default to state A if track is invalid or resetting
+        console.warn(`[TrolleyView] Invalid trackString '${trackString}' for windshield state, defaulting to A.`);
         windshield.classList.add('windshield-state-a');
     }
 }
