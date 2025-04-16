@@ -66,12 +66,13 @@ export function initViewManager() {
 /**
  * Updates the zoom/perspective effect on the window images based on time remaining.
  * Delegates the actual DOM manipulation to WindowManager.
- * Also updates the perspective state of the Next Stop Signs.
+ * Also updates the perspective state of the Next Stop Signs and console captions.
+ * @param {Object} scenario - The current scenario data.
  * @param {number} timeLeft - Time remaining in the current round.
  * @param {number} totalDuration - Total duration of the round timer.
  * @param {string} activeTrack - The track the trolley is heading towards ('A' or 'B').
  */
-export function updateZoom(timeLeft, totalDuration, activeTrack) {
+export function updateZoom(scenario, timeLeft, totalDuration, activeTrack) {
     WindowManager.updateZoom(timeLeft, totalDuration, activeTrack);
     // Also update sign perspective based on active track
     NextStopSign.updateSignPerspective(activeTrack);
@@ -81,8 +82,13 @@ export function updateZoom(timeLeft, totalDuration, activeTrack) {
     if (captionRightElement) captionRightElement.textContent = "";
 
     // Update captions based on scenario data
-    if (scenario.track_a && captionLeftElement) captionLeftElement.textContent = scenario.track_a.description_prompt || "Error: No Prompt";
-    if (scenario.track_b && captionRightElement) captionRightElement.textContent = scenario.track_b.description_prompt || "Error: No Prompt";
+    // Check if scenario and track data exist before accessing properties
+    if (scenario && scenario.track_a && captionLeftElement) {
+        captionLeftElement.textContent = scenario.track_a.description_prompt || "Error: No Prompt";
+    }
+    if (scenario && scenario.track_b && captionRightElement) {
+        captionRightElement.textContent = scenario.track_b.description_prompt || "Error: No Prompt";
+    }
 }
 
 // --- Round Lifecycle Functions ---
@@ -112,7 +118,7 @@ export function prepareRoundVisuals(scenario, activeTrack, generateImages, gameM
     }
 
     // Set initial zoom and perspective state (time = full duration)
-    updateZoom(roundDuration, roundDuration, activeTrack); // Use updateZoom to handle both zoom and sign perspective
+    updateZoom(scenario, roundDuration, roundDuration, activeTrack); // Pass scenario here
 
     // Update round counter display based on game mode
     if (gameMode === 'quiz' && roundCounterDisplay && roundNumberElement && totalRoundsElement) {
@@ -132,19 +138,19 @@ export function prepareRoundVisuals(scenario, activeTrack, generateImages, gameM
 
 /**
  * Updates the view when the player switches tracks mid-round.
+ * @param {Object} scenario - The current scenario data.
  * @param {string} newActiveTrack - The track the player switched to.
  * @param {number} timeLeft - Current time left for zoom calculation.
  * @param {number} totalDuration - Total round duration.
  */
-export function switchTrackView(newActiveTrack, timeLeft, totalDuration) {
+export function switchTrackView(scenario, newActiveTrack, timeLeft, totalDuration) {
     TrolleyView.setVisualState(newActiveTrack); // Update trolley orientation/windshield
-    updateZoom(timeLeft, totalDuration, newActiveTrack); // Update window zoom AND sign perspective
+    updateZoom(scenario, timeLeft, totalDuration, newActiveTrack); // Update window zoom AND sign perspective
 }
 
 /**
  * Triggers the visual effects for the end of a round (explosion and blood).
- * This function no longer handles scheduling the next round prep.
- */
+ */ 
 export function triggerEndRoundEffects() {
     console.log("ViewManager: Triggering end round effects (visual only).");
     if (nextRoundButton) {

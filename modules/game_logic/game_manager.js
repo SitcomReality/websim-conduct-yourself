@@ -47,14 +47,14 @@ function endRound() {
     // Validate scenario data before proceeding
     if (!currentScenario || !currentScenario.track_a || !currentScenario.track_b) {
         console.error("GameManager: Scenario data missing in endRound. Aborting scoring.");
-        ViewManager.resetView(); // Reset zoom etc.
-        // Show splash screen or handle error appropriately? For now, just log.
+        // Reset the view manager without scenario data if possible, or handle error
+        ViewManager.resetView(); // Should reset captions etc.
         return;
     }
 
     // Log the outcome
     const impactedTrackData = (chosenTrackId === 'A') ? currentScenario.track_a : currentScenario.track_b;
-    const sparedTrackData = (chosenTrackId === 'A') ? currentScenario.track_b : currentScenario.track_a;
+    const sparedTrackData = (chosenTrackId === 'A') ? currentScenario.track_b : currentScenario.track_a; 
     console.log(`GameManager: Timer ended. Impact on Track ${chosenTrackId}:`, impactedTrackData);
     console.log(`GameManager: Spared Track ${chosenTrackId === 'A' ? 'B' : 'A'}:`, sparedTrackData);
 
@@ -260,8 +260,10 @@ function handleTimerTick(timeLeft) {
     // Update the timer display via the TimerDisplay module
     TimerDisplay.update(timeLeft);
     // Update the visual zoom/perspective effect via ViewManager
-    // Pass the correct total duration for THIS round
-    ViewManager.updateZoom(timeLeft, currentRoundDuration, activeTrack);
+    // Pass the correct total duration for THIS round and the current scenario
+    if (gameInProgress && currentScenario) {
+        ViewManager.updateZoom(currentScenario, timeLeft, currentRoundDuration, activeTrack);
+    }
 }
 
 /**
@@ -270,7 +272,7 @@ function handleTimerTick(timeLeft) {
  * @param {string} targetTrack - The track the player intends to switch TO ('A' or 'B').
  */
 function switchActiveTrack(targetTrack) {
-    if (!gameInProgress) return; // Ignore clicks if round isn't active
+    if (!gameInProgress || !currentScenario) return; // Ignore clicks if round isn't active or scenario missing
     if (activeTrack === targetTrack) return; // Ignore if already on the target track
 
     console.log(`Player switching track from ${activeTrack} to ${targetTrack}`);
@@ -281,7 +283,8 @@ function switchActiveTrack(targetTrack) {
 
     // Update the visual representation (trolley flip, zoom focus) via ViewManager
     const timeLeft = Dashboard.getTimeLeft(); // Get current time for zoom calculation
-    ViewManager.switchTrackView(activeTrack, timeLeft, currentRoundDuration);
+    // Pass the current scenario along with other parameters
+    ViewManager.switchTrackView(currentScenario, activeTrack, timeLeft, currentRoundDuration);
 }
 
 // --- Initialization ---
@@ -304,6 +307,7 @@ export function startGame(generateImages, mode, autoPlow, keanuMode) {
     isPreparingNextRound = false; // Reset preparation flag
     roundNumber = 0; // Reset round counter
     preparedScenario = null; // Ensure no leftover prepared scenario
+    currentScenario = null; // Ensure no leftover scenario
 
     // Initialize other modules
     PlayerState.init();
