@@ -41,7 +41,7 @@
 
 /* New: Styles for the Round Counter Display within the console */
 #round-counter-display {
-    font-family: 'Limelight', cursive; /* Match dashboard font */
+    font-family: sans-serif;
     font-size: 0.75rem; /* Smaller font */
     color: #aaa; /* Dim color */
     background-color: rgba(30, 20, 12, 0.5); /* Dark, semi-transparent */
@@ -51,7 +51,9 @@
     white-space: nowrap; /* Prevent wrapping */
     /* Visibility handled by JS adding/removing 'hidden' class */
 }
-
+#round-counter-display span {
+    font-family: sans-serif;
+}
 /* Style for timer when time is low */
 #timer.low-time {
     color: #ecdfbc; /* Pale yellow (from background palette) - more alert */
