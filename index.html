@@ -19,7 +19,6 @@
     <link rel="stylesheet" href="styles/components/next_stop_sign.css">
     <link rel="stylesheet" href="styles/components/console.css">
     <link rel="stylesheet" href="styles/components/quiz_over.css">
-    <link rel="stylesheet" href="styles/components/help_modal.css">
     <link rel="stylesheet" href="styles/animations.css">
     <link rel="stylesheet" href="styles/utilities.css">
     <script type="importmap">
@@ -46,7 +45,10 @@
             "action_handler": "./modules/game_logic/action_handler.js",
             "view_manager": "./modules/ui/view_manager.js",
             "natural_language_generator": "./modules/game_logic/victim_generation/natural_language_generator.js",
-            "image_prompt_generator": "./modules/game_logic/victim_generation/image_prompt_generator.js"
+            "image_prompt_generator": "./modules/game_logic/victim_generation/image_prompt_generator.js",
+            "screen_manager": "./modules/ui/screen_manager.js",           
+            "console_manager": "./modules/ui/console_manager.js",         
+            "transition_manager": "./modules/ui/transition_manager.js"    
         }
       }
     </script>
@@ -114,7 +116,6 @@
             </div>
 
             <div id="console-area">
-              <button id="next-round-button" class="hidden">Next Round</button> 
                 <div id="caption-left" class="console-caption">
                     <span class="caption-arrow caption-arrow-left">◀</span>
                     <span class="caption-text">Left Caption Area</span>
@@ -129,8 +130,6 @@
                 </div>
             </div>
 
-            <div id="choice-result-left" class="choice-result left hidden"></div>
-            <div id="choice-result-right" class="choice-result right hidden"></div>
         </main>
          <footer>
               <div id="dashboard">
@@ -140,37 +139,11 @@
             </div>
             <div id="philosophy-scores-container">
             </div>
-            
+            <button id="next-round-button" class="hidden">Next Round</button> <!-- Text will be updated by JS -->
         </footer>
     </div>
 
-    <button id="help-button" class="help-button">?</button>
-
-    <div id="help-modal" class="help-modal hidden">
-        <div class="help-modal-content">
-            <button id="close-help-modal-button" class="close-button">&times;</button>
-            <h2>How to Play</h2>
-            <p>
-                Welcome to <strong>Conduct Yourself</strong>, the premiere (and possibly only) ethical dilemma trolley problem simulator!
-            </p>
-            <h3>The Goal</h3>
-            <p>
-                You are the conductor. Each round, you'll be presented with two choices displayed in the windows ahead.
-                Decide which track the trolley should proceed down before the timer runs out.
-            </p>
-            <h3>Controls</h3>
-            <ul>
-                <li><strong>Switch Track:</strong> Click the <kbd>Switch Track</kbd> button, click the description panels below the timer, or use <kbd>A</kbd>/<kbd>Left Arrow</kbd> or <kbd>D</kbd>/<kbd>Right Arrow</kbd> to select the track you want to head towards.</li>
-                <li><strong>Step On It:</strong> Click the <kbd>Step On It</kbd> button or press <kbd>Spacebar</kbd> to end the round immediately based on your current heading.</li>
-                <li><strong>Next Round:</strong> After a round ends (and if Auto-Plow is off), click the <kbd>Next Round</kbd> button or press <kbd>W</kbd>/<kbd>Up Arrow</kbd>/<kbd>Enter</kbd> to proceed.</li>
-            </ul>
-            <h3>Scoring</h3>
-            <p>
-                Your decisions influence your philosophical alignment scores, displayed below the main buttons. At the end of the quiz, you'll receive a sophisticated (and possibly insulting) diagnosis based on your conduct.
-            </p>
-            <p>Good luck, conductor. Try not to derail... morally.</p>
-        </div>
-    </div>
+    <button id="pause-button" class="hidden">Pause Game</button>
 
     <div id="quiz-over-screen" class="hidden">
         <div id="personality-assessment-container">
