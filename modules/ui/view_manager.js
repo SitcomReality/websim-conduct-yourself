@@ -28,7 +28,7 @@ export function initViewManager() {
     finalScoresContainer = document.getElementById('final-scores-container');
     roundCounterDisplay = document.getElementById('round-counter-display');
     roundNumberElement = document.getElementById('round-number');
-    totalRoundsElement = document.getElementById('total-rounds);
+    totalRoundsElement = document.getElementById('total-rounds');
 
 
     if (!nextRoundButton) {
