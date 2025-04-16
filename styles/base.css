@@ -43,20 +43,23 @@ button, label, span, div {
 
 /* Style for the next stop sign text explicitly */
 .next-stop-text {
-   font-family: 'Limelight', cursive !important; /* Override if needed, adjust size */
-   font-size: 22px; /* Slightly smaller for Limelight */
-   font-weight: normal; /* Limelight is bold-ish already */
+   font-family: 'VT323', monospace !important;
+   font-size: 28px;
+   font-weight: normal;
    color: #ff8c00;
    text-shadow: 0 0 3px #ff8c00, 0 0 5px #ffcc00;
    text-transform: uppercase;
-   letter-spacing: 1px; /* Adjust spacing */
+   letter-spacing: 2px;
+   display: inline-block;
+   white-space: nowrap;
+   line-height: 1;
 }
 
 /* Timer needs specific font */
 #timer {
-    font-family: 'Rye', serif; /* Use Rye for timer */
+    font-family: 'Rye', serif; 
     font-size: 1.8rem;
-    font-weight: normal; /* Rye is typically bold enough */
+    font-weight: normal; 
     color: #ff4d4d;
     background-color: #000;
     border-radius: 5px;
@@ -79,11 +82,11 @@ button, label, span, div {
 
 /* Style for the pause button */
 #pause-button {
-    margin-top: 15px; /* Space above the button */
+    margin-top: 15px; 
     padding: 10px 20px;
     font-size: 1rem;
     cursor: pointer;
-    background-color: #6c757d; /* Greyish color */
+    background-color: #6c757d; 
     color: white;
     border: none;
     border-radius: 5px;
@@ -103,22 +106,21 @@ button, label, span, div {
 
 /* Style for the Next Round button */
 #next-round-button {
-    /* Position centrally within the footer, may need adjustment based on other footer content */
     position: absolute;
     left: 50%;
-    bottom: 10px; /* Position near the bottom of the footer */
+    bottom: 10px; 
     transform: translateX(-50%);
     padding: 10px 25px;
     font-size: 1.1rem;
     font-weight: bold;
     cursor: pointer;
-    background-color: #28a745; /* Green color */
+    background-color: #28a745; 
     color: white;
     border: none;
     border-radius: 6px;
     box-shadow: 0 3px #1e7e34;
     transition: background-color 0.1s ease, transform 0.1s ease, box-shadow 0.1s ease, opacity 0.2s ease;
-    z-index: 7; /* Above dashboard elements but below header maybe */
+    z-index: 7; 
 }
 
 #next-round-button:hover:not(:disabled) {
@@ -128,7 +130,7 @@ button, label, span, div {
 #next-round-button:active:not(:disabled) {
     background-color: #1e7e34;
     box-shadow: 0 1px #155d27;
-    transform: translate(-50%, 1px); /* Adjust vertical position on click */
+    transform: translate(-50%, 1px); 
 }
 
 #next-round-button:disabled {
