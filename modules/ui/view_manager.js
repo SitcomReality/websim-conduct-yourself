@@ -8,6 +8,7 @@ import * as NextStopSign from 'next_stop_sign';
 import * as RoundManager from '../game_logic/round_manager.js'; // Import RoundManager to call startRoundWithScenario
 import * as QuizOverView from './quiz_over_view.js'; 
 import * as GameState from '../game_logic/game_state.js'; 
+import * as Main from '../../main.js'; // Adjusted path
 
 // --- Module State ---
 let gameContainer = null;
@@ -219,6 +220,9 @@ export function showStartRoundButton(scenario) {
     // Hide splash, show game container
     if (splashScreen) splashScreen.classList.add('hidden');
     if (gameContainer) gameContainer.classList.remove('hidden');
+
+    // Set loading complete
+    Main.setLoadingComplete();
 }
 
 /**
@@ -277,7 +281,7 @@ export function proceedToNextRound() {
     }
 
     // Determine if it's the first round by checking the button text or game state
-    const isFirstRoundStart = (nextRoundButton && nextRoundButton.textContent === "Start Round") || GameState.getRoundNumber() === 0;
+    const isFirstRoundStart = (nextRoundButton && nextRoundButton.textContent === "Start Round") || GameState.getRoundNumber() === 1; // Check if round number is 1 (after increment)
 
     if (isFirstRoundStart) {
         console.log("ViewManager: 'Start Round' button clicked. Starting round directly.");
@@ -311,6 +315,9 @@ export function startFirstRoundDirectly(scenario) {
 
     // Directly call the function to start the round visuals
     startNextRoundVisuals();
+
+    // Set loading complete
+    Main.setLoadingComplete();
 }
 
 /**

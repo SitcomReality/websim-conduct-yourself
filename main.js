@@ -25,6 +25,15 @@ let isInitialLoading = false; // Flag for initial load state
 
 // --- Functions ---
 
+/**
+ * Sets the initial loading state to false.
+ * Called by ViewManager when the first round is ready to be displayed.
+ */
+export function setLoadingComplete() {
+    console.log("Main: Setting initial loading complete.");
+    isInitialLoading = false;
+}
+
 function hideAllScreens() {
     if(splashScreen) splashScreen.classList.add('hidden');
     if(gameContainer) gameContainer.classList.add('hidden');
@@ -39,7 +48,7 @@ function showSplashScreen() {
         startGameButton.textContent = "Begin"; // Reset button text
         startGameButton.disabled = false;
     }
-    isInitialLoading = false; // Reset loading flag
+    // isInitialLoading = false; // DO NOT reset loading flag here, reset only when loading actually finishes
 
     // Reset checkboxes on return to menu
     if (toggleImagesCheckbox) toggleImagesCheckbox.checked = true;
@@ -63,7 +72,7 @@ function startGame() {
         startGameButton.textContent = "Loading...";
         startGameButton.disabled = true;
     }
-    isInitialLoading = true;
+    isInitialLoading = true; // Set loading flag HERE
 
     // Read settings
     const generateImages = toggleImagesCheckbox.checked;
@@ -183,7 +192,9 @@ function handleKeyDown(event) {
     } else {
         // Log if Enter pressed when splash not visible (and not handled by other cases)
         if (!isGameActive && !isNextRoundButtonActive && !isQuizOverVisible && event.key === 'Enter') {
-            console.log(`Key Press: Enter ignored (Reason: Splash not visible)`);
+            // Check if the key press was ignored because of the initial loading flag
+            // The check at the top of the function already handles this, so just log general ignore
+            console.log(`Key Press: Enter ignored (Reason: Splash not visible and not handled by other cases)`);
         }
     }
 
@@ -201,7 +212,7 @@ function handleKeyDown(event) {
     } else {
          // Log if Enter pressed when quiz over not visible (and not handled by other cases)
         if (!isGameActive && !isNextRoundButtonActive && !isSplashScreenVisible && event.key === 'Enter') {
-             console.log(`Key Press: Enter ignored (Reason: Quiz Over not visible)`);
+             console.log(`Key Press: Enter ignored (Reason: Quiz Over not visible and not handled by other cases)`);
         }
     }
 }
