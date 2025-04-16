@@ -21,9 +21,9 @@ touch conduct-yourself/modules/ui/trolley_view.js
 touch conduct-yourself/modules/ui/window_manager.js
 touch conduct-yourself/modules/ui/next_stop_sign.js
 touch conduct-yourself/modules/ui/console/timer_display.js
-touch conduct-yourself/modules/game_logic/round_manager.js # Renamed from game_manager.js
-touch conduct-yourself/modules/game_logic/game_state.js    # New file
-touch conduct-yourself/modules/game_logic/action_handler.js # New file
+touch conduct-yourself/modules/game_logic/round_manager.js
+touch conduct-yourself/modules/game_logic/game_state.js
+touch conduct-yourself/modules/game_logic/action_handler.js
 touch conduct-yourself/modules/game_logic/scenario_generator.js
 touch conduct-yourself/modules/game_logic/victim_generator.js
 touch conduct-yourself/modules/game_logic/philosophy_engine.js
@@ -47,6 +47,7 @@ touch conduct-yourself/styles/components/effects.css
 touch conduct-yourself/styles/components/scores.css
 touch conduct-yourself/styles/components/next_stop_sign.css
 touch conduct-yourself/styles/components/console.css
+touch conduct-yourself/styles/components/quiz_over.css
 touch conduct-yourself/styles/animations.css
 touch conduct-yourself/styles/utilities.css
 
@@ -54,6 +55,8 @@ touch conduct-yourself/styles/utilities.css
 touch conduct-yourself/modules/game_logic/victim_generation/data_pools.js
 touch conduct-yourself/modules/game_logic/victim_generation/profile_generator.js
 touch conduct-yourself/modules/game_logic/victim_generation/description_generator.js
+touch conduct-yourself/modules/game_logic/victim_generation/natural_language_generator.js # New
+touch conduct-yourself/modules/game_logic/victim_generation/image_prompt_generator.js     # New
 touch conduct-yourself/modules/game_logic/victim_generation/value_adjuster.js
 touch conduct-yourself/modules/game_logic/victim_generation/quantity_determiner.js
 touch conduct-yourself/modules/game_logic/victim_generation/utils.js
@@ -87,15 +90,17 @@ echo \|   \|   \|-- next_stop_sign.js
 echo \|   \|   \|-- console/
 echo \|   \|   \|   \|-- timer_display.js
 echo \|   \|-- game_logic/
-echo \|   \|   \|-- round_manager.js # Renamed
-echo \|   \|   \|-- game_state.js    # New
-echo \|   \|   \|-- action_handler.js # New
+echo \|   \|   \|-- round_manager.js
+echo \|   \|   \|-- game_state.js
+echo \|   \|   \|-- action_handler.js
 echo \|   \|   \|-- scenario_generator.js
 echo \|   \|   \|-- victim_generator.js
 echo \|   \|   \|-- victim_generation/
 echo \|   \|   \|   \|-- data_pools.js
 echo \|   \|   \|   \|-- profile_generator.js
 echo \|   \|   \|   \|-- description_generator.js
+echo \|   \|   \|   \|-- natural_language_generator.js # New
+echo \|   \|   \|   \|-- image_prompt_generator.js     # New
 echo \|   \|   \|   \|-- value_adjuster.js
 echo \|   \|   \|   \|-- quantity_determiner.js
 echo \|   \|   \|   \|-- utils.js
@@ -126,6 +131,7 @@ echo \|   \|   \|-- effects.css
 echo \|   \|   \|-- scores.css
 echo \|   \|   \|-- next_stop_sign.css
 echo \|   \|   \|-- console.css
+echo \|   \|   \|-- quiz_over.css # Added Quiz Over CSS
 echo \|-- cydesign.md
 </file-contents>
 
