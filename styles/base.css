@@ -83,31 +83,6 @@ button, label, span, div {
     box-sizing: border-box;
 }
 
-/* Style for the pause button */
-#pause-button {
-    margin-top: 15px;
-    padding: 10px 20px;
-    font-size: 1rem;
-    cursor: pointer;
-    background: linear-gradient(to bottom, #9e9173, #5f533d); /* Dull brown gradient */
-    color: #ecdfbc; /* Pale yellow text */
-    border: 1px solid #3f220f; /* Dark brown border */
-    border-radius: 5px;
-    box-shadow: 0 2px 1px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1);
-    text-shadow: 1px 1px 1px rgba(0,0,0,0.4);
-    transition: background 0.1s ease, transform 0.1s ease, box-shadow 0.1s ease;
-}
-
-#pause-button:hover {
-    background: linear-gradient(to bottom, #cbbe9d, #86481a); /* Lighter hover */
-}
-
-#pause-button:active {
-    background: linear-gradient(to top, #9e9173, #5f533d); /* Inset effect */
-    box-shadow: 0 1px 0px rgba(0,0,0,0.2), inset 0 1px 2px rgba(0,0,0,0.3);
-    transform: translateY(1px);
-}
-
 /* Style for the Next Round button */
 #next-round-button {
     position: absolute;

@@ -6,7 +6,6 @@ let timeLeft = config.TIMER_DURATION;
 let timeoutCallback = null;
 let tickCallback = null;
 let switchCallback = null;
-let isTimerPaused = false;
 let gameInProgressRef = () => false; // Reference to check game progress state
 
 const switchButton = document.getElementById('switch-button');
@@ -20,8 +19,6 @@ const captionRight = document.getElementById('caption-right');
 // --- End New ---
 
 function countdown() {
-    if (isTimerPaused) return;
-
     timeLeft--;
     // Call tick callback BEFORE checking for timeout
     if (tickCallback) {
@@ -50,7 +47,6 @@ function countdown() {
  */
 export function startTimer(duration, onTimeout, onTick, checkGameProgress) {
     stopTimer(); // Clear any existing timer remnants
-    isTimerPaused = false;
     timeLeft = duration;
     timeoutCallback = onTimeout;
     tickCallback = onTick;
@@ -81,7 +77,6 @@ export function startTimer(duration, onTimeout, onTick, checkGameProgress) {
 export function stopTimer() {
     clearInterval(timerInterval);
     timerInterval = null;
-    isTimerPaused = false;
     tickCallback = null;
     // Reset game progress checker to the default safe function
     gameInProgressRef = () => false;
@@ -100,22 +95,6 @@ export function stopTimer() {
         console.warn("Step on it button not found when trying to disable it in stopTimer.");
     }
     console.log("Dashboard: Timer stopped.");
-}
-
-export function pauseTimer() {
-    if (timerInterval && !isTimerPaused) {
-        isTimerPaused = true;
-        TimerDisplay.setPaused(true); // Update display state
-        console.log("Dashboard: Timer paused.");
-    }
-}
-
-export function resumeTimer() {
-    if (timerInterval && isTimerPaused) {
-        isTimerPaused = false;
-        TimerDisplay.setPaused(false); // Update display state
-        console.log("Dashboard: Timer resumed.");
-    }
 }
 
 export function getTimeLeft() {

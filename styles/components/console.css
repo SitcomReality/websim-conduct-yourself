@@ -62,15 +62,6 @@
     animation: pulse-red 1s infinite alternate; /* Add subtle pulse */
 }
 
-/* Style for timer when paused */
-#timer.paused {
-    color: #9e9173; /* Dull brown (from background palette) */
-    background-color: #3f220f; /* Dark brown (from interior palette) */
-    border-color: #5f533d; /* Dull darker brown */
-    box-shadow: inset 0 0 4px rgba(0,0,0,0.6);
-    animation: none; /* Stop pulsing when paused */
-}
-
 /* Keyframe for pulsing effect */
 @keyframes pulse-red {
     from {

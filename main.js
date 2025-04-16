@@ -15,16 +15,13 @@ const toggleImagesCheckbox = document.getElementById('toggle-images-checkbox');
 const toggleAutoPlowCheckbox = document.getElementById('toggle-auto-plow-checkbox');
 const toggleKeanuCheckbox = document.getElementById('toggle-keanu-bullock-checkbox');
 const quizLengthInput = document.getElementById('quiz-length'); // Get the new input
-const pauseButton = document.getElementById('pause-button');
 const nextRoundButton = document.getElementById('next-round-button');
 const returnToMenuButton = document.getElementById('return-to-menu-button');
 const helpButton = document.getElementById('help-button'); // New
 const helpModal = document.getElementById('help-modal'); // New
 const closeHelpModalButton = document.getElementById('close-help-modal-button'); // New
 
-let isPaused = false; // Global pause state
 let isInitialLoading = false; // Flag for initial load state
-let wasTimerRunningBeforeHelp = false; // New: Track timer state for help modal
 
 // --- Functions ---
 
@@ -33,7 +30,6 @@ function hideAllScreens() {
     if(gameContainer) gameContainer.classList.add('hidden');
     // Call the hide function of the QuizOverView module
     QuizOverView.hide();
-    if(pauseButton) pauseButton.classList.add('hidden');
 }
 
 function showSplashScreen() {
@@ -86,42 +82,10 @@ function startGame() {
     RoundManager.startGame(generateImages, totalRounds, autoPlowEnabled, keanuBullockEnabled);
 }
 
-function togglePause(forcePause = null) {
-    // Only allow pause/resume if game is actually running and not in initial load
-    // Also check if help modal is open - pausing should be managed by help modal logic then
-    if (!GameState.isGameInProgress() || isInitialLoading || !gameContainer || gameContainer.classList.contains('hidden') || helpModal?.classList.contains('visible')) {
-        return;
-    }
-
-    const shouldBePaused = forcePause !== null ? forcePause : !isPaused;
-
-    if (shouldBePaused === isPaused) return; // No change needed
-
-    isPaused = shouldBePaused;
-
-    if (isPaused) {
-        Dashboard.pauseTimer(); // Pause the timer in dashboard
-        pauseButton.textContent = 'Resume Game';
-        console.log("Game Paused.");
-        // Add any other pause logic here (e.g., pausing animations if needed)
-    } else {
-        Dashboard.resumeTimer(); // Resume the timer in dashboard
-        pauseButton.textContent = 'Pause Game';
-        console.log("Game Resumed.");
-        // Add any other resume logic here
-    }
-}
-
 // --- Help Modal ---
 function showHelpModal() {
     if (!helpModal) return;
     console.log("Showing Help Modal");
-    // Check if timer is running *before* pausing
-    wasTimerRunningBeforeHelp = GameState.isGameInProgress() && !isPaused;
-    if (wasTimerRunningBeforeHelp) {
-        togglePause(true); // Force pause
-        console.log("Paused game for help modal.");
-    }
     helpModal.classList.remove('hidden');
     helpModal.classList.add('visible'); // Use 'visible' class for potential animation/transition
 }
@@ -131,12 +95,6 @@ function hideHelpModal() {
     console.log("Hiding Help Modal");
     helpModal.classList.add('hidden');
     helpModal.classList.remove('visible');
-    // Resume timer only if it was running before opening help
-    if (wasTimerRunningBeforeHelp) {
-        togglePause(false); // Force resume
-        console.log("Resumed game after closing help modal.");
-    }
-    wasTimerRunningBeforeHelp = false; // Reset flag
 }
 
 // --- Keyboard Controls ---
@@ -144,7 +102,7 @@ function handleKeyDown(event) {
     // Ignore inputs if focused on an input element (like quiz length) or during initial load
     if (event.target.tagName === 'INPUT' || isInitialLoading) return;
 
-    const isGameActive = GameState.isGameInProgress() && !isPaused;
+    const isGameActive = GameState.isGameInProgress();
     const isNextRoundButtonActive = nextRoundButton && !nextRoundButton.classList.contains('hidden') && !nextRoundButton.disabled;
     const isSplashScreenVisible = splashScreen && !splashScreen.classList.contains('hidden');
     const isQuizOverVisible = document.getElementById('quiz-over-screen') && !document.getElementById('quiz-over-screen').classList.contains('hidden'); // Direct check needed here
@@ -205,12 +163,6 @@ document.addEventListener('DOMContentLoaded', () => {
         startGameButton.addEventListener('click', startGame);
     } else {
         console.error("Start game button not found!");
-    }
-
-    if (pauseButton) {
-        pauseButton.addEventListener('click', togglePause);
-    } else {
-        console.error("Pause button not found!");
     }
 
     // Add listener for the next round button (which also serves as "Start Round" for round 1)

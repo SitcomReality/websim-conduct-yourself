@@ -45,18 +45,4 @@ export function reset(timeToShow = initialDuration) {
     if (!timerElement) return;
     timerElement.textContent = timeToShow;
     timerElement.classList.remove('low-time');
-    timerElement.classList.remove('paused'); // Ensure paused style is removed
-}
-
-/**
- * Sets the visual paused state of the timer.
- * @param {boolean} isPaused - Whether the timer is paused.
- */
-export function setPaused(isPaused) {
-    if (!timerElement) return;
-    if (isPaused) {
-        timerElement.classList.add('paused');
-    } else {
-        timerElement.classList.remove('paused');
-    }
 }

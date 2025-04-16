@@ -12,7 +12,6 @@ import * as GameState from '../game_logic/game_state.js';
 // --- Module State ---
 let gameContainer = null;
 let splashScreen = null;
-let pauseButton = null;
 let nextRoundButton = null;
 let preparedScenarioForNextRound = null; // Stores the scenario object prepared before the button/wipe
 let roundCounterDisplay = null; // Reference to the round counter display span
@@ -30,7 +29,6 @@ export function initViewManager() {
     console.log("View Manager: Initializing...");
     gameContainer = document.getElementById('game-container');
     splashScreen = document.getElementById('splash-screen');
-    pauseButton = document.getElementById('pause-button');
     nextRoundButton = document.getElementById('next-round-button');
     roundCounterDisplay = document.getElementById('round-counter-display');
     roundNumberElement = document.getElementById('round-number');
@@ -40,7 +38,6 @@ export function initViewManager() {
 
     if (!gameContainer) console.error("ViewManager: Game container not found!");
     if (!splashScreen) console.error("ViewManager: Splash screen not found!");
-    if (!pauseButton) console.error("ViewManager: Pause button not found!");
     if (!nextRoundButton) {
         console.error("ViewManager: Next Round button not found!");
     } else {
@@ -132,10 +129,6 @@ export function prepareRoundVisuals(scenario, activeTrack, generateImages, round
         nextRoundButton.classList.add('hidden');
         nextRoundButton.disabled = true;
     }
-    // Show the pause button now that the game view is active
-    if (pauseButton) {
-        pauseButton.classList.remove('hidden');
-    }
 }
 
 /**
@@ -226,7 +219,6 @@ export function showStartRoundButton(scenario) {
     // Hide splash, show game container
     if (splashScreen) splashScreen.classList.add('hidden');
     if (gameContainer) gameContainer.classList.remove('hidden');
-    // Don't show pause button yet, show it in prepareRoundVisuals
 }
 
 /**
@@ -316,7 +308,6 @@ export function startFirstRoundDirectly(scenario) {
     // Hide splash, show game container
     if (splashScreen) splashScreen.classList.add('hidden');
     if (gameContainer) gameContainer.classList.remove('hidden');
-    // Don't show pause button yet, show it in prepareRoundVisuals
 
     // Directly call the function to start the round visuals
     startNextRoundVisuals();
@@ -373,8 +364,6 @@ export function resetView() {
     if (captionLeftTextElement) captionLeftTextElement.textContent = "";
     if (captionRightTextElement) captionRightTextElement.textContent = "";
 
-    // Hide pause button on reset
-    if (pauseButton) pauseButton.classList.add('hidden');
     // Make sure game container is hidden on full reset (will be shown by start flow)
     if (gameContainer) gameContainer.classList.add('hidden');
 }
@@ -389,7 +378,6 @@ export function showQuizOverScreen(finalScores) {
 
     // Hide game elements *before* showing quiz over
     if (gameContainer) gameContainer.classList.add('hidden');
-    if (pauseButton) pauseButton.classList.add('hidden');
 
     // Show quiz over screen
     QuizOverView.show(finalScores); // Call the show method of the new module
