@@ -34,8 +34,8 @@
             "particle_system": "./modules/ui/particle_system.js",
             "timer_display": "./modules/ui/console/timer_display.js",
             "quiz_over_view": "./modules/ui/quiz_over_view.js",
-            "player_state":.js",
-            "scenario_generator": "./modules/game_logic/sc "./modules/game_logic/player_stateenario_generator.js",
+            "player_state": "./modules/game_logic/player_state.js",
+            "scenario_generator": "./modules/game_logic/scenario_generator.js",
             "image_generator": "./modules/ai/image_generator.js",
             "pov_enhancer": "./modules/ai/prompt_engineering/pov_enhancer.js",
             "subject_enhancer": "./modules/ai/prompt_engineering/subject_enhancer.js",
@@ -62,15 +62,15 @@
              </label>
              <label for="toggle-images-checkbox">
                  Generate Images
-                 <input type="checkbox" id="toggle-images-checkbox" checked> 
+                 <input type="checkbox" id="toggle-images-checkbox" checked>
              </label>
              <label for="toggle-auto-plow-checkbox">
                  Auto-Plow Mode (Auto Next Round)
-                 <input type="checkbox" id="toggle-auto-plow-checkbox"> 
+                 <input type="checkbox" id="toggle-auto-plow-checkbox">
              </label>
              <label for="toggle-keanu-bullock-checkbox">
-                Keanu Bullock Mode (Auto Step On It) 
-                <input type="checkbox" id="toggle-keanu-bullock-checkbox"> 
+                Keanu Bullock Mode (Auto Step On It)
+                <input type="checkbox" id="toggle-keanu-bullock-checkbox">
              </label>
         </div>
         <button id="start-game-button">Begin</button>
@@ -139,7 +139,7 @@
             </div>
             <div id="philosophy-scores-container">
             </div>
-            <button id="next-round-button" class="hidden">Next Round</button> <!-- Text will be updated by JS -->
+            <button id="next-round-button" class="hidden">Next Round</button> 
         </footer>
     </div>
 
