@@ -64,7 +64,7 @@ button, label, span, div {
 
 /* Style for the next stop sign text explicitly */
 .next-stop-text {
-   font-family: 'DotGothic16', sans-serif !important;
+   font-family: 'Doto', sans-serif !important; /* Updated font */
    font-size: 24px; 
    font-weight: normal;
    color: #ecdfbc; /* Pale yellow text */
