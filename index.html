@@ -19,7 +19,6 @@
     <link rel="stylesheet" href="styles/components/next_stop_sign.css">
     <link rel="stylesheet" href="styles/components/console.css">
     <link rel="stylesheet" href="styles/components/quiz_over.css">
-    <link rel="stylesheet" href="styles/components/tutorial.css">
     <link rel="stylesheet" href="styles/animations.css">
     <link rel="stylesheet" href="styles/utilities.css">
     <script type="importmap">
@@ -34,7 +33,6 @@
             "particle_system": "./modules/ui/particle_system.js",
             "timer_display": "./modules/ui/console/timer_display.js",
             "quiz_over_view": "./modules/ui/quiz_over_view.js",
-            "tutorial": "./modules/ui/tutorial.js",
             "player_state": "./modules/game_logic/player_state.js",
             "scenario_generator": "./modules/game_logic/scenario_generator.js",
             "image_generator": "./modules/ai/image_generator.js",
@@ -47,7 +45,10 @@
             "action_handler": "./modules/game_logic/action_handler.js",
             "view_manager": "./modules/ui/view_manager.js",
             "natural_language_generator": "./modules/game_logic/victim_generation/natural_language_generator.js",
-            "image_prompt_generator": "./modules/game_logic/victim_generation/image_prompt_generator.js"
+            "image_prompt_generator": "./modules/game_logic/victim_generation/image_prompt_generator.js",
+            "screen_manager": "./modules/ui/screen_manager.js",           
+            "console_manager": "./modules/ui/console_manager.js",         
+            "transition_manager": "./modules/ui/transition_manager.js"    
         }
       }
     </script>
@@ -61,26 +62,21 @@
                  Quiz Rounds:
                  <input type="number" id="quiz-length" name="quiz-length" min="5" step="5" value="10">
              </label>
-             <label for="toggle-tutorial-checkbox">
-                 Show Tutorial
-                 <input type="checkbox" id="toggle-tutorial-checkbox" checked>
-             </label>
              <label for="toggle-images-checkbox">
                  Generate Images
-                 <input type="checkbox" id="toggle-images-checkbox" checked>
+                 <input type="checkbox" id="toggle-images-checkbox" checked> 
              </label>
              <label for="toggle-auto-plow-checkbox">
                  Auto-Plow Mode (Auto Next Round)
-                 <input type="checkbox" id="toggle-auto-plow-checkbox">
+                 <input type="checkbox" id="toggle-auto-plow-checkbox"> 
              </label>
              <label for="toggle-keanu-bullock-checkbox">
-                Keanu Bullock Mode (Auto Step On It)
-                <input type="checkbox" id="toggle-keanu-bullock-checkbox">
+                Keanu Bullock Mode (Auto Step On It) 
+                <input type="checkbox" id="toggle-keanu-bullock-checkbox"> 
              </label>
         </div>
         <button id="start-game-button">Begin</button>
     </div>
-
     <div id="game-container" class="hidden">
         <header>
             <h1>Conduct Yourself</h1>
@@ -143,7 +139,7 @@
             </div>
             <div id="philosophy-scores-container">
             </div>
-            <button id="next-round-button" class="hidden">Next Round</button> 
+            <button id="next-round-button" class="hidden">Next Round</button> <!-- Text will be updated by JS -->
         </footer>
     </div>
 
@@ -160,43 +156,6 @@
             <h3>Score Breakdown</h3>
         </div>
         <button id="return-to-menu-button">Return to Menu</button>
-    </div>
-
-    <div id="tutorial-overlay" class="hidden">
-        <div class="tutorial-content">
-            <h2>How to Conduct Yourself</h2>
-            <div id="tutorial-step-1">
-                <p>Welcome, Conductor! Your job is simple: decide who meets the front of the trolley.</p>
-                <p>Look through the windows to see the options. A timer will count down your decision time.</p>
-                <img src="/trolleysp.png" alt="Trolley Interior View" class="tutorial-image">
-            </div>
-            <div id="tutorial-step-2" class="hidden">
-                <p>You are currently heading towards <strong>Track <span id="tutorial-current-track">A</span></strong>.</p>
-                <p>Notice how the <strong class="highlight">steering wheel faces left</strong>, the <strong class="highlight">left window is larger</strong>, and the <strong class="highlight">left sign is straight</strong>? This indicates your current target.</p>
-                <p>The <strong class="highlight">Dashboard</strong> also shows your target track.</p>
-            </div>
-             <div id="tutorial-step-3" class="hidden">
-                <p>To switch tracks, use:</p>
-                <ul>
-                    <li>The <strong class="highlight">"Switch Track"</strong> button</li>
-                    <li>The <strong class="highlight">Left/Right Arrow</strong> keys or <strong class="highlight">A/D</strong> keys</li>
-                    <li>Clicking the <strong class="highlight">caption panels</strong> above the dashboard</li>
-                </ul>
-                <p>Switching will flip the view and change your target track.</p>
-             </div>
-             <div id="tutorial-step-4" class="hidden">
-                 <p>Can't decide? The timer will make the choice for you.</p>
-                 <p>Decided early? Press the <strong class="highlight">"Step On It"</strong> button or the <strong class="highlight">Spacebar</strong> to proceed immediately.</p>
-                 <p>Your choices influence your philosophical scores, shown below the dashboard.</p>
-                 <p>Good luck, Conductor. Try not to derail... ethically speaking.</p>
-             </div>
-            <div class="tutorial-navigation">
-                <button id="tutorial-prev" class="hidden">Previous</button>
-                <button id="tutorial-next">Next</button>
-                <button id="tutorial-skip">Skip Tutorial</button>
-                <button id="tutorial-finish" class="hidden">Start Conducting</button>
-            </div>
-        </div>
     </div>
 
     <script type="module" src="main.js"></script>
