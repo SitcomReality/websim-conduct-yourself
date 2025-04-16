@@ -5,90 +5,149 @@
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(10, 10, 10, 0.95); /* Very dark overlay */
+    /* Darker, richer background with a subtle texture */
+    background-color: #1e140c; /* Darkest brown/black */
+    background-image: linear-gradient(45deg, rgba(255, 255, 255, 0.03) 25%, transparent 25%),
+                      linear-gradient(-45deg, rgba(255, 255, 255, 0.03) 25%, transparent 25%),
+                      linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.03) 75%),
+                      linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.03) 75%);
+    background-size: 25px 25px;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: center; /* Center content vertically */
     align-items: center;
     z-index: 100; /* Ensure it's on top */
     color: #eee;
     text-align: center;
-    padding: 30px;
+    padding: 40px 20px; /* More vertical padding */
     box-sizing: border-box;
+    overflow-y: auto; /* Allow scrolling if content overflows */
 }
 
-#quiz-over-screen h2 {
-    font-family: 'Rye', serif; /* Use Rye */
-    font-size: 2.5rem;
-    margin-bottom: 15px;
-    color: #ffcc00; /* Gold color */
-    text-shadow: 1px 1px 3px rgba(0,0,0,0.7);
-    font-weight: normal; /* Adjust weight */
-}
-
-#quiz-over-screen p {
-    font-family: 'Limelight', cursive; /* Use Limelight */
-    font-size: 1.1rem;
-    margin-bottom: 30px;
-    color: #ccc;
-}
-
-#final-scores-container {
-    background-color: rgba(255, 255, 255, 0.05);
-    border: 1px solid #444;
+/* Personality Assessment Container Styling */
+#personality-assessment-container {
+    width: 80%; /* Make it wider */
+    max-width: 700px; /* Set a max width */
+    background-color: rgba(63, 34, 15, 0.7); /* Semi-transparent brown (from splash) */
+    border: 3px solid #b9732e; /* Orange border */
     border-radius: 8px;
-    padding: 20px;
-    margin-bottom: 40px;
+    padding: 30px 40px; /* More padding */
+    margin-bottom: 40px; /* Space below assessment */
+    box-shadow: 0 5px 15px rgba(0,0,0,0.5), /* Outer shadow */
+                inset 0 0 15px rgba(0,0,0,0.3); /* Inner shadow */
+    order: 1; /* Ensure it comes first */
+}
+
+/* Main Diagnosis Heading */
+#personality-assessment-container h2 {
+    font-family: 'Rye', serif;
+    font-size: 2.8rem; /* Larger heading */
+    margin-bottom: 25px; /* More space below heading */
+    color: #ffdd57; /* Brighter gold */
+    text-shadow: 2px 2px 0px #86481a, /* Brown-orange offset */
+                 4px 4px 0px rgba(0,0,0,0.4); /* Standard shadow */
+    font-weight: normal;
+}
+
+/* Loading Text Style */
+#assessment-loading-text {
+    font-family: 'Limelight', cursive;
+    font-size: 1.3rem;
+    color: #9e9173; /* Dull brown */
+    font-style: italic;
+}
+
+/* Assessment Text Content Style */
+#assessment-text-content {
+    font-family: 'Limelight', cursive;
+    font-size: 1.4rem; /* Larger text */
+    line-height: 1.6; /* More line spacing */
+    color: #ecdfbc; /* Pale yellow text */
+    text-shadow: 1px 1px 1px rgba(0,0,0,0.6);
+    min-height: 50px; /* Ensure space even when loading */
+}
+
+/* --- Final Scores Styling (De-emphasized) --- */
+#final-scores-container {
+    width: 80%;
+    max-width: 600px;
+    /* Less prominent background */
+    background-color: rgba(30, 20, 12, 0.4); /* Darker, more transparent */
+    border: 1px solid #3f220f; /* Dark brown border */
+    border-radius: 6px;
+    padding: 15px 20px; /* Reduced padding */
+    margin-bottom: 30px; /* Less space below */
     display: flex;
-    flex-wrap: wrap; /* Allow scores to wrap */
-    justify-content: center; /* Center score items */
-    gap: 10px 25px; /* Spacing between score items */
-    max-width: 80%;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 15px; /* Reduced gap */
+    order: 2; /* Ensure it comes after assessment */
 }
 
-/* Re-use score item styling from scores.css but maybe adjust */
+/* Optional heading for scores */
+#final-scores-container h3 {
+    font-family: 'Rye', serif;
+    font-size: 1.2rem;
+    color: #9e9173; /* Dull brown */
+    text-shadow: 1px 1px 0px rgba(0,0,0,0.3);
+    width: 100%; /* Take full width */
+    text-align: center;
+    margin-bottom: 10px;
+    font-weight: normal;
+    order: -1; /* Place heading above scores */
+}
+
+/* Final Score Item Style */
 #final-scores-container .score-item {
-    font-family: 'Limelight', cursive; /* Use Limelight */
-    font-size: 1rem; /* Slightly larger for final screen */
-    color: #ddd;
+    font-family: 'Limelight', cursive;
+    font-size: 0.9rem; /* Smaller font */
+    color: #cbbe9d; /* Pale yellow-brown */
     white-space: nowrap;
-    background-color: rgba(0,0,0,0.2);
-    padding: 5px 10px;
-    border-radius: 4px;
+    /* Simpler background/border */
+    background-color: transparent;
+    padding: 2px 5px;
+    border-radius: 0;
+    border: none;
 }
 
+/* Final Score Value Style */
 #final-scores-container .score-item span {
-    font-family: 'Limelight', cursive; /* Use Limelight */
-    font-weight: normal; /* Adjust weight */
-    color: #ffdd57; /* Brighter gold for score value */
-    min-width: 30px;
+    font-family: 'Limelight', cursive;
+    font-weight: normal;
+    color: #ecdfbc; /* Pale yellow score value */
+    min-width: 25px;
     display: inline-block;
     text-align: right;
     margin-left: 5px;
 }
 
+/* --- Return Button Styling (Adjusted) --- */
 #return-to-menu-button {
-    font-family: 'Limelight', cursive; /* Use Limelight */
-    padding: 12px 35px;
-    font-size: 1.3rem;
-    font-weight: normal; /* Adjust weight */
+    font-family: 'Limelight', cursive;
+    padding: 10px 30px; /* Slightly smaller */
+    font-size: 1.2rem; /* Slightly smaller */
+    font-weight: normal;
     cursor: pointer;
-    background-color: #007bff; /* Blue */
-    color: white;
-    border: none;
-    border-radius: 6px;
+    /* Steampunk button gradient */
+    background: linear-gradient(to bottom, #9e9173, #5f533d); /* Dull brown gradient */
+    color: #ecdfbc; /* Pale yellow text */
+    border: 1px solid #3f220f; /* Dark brown border */
+    border-radius: 5px;
     text-transform: uppercase;
-    box-shadow: 0 3px #0056b3;
-    transition: background-color 0.1s ease, transform 0.1s ease, box-shadow 0.1s ease;
+    box-shadow: 0 2px 1px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1);
+    text-shadow: 1px 1px 1px rgba(0,0,0,0.4);
+    transition: background 0.1s ease, transform 0.1s ease, box-shadow 0.1s ease;
+    order: 3; /* Ensure it's last */
+    margin-top: 10px; /* Add some margin above */
 }
 
 #return-to-menu-button:hover {
-    background-color: #009bff;
+    background: linear-gradient(to bottom, #cbbe9d, #86481a); /* Lighter hover */
 }
 
 #return-to-menu-button:active {
-    background-color: #0056b3;
-    box-shadow: 0 1px #003d80;
+    background: linear-gradient(to top, #9e9173, #5f533d); /* Inset effect */
+    box-shadow: 0 1px 0px rgba(0,0,0,0.2), inset 0 1px 2px rgba(0,0,0,0.3);
     transform: translateY(1px);
 }
 
