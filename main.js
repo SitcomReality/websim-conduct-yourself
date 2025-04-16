@@ -3,6 +3,8 @@ import * as RoundManager from 'round_manager'; // Updated import from game_manag
 import * as ViewManager from 'view_manager';
 import * as Dashboard from 'dashboard'; // Keep dashboard import for pause/resume logic
 import * as QuizOverView from 'quiz_over_view'; // Added import
+import * as ActionHandler from 'action_handler'; // Added import for track switching
+import * as GameState from 'game_state'; // Added import to check game state
 
 // --- Global Variables ---
 const splashScreen = document.getElementById('splash-screen');
@@ -79,6 +81,62 @@ function togglePause() {
     }
 }
 
+// --- Keyboard Controls ---
+function handleKeyDown(event) {
+    // Ignore inputs if focused on an input element (like quiz length)
+    if (event.target.tagName === 'INPUT') return;
+
+    const isGameActive = GameState.isGameInProgress() && !isPaused;
+    const isNextRoundButtonActive = nextRoundButton && !nextRoundButton.classList.contains('hidden') && !nextRoundButton.disabled;
+    const isSplashScreenVisible = splashScreen && !splashScreen.classList.contains('hidden');
+    const isQuizOverVisible = document.getElementById('quiz-over-screen') && !document.getElementById('quiz-over-screen').classList.contains('hidden'); // Direct check needed here
+
+    if (isGameActive) {
+        switch (event.key) {
+            case 'ArrowLeft':
+            case 'a':
+            case 'A':
+                console.log("Key Press: Left (A)");
+                ActionHandler.handleSwitchTrackAction('A');
+                break;
+            case 'ArrowRight':
+            case 'd':
+            case 'D':
+                console.log("Key Press: Right (D)");
+                ActionHandler.handleSwitchTrackAction('B');
+                break;
+            case ' ': // Spacebar
+                console.log("Key Press: Space (Step On It)");
+                event.preventDefault(); // Prevent default spacebar scroll
+                Dashboard.triggerStepOnIt();
+                break;
+            // Next Round trigger is handled below, only when button is active
+        }
+    }
+
+    // Next Round button available (works even if paused, similar to clicking)
+    if (isNextRoundButtonActive && (event.key === 'ArrowUp' || event.key === 'w' || event.key === 'W' || event.key === 'Enter')) {
+        console.log("Key Press: Up/W/Enter (Next Round)");
+        event.preventDefault(); // Prevent default Enter behavior
+        ViewManager.proceedToNextRound();
+    }
+
+    // Start Game from Splash Screen
+    if (isSplashScreenVisible && event.key === 'Enter') {
+        console.log("Key Press: Enter (Start Game)");
+        event.preventDefault();
+        if (startGameButton) startGameButton.click();
+    }
+
+    // Return to Menu from Quiz Over
+    if (isQuizOverVisible && event.key === 'Enter') {
+         console.log("Key Press: Enter (Return to Menu)");
+         event.preventDefault();
+        if (returnToMenuButton) returnToMenuButton.click();
+    }
+}
+
+
 // --- Event Listeners ---
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -113,6 +171,9 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
         console.error("Return to Menu button not found!");
     }
+
+    // Add global keyboard listener
+    document.addEventListener('keydown', handleKeyDown);
 
     // Initial setup: show splash screen, hide others
     showSplashScreen();
