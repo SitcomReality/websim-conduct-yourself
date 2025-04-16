@@ -6,6 +6,8 @@ import * as NextStopSign from 'next_stop_sign';
 // --- DOM Element References ---
 let imageLeft = null;
 let imageRight = null;
+let captionLeftElement = null; // New reference
+let captionRightElement = null; // New reference
 
 // --- State Variables ---
 let currentViewScenarioId = null;
@@ -33,11 +35,16 @@ const TRANSFORM_ORIGIN_RIGHT_INACTIVE = 'left center'; // Scale away from center
 export function init() {
     imageLeft = document.getElementById('image-left');
     imageRight = document.getElementById('image-right');
+    captionLeftElement = document.getElementById('caption-left'); // Get new element
+    captionRightElement = document.getElementById('caption-right'); // Get new element
     // NextStopSign initialization happens within its own module if imported/used elsewhere,
     // but we might call its methods directly here if needed.
 
     if (!imageLeft || !imageRight) {
         console.error("WindowManager: Failed to find one or more required window image DOM elements!");
+    }
+    if (!captionLeftElement || !captionRightElement) {
+        console.error("WindowManager: Failed to find one or more required caption DOM elements!");
     }
     reset();
     clearImageCache(); // Clear cache on initial load
@@ -143,7 +150,7 @@ export function updateZoom(timeLeft, totalDuration, activeTrack) {
  * @param {string} scenarioId - ID of the current scenario to prevent race conditions.
  */
 export function updateViews(scenario, generateImages, gameInProgress, scenarioId) {
-    if (!imageLeft || !imageRight || !scenario) return;
+    if (!imageLeft || !imageRight || !captionLeftElement || !captionRightElement || !scenario) return; // Added caption checks
 
     currentViewScenarioId = scenarioId;
     viewGameInProgress = gameInProgress;
@@ -159,12 +166,18 @@ export function updateViews(scenario, generateImages, gameInProgress, scenarioId
     imageLeft.textContent = "";
     imageRight.style.backgroundImage = 'none';
     imageRight.textContent = "";
+    captionLeftElement.textContent = ""; // Clear static captions
+    captionRightElement.textContent = ""; // Clear static captions
     NextStopSign.reset(); // Reset signs
 
     // --- Track A ---
     if (trackAData) {
+        const descriptionA = trackAData.description_prompt || "Error: No description";
         // Update NextStopSign without the prefix
-        NextStopSign.updateSign('left', trackAData.description_prompt);
+        NextStopSign.updateSign('left', descriptionA);
+        // Update static caption element
+        captionLeftElement.textContent = descriptionA;
+
         const originalPromptA = trackAData.description_prompt;
 
         if (viewGenerateImages && originalPromptA) {
@@ -198,10 +211,12 @@ export function updateViews(scenario, generateImages, gameInProgress, scenarioId
                     });
             }
         } else {
-            imageLeft.textContent = viewGenerateImages ? "Error: No Prompt" : `[Image Disabled]\n${originalPromptA || 'No Prompt'}`;
+            imageLeft.textContent = viewGenerateImages ? "Error: No Prompt" : `[Image Disabled]`; // Removed description from image placeholder
         }
     } else {
-        NextStopSign.updateSign('left', "Error: Missing Track A data");
+        const errorMsg = "Error: Missing Track A data";
+        NextStopSign.updateSign('left', errorMsg);
+        captionLeftElement.textContent = errorMsg;
         imageLeft.textContent = "Error";
     }
 
@@ -209,6 +224,9 @@ export function updateViews(scenario, generateImages, gameInProgress, scenarioId
     if (trackBData) {
          // Update NextStopSign without the prefix
         NextStopSign.updateSign('right', trackBData.description_prompt);
+        // Update static caption element
+        captionRightElement.textContent = trackBData.description_prompt;
+
         const originalPromptB = trackBData.description_prompt;
 
         if (viewGenerateImages && originalPromptB) {
@@ -242,10 +260,12 @@ export function updateViews(scenario, generateImages, gameInProgress, scenarioId
                     });
             }
         } else {
-            imageRight.textContent = viewGenerateImages ? "Error: No Prompt" : `[Image Disabled]\n${originalPromptB || 'No Prompt'}`;
+            imageRight.textContent = viewGenerateImages ? "Error: No Prompt" : `[Image Disabled]`; // Removed description from image placeholder
         }
     } else {
-        NextStopSign.updateSign('right', "Error: Missing Track B data");
+        const errorMsg = "Error: Missing Track B data";
+        NextStopSign.updateSign('right', errorMsg);
+        captionRightElement.textContent = errorMsg;
         imageRight.textContent = "Error";
     }
 }
@@ -266,6 +286,10 @@ export function reset() {
         imageRight.textContent = "";
         imageRight.style.backgroundImage = "none";
     }
+    // Reset static captions
+    if(captionLeftElement) captionLeftElement.textContent = "";
+    if(captionRightElement) captionRightElement.textContent = "";
+
     currentViewScenarioId = null;
     viewGameInProgress = false;
     // Do NOT clear imageCache here, it persists across rounds
