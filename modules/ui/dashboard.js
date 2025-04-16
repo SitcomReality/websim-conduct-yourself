@@ -2,10 +2,11 @@ import { config } from 'config';
 import * as TimerDisplay from 'timer_display'; // Use import map key
 
 let timerInterval = null;
-let timeLeft = config.TIMER_DURATION;
+let timeLeft = config.TIMER_DURATION; // Default value, will be overwritten by startTimer
 let timeoutCallback = null;
 let tickCallback = null;
 let switchCallback = null;
+let stepOnItCallback = null; // Added callback for step on it action
 let isTimerPaused = false;
 let gameInProgressRef = () => false; // Reference to check game progress state
 

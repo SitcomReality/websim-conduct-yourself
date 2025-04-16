@@ -12,6 +12,7 @@ import * as ViewManager from '../ui/view_manager.js';
 import * as WindowManager from '../ui/window_manager.js';
 import * as Effects from '../ui/effects.js';
 import * as ImageGenerator from '../ai/image_generator.js';
+import * as TransitionManager from '../ui/transition_manager.js';
 
 // --- Constants --- 
 const PRELOAD_TIMEOUT_MS = 10000; 
@@ -27,24 +28,34 @@ function endRound() {
     GameState.setGameInProgress(false);
     console.log(`RoundManager: Ending round ${GameState.getRoundNumber()}...`);
 
+    // Stop the timer first
+    Dashboard.stopTimer(); // Ensure timer is fully stopped
+
     const chosenTrackId = GameState.getActiveTrack();
     const roundStartTrack = GameState.getRoundStartTrack();
     const didSwitch = (chosenTrackId !== roundStartTrack);
-    const timerRanOut = true; 
+    // Check if timer actually ran out vs Step On It
+    // NOTE: We only call endRound from handleTimeout() or handleStepOnIt() now
+    // We need a reliable way to know which path was taken. Let's assume Dashboard.stopTimer()
+    // was called right before endRound by the initiating function (handleTimeout or handleStepOnIt).
+    // If timeLeft is 0 after stopTimer, it implies timeout.
+    const timerRanOut = Dashboard.getTimeLeft() <= 0;
 
     const currentScenario = GameState.getCurrentScenario();
 
     // Validate scenario data before proceeding
     if (!currentScenario || !currentScenario.track_a || !currentScenario.track_b) {
         console.error("RoundManager: Scenario data missing in endRound. Aborting scoring.");
-        ViewManager.resetView();
+        // Attempt to reset view to avoid getting stuck
+        ViewManager.resetGameView(); // Use the correct reset function name
+        // Possibly force back to splash screen? For now, just log and stop.
         return;
     }
 
     // Log the outcome
     const impactedTrackData = (chosenTrackId === 'A') ? currentScenario.track_a : currentScenario.track_b;
     const sparedTrackData = (chosenTrackId === 'A') ? currentScenario.track_b : currentScenario.track_a;
-    console.log(`RoundManager: Timer ended. Impact on Track ${chosenTrackId}:`, impactedTrackData);
+    console.log(`RoundManager: Outcome: ${timerRanOut ? 'Timer ran out.' : 'Stepped on it.'} Impact on Track ${chosenTrackId}:`, impactedTrackData);
     console.log(`RoundManager: Spared Track ${chosenTrackId === 'A' ? 'B' : 'A'}:`, sparedTrackData);
 
     // Calculate score changes based on the outcome
@@ -63,16 +74,20 @@ function endRound() {
     // Check if Quiz Mode is over
     if (GameState.getRoundNumber() >= GameState.getTotalRounds()) {
         console.log("RoundManager: Quiz mode complete!");
+        // Delegate showing the screen to ViewManager or potentially ScreenManager
         ViewManager.showQuizOverScreen(PlayerState.getScores());
     } else {
         // Trigger visual effects for the end of the round
         console.log("RoundManager: Triggering end round effects...");
-        ViewManager.triggerEndRoundEffects(); 
+        ViewManager.triggerEndRoundEffects();
 
         // Wait for the blood effect duration, then start preparing the next round.
         setTimeout(() => {
+             // Check again before preparing: ensure we didn't somehow restart or are already preparing
              if (!GameState.isGameInProgress() && !GameState.isPreparingNextRound()) {
                 handleEndOfRoundEffectsComplete();
+             } else {
+                 console.warn("RoundManager: Skipping next round prep after effects - game state changed.");
              }
         }, END_EFFECT_DURATION_MS);
     }
@@ -96,11 +111,19 @@ async function prepareNextScenario() {
         console.warn("RoundManager: Already preparing next round, skipping.");
         return;
     }
+     // Check if we've already finished the quiz (edge case if effects timeout overlaps with quiz end)
+    if (GameState.getRoundNumber() >= GameState.getTotalRounds() && GameState.getRoundNumber() > 0) { // Ensure round > 0 check for first load
+        console.log("RoundManager: Quiz already completed, skipping final scenario prep.");
+        // Make sure quiz over screen is shown if we end up here somehow
+        ViewManager.showQuizOverScreen(PlayerState.getScores());
+        return;
+    }
     GameState.setIsPreparingNextRound(true);
 
     const isFirstRound = GameState.getRoundNumber() === 0; // Check *before* incrementing
 
-    // Increment round number here, *after* checking if it's the first round setup
+    // Increment round number state here, *after* checking if it's the first round setup
+    // Only increment if it's *not* the initial preparation phase
     if (!isFirstRound) {
         GameState.incrementRoundNumber();
     }
@@ -109,14 +132,12 @@ async function prepareNextScenario() {
     const totalRounds = GameState.getTotalRounds();
 
     // If this is the initial preparation (before round 1), set round number to 1 for display/logic
-    const effectiveRoundNumber = isFirstRound ? 1 : roundNumber;
+    const effectiveRoundNumberForDisplay = isFirstRound ? 1 : roundNumber;
 
-    console.log(`RoundManager: Preparing scenario for round ${effectiveRoundNumber}/${totalRounds}...`);
+    console.log(`RoundManager: Preparing scenario for round ${effectiveRoundNumberForDisplay}/${totalRounds}...`);
 
-    // Show generating state (handled differently for first round potentially)
-    if (!isFirstRound) {
-        ViewManager.showGeneratingState(); // Show on Next Round button
-    } // For first round, loading is shown on splash screen button
+    // Show generating state (handled by TransitionManager now)
+    TransitionManager.showGeneratingState();
 
     const nextScenario = ScenarioGenerator.getNextScenario(PlayerState.getScores());
     GameState.setPreparedScenario(nextScenario);
@@ -125,16 +146,18 @@ async function prepareNextScenario() {
         console.log("RoundManager: Preloading images for next round...");
         const preloadStartTime = performance.now();
 
-        const imagePromiseA = ImageGenerator.generate(nextScenario.track_a.description_prompt)
+        // Use WindowManager's cache mechanism implicitly via generate calls
+        // Generate calls now handle caching directly within WindowManager
+        const imagePromiseA = WindowManager.generateAndCacheImage(nextScenario.track_a.description_prompt)
             .catch(e => { console.error("Preload Error A:", e); return null; });
-        const imagePromiseB = ImageGenerator.generate(nextScenario.track_b.description_prompt)
+        const imagePromiseB = WindowManager.generateAndCacheImage(nextScenario.track_b.description_prompt)
             .catch(e => { console.error("Preload Error B:", e); return null; });
 
         const timeoutPromise = new Promise(resolve => setTimeout(() => resolve({ timedOut: true }), PRELOAD_TIMEOUT_MS));
 
         try {
             const raceResult = await Promise.race([
-                Promise.allSettled([imagePromiseA, imagePromiseB]),
+                Promise.allSettled([imagePromiseA, imagePromiseB]), // Wait for both to settle (finish or fail)
                 timeoutPromise
             ]);
 
@@ -145,8 +168,8 @@ async function prepareNextScenario() {
                 console.warn(`RoundManager: Image preloading timed out after ${preloadDuration}ms.`);
             } else {
                 console.log(`RoundManager: Image preloading finished in ${preloadDuration}ms.`);
-                // Optional: Log detailed results if needed
-                // raceResult.forEach((result, index) => { ... });
+                // Results are implicitly stored in WindowManager cache
+                // raceResult.forEach((result, index) => { ... }); // logging if needed
             }
         } catch (error) {
             console.error("RoundManager: Unexpected error during image preloading race:", error);
@@ -154,45 +177,52 @@ async function prepareNextScenario() {
 
     } else {
         console.log("RoundManager: Image generation disabled or scenario incomplete, skipping preload.");
-        await new Promise(resolve => setTimeout(resolve, 300));
+        await new Promise(resolve => setTimeout(resolve, 300)); // Short delay for perceived loading
     }
 
-    // Hide generating state
-    if (!isFirstRound) {
-        ViewManager.hideGeneratingState();
-    } // For first round, the splash screen button will be reset by ViewManager
+    // Hide generating state (TransitionManager handles splash button vs. next round button)
+    TransitionManager.hideGeneratingState();
 
     const preparedScenario = GameState.getPreparedScenario();
-    console.log(`RoundManager: Preparation complete for round ${effectiveRoundNumber}. Scenario ready.`);
+    if (!preparedScenario) {
+        console.error("RoundManager: Prepared scenario is missing after loading! Aborting.");
+        GameState.setIsPreparingNextRound(false);
+        // Handle error - maybe reset?
+        return;
+    }
+    console.log(`RoundManager: Preparation complete for round ${effectiveRoundNumberForDisplay}. Scenario ready.`);
     GameState.setIsPreparingNextRound(false);
 
     // --- Transition Logic ---
     if (isFirstRound) {
-        // Now increment the round number state for the actual first round
+        // Now actually increment the state's round number for the real round 1
         GameState.incrementRoundNumber();
         if (GameState.isAutoPlowEnabled()) {
             console.log("RoundManager: First round & Auto-Plow enabled. Starting directly.");
-            ViewManager.startFirstRoundDirectly(preparedScenario);
+            // Delegate the screen transition and start logic to TransitionManager
+            TransitionManager.startFirstRoundDirectly(preparedScenario, startRoundWithScenario);
         } else {
             console.log("RoundManager: First round & Auto-Plow disabled. Showing Start Round button.");
-            ViewManager.showStartRoundButton(preparedScenario);
+            // Delegate showing the button and screen transition to TransitionManager
+            TransitionManager.showStartRoundButton(preparedScenario, startRoundWithScenario);
         }
     } else {
         // Subsequent rounds
         if (GameState.isAutoPlowEnabled()) {
             console.log("RoundManager: Auto-Plow enabled. Triggering automatic wipe and start.");
-            ViewManager.triggerAutoWipeAndStart(preparedScenario); // Regular wipe transition
+             // Delegate the wipe and start logic to TransitionManager
+            TransitionManager.triggerAutoWipeAndStart(preparedScenario, startRoundWithScenario);
         } else {
             console.log("RoundManager: Auto-Plow disabled. Showing Next Round button.");
-            ViewManager.showNextRoundButton(preparedScenario); // Regular button display
+             // Delegate showing the button to TransitionManager
+            TransitionManager.showNextRoundButton(preparedScenario, startRoundWithScenario);
         }
     }
 }
 
-
 /**
  * Starts a round visually *after* the scenario is prepared and any necessary transitions (wipe or direct) are complete.
- * This function is called by ViewManager (after wipe) or directly for the first round.
+ * This function is called by TransitionManager (after wipe or button click).
  * @param {Object} scenario - The scenario to use for this round.
  */
 export function startRoundWithScenario(scenario) {
@@ -207,6 +237,12 @@ export function startRoundWithScenario(scenario) {
 
     const roundNumber = GameState.getRoundNumber();
     const totalRounds = GameState.getTotalRounds();
+     // Safety check: ensure we haven't exceeded total rounds
+     if (roundNumber > totalRounds) {
+        console.warn(`RoundManager: Attempting to start round ${roundNumber}, but total rounds (${totalRounds}) exceeded. Stopping.`);
+        ViewManager.showQuizOverScreen(PlayerState.getScores()); // Show end screen if somehow missed
+        return;
+    }
     console.log(`RoundManager: Visually starting round ${roundNumber}/${totalRounds}...`);
     GameState.setGameInProgress(true);
     GameState.setCurrentScenario(scenario);
@@ -217,8 +253,12 @@ export function startRoundWithScenario(scenario) {
     // If it's the very first round, force 'A' or randomize. Otherwise, use the track from the *previous* round's end.
     if (roundNumber === 1) {
          startTrack = config.INITIAL_TRACK === 'RANDOM' ? (Math.random() < 0.5 ? 'A' : 'B') : config.INITIAL_TRACK;
+         // Reset scores on first round start
+         PlayerState.init();
+         Dashboard.updateScoreDisplay(PlayerState.getScores()); // Clear score display
     } else if (startTrack !== 'A' && startTrack !== 'B') {
         // Fallback if state is somehow invalid after round 1
+        console.warn(`RoundManager: Invalid start track state (${startTrack}) for round ${roundNumber}. Randomizing.`);
         startTrack = (Math.random() < 0.5 ? 'A' : 'B');
     }
     GameState.setActiveTrack(startTrack);
@@ -228,11 +268,8 @@ export function startRoundWithScenario(scenario) {
 
     // Calculate timer duration for this round
     const baseDuration = config.QUIZ_INITIAL_TIMER;
-    // Ensure reductionPerRound calculation avoids division by zero if totalRounds is 1
     const reductionPerRound = totalRounds > 1 ? (baseDuration - 1) / (totalRounds - 1) : 0;
-    // Clamp timer duration between 1 and baseDuration
     const currentRoundDuration = Math.max(1, Math.min(baseDuration, Math.round(baseDuration - (roundNumber - 1) * reductionPerRound)));
-
 
     GameState.setCurrentRoundDuration(currentRoundDuration);
     console.log(`RoundManager: Round ${roundNumber} Timer Duration: ${currentRoundDuration}s`);
@@ -257,7 +294,7 @@ export function startRoundWithScenario(scenario) {
     if (GameState.isKeanuBullockEnabled()) {
         console.log("RoundManager: Keanu Bullock mode active, triggering Step On It soon...");
         setTimeout(() => {
-            if (GameState.isGameInProgress()) {
+            if (GameState.isGameInProgress()) { // Check if still in progress before triggering
                  Dashboard.triggerStepOnIt();
             }
         }, 100); // Short delay after round starts visually
@@ -270,9 +307,9 @@ export function startRoundWithScenario(scenario) {
  * Callback function executed when the round timer reaches zero.
  */
 function handleTimeout() {
-    if (!GameState.isGameInProgress()) return;
-    console.log("Time ran out! Final decision locked.");
-    Dashboard.stopTimer();
+    if (!GameState.isGameInProgress()) return; // Check if still in progress
+    console.log("RoundManager: Timer ran out! Final decision locked.");
+    // Dashboard.stopTimer(); // Stop timer is handled within endRound now
     endRound();
 }
 
@@ -283,15 +320,24 @@ function handleTimeout() {
 function handleTimerTick(timeLeft) {
     TimerDisplay.update(timeLeft);
     if (GameState.isGameInProgress()) {
-        const scenario = GameState.getCurrentScenario();
         const duration = GameState.getCurrentRoundDuration();
         const activeTrack = GameState.getActiveTrack();
-        if (scenario) {
-            ViewManager.updateZoom(scenario, timeLeft, duration, activeTrack);
-        }
+        // No need to get scenario here, updateZoom only needs time/track
+        ViewManager.updateZoom(timeLeft, duration, activeTrack);
     }
 }
 
+// --- New: Handler for "Step On It" Action ---
+/**
+ * Called by Dashboard when the "Step On It" button is clicked or triggered.
+ * Ends the round prematurely.
+ */
+function handleStepOnIt() {
+    if (!GameState.isGameInProgress()) return; // Check if still in progress
+    console.log("RoundManager: Step On It triggered! Ending round early.");
+    // Dashboard.stopTimer(); // Stop timer is handled within endRound now
+    endRound(); // End round, timerRanOut will be false
+}
 
 // --- Initialization ---
 
@@ -312,18 +358,23 @@ export function startGame(generateImages, quizLength, autoPlow, keanuMode) {
     // Initialize other modules that depend on state or need setup
     PlayerState.init();
     ActionHandler.init(); 
-    Dashboard.init(ActionHandler.handleSwitchTrackAction);
-    WindowManager.clearImageCache();
+    // Pass both switch handler AND step on it handler to dashboard init
+    Dashboard.init(ActionHandler.handleSwitchTrackAction, handleStepOnIt);
+    WindowManager.clearImageCache(); // Clear image cache for new game
+
+    // Reset core game view elements via ViewManager
+    ViewManager.resetGameView();
+    // Reset transition states (buttons) via TransitionManager
+    TransitionManager.reset();
 
     // Update displays to initial state (buttons disabled, timer reset)
     Dashboard.updateScoreDisplay(PlayerState.getScores());
     Dashboard.updateCurrentTrack('?');
     TimerDisplay.reset(config.QUIZ_INITIAL_TIMER);
-    ViewManager.resetView(); // Resets game container elements, keeps it hidden
 
     // Start the preparation for the first round.
-    // ViewManager will handle showing the game container when prep is done.
-    // Use a minimal timeout to ensure DOM updates from resetView are processed.
+    // TransitionManager will handle showing the game container when prep is done.
+    // Use a minimal timeout to ensure DOM updates from resets are processed.
     setTimeout(() => {
         prepareNextScenario();
     }, 100);

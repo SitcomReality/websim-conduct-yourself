@@ -1,7 +1,7 @@
 // Manages the content and appearance of the left and right window views.
 
 import * as ImageGenerator from '../ai/image_generator.js';
-import * as NextStopSign from 'next_stop_sign';
+import * as NextStopSign from 'next_stop_sign'; // Keep import if needed for direct calls
 
 // --- DOM Element References ---
 let imageLeft = null;
@@ -25,7 +25,28 @@ const BASE_TRANSFORM_RIGHT_INACTIVE = `matrix3d(1, 0, 0, -0.004, 0, 1, 0, 0, 0, 
 const POSITION_RIGHT_INACTIVE = { top: '-30px', left: '60px' }; // Positive value pushes it right
 const TRANSFORM_ORIGIN_RIGHT_INACTIVE = 'left center'; // Scale away from center
 
-// --- Image Caching --- (Removed preload specific logic)
+// --- Image Caching ---
+
+/**
+ * Generates an image URL if needed and caches it.
+ * Returns the cached URL if available.
+ * @param {string} prompt - The image generation prompt.
+ * @returns {Promise<string|null>} - The image URL or null.
+ */
+export async function generateAndCacheImage(prompt) {
+    if (!prompt) return null;
+    if (imageCache[prompt]) {
+        console.log(`WindowManager: Using cached image for: ${prompt}`);
+        return imageCache[prompt];
+    }
+    console.log(`WindowManager: Generating image for: ${prompt}`);
+    const url = await ImageGenerator.generate(prompt);
+    if (url) {
+        imageCache[prompt] = url;
+        console.log(`WindowManager: Cached image for: ${prompt}`);
+    }
+    return url;
+}
 
 /**
  * Initializes references to window elements.
@@ -33,8 +54,7 @@ const TRANSFORM_ORIGIN_RIGHT_INACTIVE = 'left center'; // Scale away from center
 export function init() {
     imageLeft = document.getElementById('image-left');
     imageRight = document.getElementById('image-right');
-    // NextStopSign initialization happens within its own module if imported/used elsewhere,
-    // but we might call its methods directly here if needed.
+    // NextStopSign initialization happens within its own module
 
     if (!imageLeft || !imageRight) {
         console.error("WindowManager: Failed to find one or more required window image DOM elements!");
@@ -65,7 +85,7 @@ function resetWindowStyles(element) {
  * @param {string} activeTrack - The track the trolley is heading towards ('A' or 'B').
  */
 export function updateZoom(timeLeft, totalDuration, activeTrack) {
-    if (!imageLeft || !imageRight) return;
+    if (!imageLeft || !imageRight || totalDuration <= 0) return; // Added check for totalDuration > 0
 
     // Calculate linear progress (0 = start, 1 = end)
     const clampedTimeLeft = Math.max(0, timeLeft);
@@ -135,8 +155,9 @@ export function updateZoom(timeLeft, totalDuration, activeTrack) {
 }
 
 /**
- * Updates the content (text and images) of the track view windows and next stop signs.
- * Uses the image cache if available, otherwise generates and caches the image.
+ * Updates the content (text and images) of the track view windows.
+ * Uses the image cache if available, otherwise shows loading/error states.
+ * Assumes images have been preloaded/cached via `generateAndCacheImage`.
  * @param {Object} scenario - The current scenario data.
  * @param {boolean} generateImages - Flag indicating if images should be generated.
  * @param {boolean} gameInProgress - Current game progress state.
@@ -159,105 +180,57 @@ export function updateViews(scenario, generateImages, gameInProgress, scenarioId
     imageLeft.textContent = "";
     imageRight.style.backgroundImage = 'none';
     imageRight.textContent = "";
-    NextStopSign.reset(); // Reset signs
+    // Sign updates are handled separately by ViewManager coordinating with NextStopSign module
 
     // --- Track A ---
     if (trackAData) {
-        // Update NextStopSign without the prefix
-        NextStopSign.updateSign('left', trackAData.description_prompt);
         const originalPromptA = trackAData.description_prompt;
-
         if (viewGenerateImages && originalPromptA) {
-            // Check cache first
-            if (imageCache[originalPromptA]) {
-                console.log(`WindowManager: Using cached image for Track A: ${originalPromptA}`);
-                imageLeft.style.backgroundImage = `url(${imageCache[originalPromptA]})`;
+            const cachedUrl = imageCache[originalPromptA];
+            if (cachedUrl) {
+                imageLeft.style.backgroundImage = `url(${cachedUrl})`;
                 imageLeft.textContent = '';
             } else {
-                // Generate new image if not cached
-                imageLeft.textContent = "Loading...";
-                ImageGenerator.generate(originalPromptA)
-                    .then(url => {
-                        // Check if the view is still for the same scenario and game is running
-                        if (viewGameInProgress && currentViewScenarioId === scenarioId) {
-                            if (url) {
-                                imageLeft.style.backgroundImage = `url(${url})`;
-                                imageLeft.textContent = '';
-                                imageCache[originalPromptA] = url; // Cache the generated image URL
-                                console.log(`WindowManager: Cached image for Track A: ${originalPromptA}`);
-                            } else {
-                                imageLeft.textContent = "Image Failed";
-                            }
-                        }
-                    })
-                    .catch(error => {
-                        console.error("Error generating image for left window (Track A):", error);
-                        if (viewGameInProgress && currentViewScenarioId === scenarioId) {
-                            imageLeft.textContent = "Image Error";
-                        }
-                    });
+                // Image wasn't cached (or failed during preload) - show appropriate state
+                imageLeft.textContent = "Image Unavailable"; // Or "Loading Failed"
+                console.warn(`WindowManager: Image not found in cache for Track A: ${originalPromptA}`);
             }
         } else {
             imageLeft.textContent = viewGenerateImages ? "Error: No Prompt" : `[Image Disabled]\n${originalPromptA || 'No Prompt'}`;
         }
     } else {
-        NextStopSign.updateSign('left', "Error: Missing Track A data");
-        imageLeft.textContent = "Error";
+        imageLeft.textContent = "Error: Missing Track A data";
     }
 
     // --- Track B ---
     if (trackBData) {
-         // Update NextStopSign without the prefix
-        NextStopSign.updateSign('right', trackBData.description_prompt);
         const originalPromptB = trackBData.description_prompt;
-
         if (viewGenerateImages && originalPromptB) {
-            // Check cache first
-            if (imageCache[originalPromptB]) {
-                console.log(`WindowManager: Using cached image for Track B: ${originalPromptB}`);
-                imageRight.style.backgroundImage = `url(${imageCache[originalPromptB]})`;
+            const cachedUrl = imageCache[originalPromptB];
+            if (cachedUrl) {
+                imageRight.style.backgroundImage = `url(${cachedUrl})`;
                 imageRight.textContent = '';
             } else {
-                // Generate new image if not cached
-                imageRight.textContent = "Loading...";
-                ImageGenerator.generate(originalPromptB)
-                    .then(url => {
-                        // Check if the view is still for the same scenario and game is running
-                        if (viewGameInProgress && currentViewScenarioId === scenarioId) {
-                            if (url) {
-                                imageRight.style.backgroundImage = `url(${url})`;
-                                imageRight.textContent = '';
-                                imageCache[originalPromptB] = url; // Cache the generated image URL
-                                console.log(`WindowManager: Cached image for Track B: ${originalPromptB}`);
-                            } else {
-                                imageRight.textContent = "Image Failed";
-                            }
-                        }
-                    })
-                    .catch(error => {
-                        console.error("Error generating image for right window (Track B):", error);
-                        if (viewGameInProgress && currentViewScenarioId === scenarioId) {
-                            imageRight.textContent = "Image Error";
-                        }
-                    });
+                 // Image wasn't cached (or failed during preload)
+                imageRight.textContent = "Image Unavailable";
+                console.warn(`WindowManager: Image not found in cache for Track B: ${originalPromptB}`);
             }
         } else {
             imageRight.textContent = viewGenerateImages ? "Error: No Prompt" : `[Image Disabled]\n${originalPromptB || 'No Prompt'}`;
         }
     } else {
-        NextStopSign.updateSign('right', "Error: Missing Track B data");
-        imageRight.textContent = "Error";
+        imageRight.textContent = "Error: Missing Track B data";
     }
 }
 
 /**
- * Resets the window views and next stop signs to a neutral state between rounds.
+ * Resets the window views to a neutral state between rounds.
  * Does NOT clear the image cache.
  */
 export function reset() {
     resetWindowStyles(imageLeft);
     resetWindowStyles(imageRight);
-    NextStopSign.reset();
+    // NextStopSign.reset(); // Resetting signs is handled by ViewManager/NextStopSign module
     if(imageLeft) {
         imageLeft.textContent = "";
         imageLeft.style.backgroundImage = "none";
