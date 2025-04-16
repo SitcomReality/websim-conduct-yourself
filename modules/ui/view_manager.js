@@ -20,6 +20,8 @@ let roundNumberElement = null; // Reference to the round number element
 let totalRoundsElement = null; // Reference to the total rounds element
 let captionLeftTextElement = null; // Reference for left caption text span
 let captionRightTextElement = null; // Reference for right caption text span
+let resultLeftElement = null; // New reference for left result indicator
+let resultRightElement = null; // New reference for right result indicator
 
 // --- Initialization ---
 
@@ -36,6 +38,8 @@ export function initViewManager() {
     totalRoundsElement = document.getElementById('total-rounds');
     captionLeftTextElement = document.querySelector('#caption-left .caption-text');
     captionRightTextElement = document.querySelector('#caption-right .caption-text');
+    resultLeftElement = document.getElementById('result-left'); // Initialize new elements
+    resultRightElement = document.getElementById('result-right'); // Initialize new elements
 
     if (!gameContainer) console.error("ViewManager: Game container not found!");
     if (!splashScreen) console.error("ViewManager: Splash screen not found!");
@@ -51,6 +55,9 @@ export function initViewManager() {
     }
     if (!captionLeftTextElement || !captionRightTextElement) {
         console.error("ViewManager: Console caption text elements not found!");
+    }
+    if (!resultLeftElement || !resultRightElement) {
+        console.error("ViewManager: Console result indicator elements not found!"); // Add check for new elements
     }
 
     TrolleyView.init();
@@ -105,9 +112,10 @@ export function prepareRoundVisuals(scenario, activeTrack, generateImages, round
     console.log("ViewManager: Preparing visuals for new round.");
 
     // Reset effects *before* showing new content (critical after a round ends)
-    // This ensures particles/blood are cleared if transitioning normally.
+    // This ensures particles/blood/results are cleared if transitioning normally.
     // If it's the first round, resetWiper does nothing harmful.
-    Effects.resetWiper();
+    // ViewManager.resetView() now includes hiding results, so it's called before this.
+    // Effects.resetWiper(); // No longer needed here, resetView handles it
 
     TrolleyView.setVisualState(activeTrack); // Set initial trolley orientation/windshield
     WindowManager.updateViews(scenario, generateImages, true, scenario.id); // Update window content (pass game state)
@@ -141,11 +149,11 @@ export function prepareRoundVisuals(scenario, activeTrack, generateImages, round
  */
 export function switchTrackView(scenario, newActiveTrack, timeLeft, totalDuration) {
     TrolleyView.setVisualState(newActiveTrack); // Update trolley orientation/windshield
-    updateZoom(scenario, timeLeft, totalDuration, newActiveTrack); // Update window zoom AND sign perspective
+    updateZoom(scenario, newActiveTrack, timeLeft, totalDuration); // This should update captions implicitly now
 }
 
 /**
- * Triggers the visual effects for the end of a round (explosion and blood).
+ * Triggers the visual effects for the end of a round (explosion, blood, and result indicators).
  */
 export function triggerEndRoundEffects() {
     console.log("ViewManager: Triggering end round effects (visual only).");
@@ -153,8 +161,41 @@ export function triggerEndRoundEffects() {
         nextRoundButton.classList.add('hidden'); // Ensure button is hidden
         nextRoundButton.disabled = true;
     }
+
     // Trigger particle explosion AND blood drip
     Effects.triggerExplosionEffect();
+
+    // --- Show Result Indicators ---
+    const chosenTrackId = GameState.getActiveTrack();
+    if (resultLeftElement && resultRightElement) {
+        resultLeftElement.classList.remove('hidden', 'visible', 'saved', 'sacrificed');
+        resultRightElement.classList.remove('hidden', 'visible', 'saved', 'sacrificed');
+
+        if (chosenTrackId === 'A') {
+            resultLeftElement.textContent = "Sacrificed";
+            resultLeftElement.classList.add('sacrificed');
+            resultRightElement.textContent = "Saved";
+            resultRightElement.classList.add('saved');
+        } else if (chosenTrackId === 'B') {
+            resultLeftElement.textContent = "Saved";
+            resultLeftElement.classList.add('saved');
+            resultRightElement.textContent = "Sacrificed";
+            resultRightElement.classList.add('sacrificed');
+        } else {
+             console.warn("ViewManager: Invalid chosen track ID for end round effects:", chosenTrackId);
+             return; // Don't show indicators if track is invalid
+        }
+
+        // Make them visible after setting content/classes
+        // Use requestAnimationFrame to ensure styles are applied before adding 'visible'
+        requestAnimationFrame(() => {
+            resultLeftElement.classList.add('visible');
+            resultRightElement.classList.add('visible');
+        });
+
+    } else {
+         console.error("ViewManager: Could not find result indicator elements to show.");
+    }
     // The timeout to start next round prep is now handled in RoundManager.endRound
 }
 
@@ -163,6 +204,7 @@ export function triggerEndRoundEffects() {
  * Called by RoundManager when image generation starts.
  */
 export function showGeneratingState() {
+    // Reset view clears results, so no need to explicitly hide them here
     if (nextRoundButton) {
         nextRoundButton.textContent = "Generating...";
         nextRoundButton.disabled = true; // Ensure it's disabled
@@ -182,6 +224,7 @@ export function showGeneratingState() {
  * Called by RoundManager before showing the button or starting the auto-wipe.
  */
 export function hideGeneratingState() {
+    // Reset view clears results, so no need to explicitly hide them here
     // Reset next round button (even if hidden)
     if (nextRoundButton) {
         nextRoundButton.textContent = "Next Round";
@@ -207,6 +250,9 @@ export function showStartRoundButton(scenario) {
     }
     console.log("ViewManager: Showing Start Round button for first round.");
     preparedScenarioForNextRound = scenario; // Store the prepared scenario
+
+    // Reset view elements *before* showing the button/game container
+    resetView(); // This ensures results indicators are hidden
 
     // Use the 'nextRoundButton' element, but change its text
     if (nextRoundButton) {
@@ -238,6 +284,9 @@ export function showNextRoundButton(scenario) {
     console.log("ViewManager: Showing Next Round button.");
     preparedScenarioForNextRound = scenario; // Store the prepared scenario
 
+    // Reset view *before* showing the button (clears results from previous round)
+    resetView(); // This might be slightly redundant if called elsewhere, but ensures cleanup
+
     if (nextRoundButton) {
         nextRoundButton.textContent = "Next Round"; // Ensure correct text
         nextRoundButton.classList.remove('hidden');
@@ -259,7 +308,8 @@ function startNextRoundVisuals() {
         // Handle error state? Reset?
         return;
     }
-    // Call RoundManager to handle the logic of actually starting the round
+    // PrepareRoundVisuals is now called *within* startRoundWithScenario
+    // resetView(); // Reset is now handled before the wipe/button press starts the transition
     RoundManager.startRoundWithScenario(preparedScenarioForNextRound);
     preparedScenarioForNextRound = null; // Clear the stored scenario after use
 }
@@ -283,14 +333,17 @@ export function proceedToNextRound() {
     // Determine if it's the first round by checking the button text or game state
     const isFirstRoundStart = (nextRoundButton && nextRoundButton.textContent === "Start Round") || GameState.getRoundNumber() === 1; // Check if round number is 1 (after increment)
 
+    // **IMPORTANT: Reset view here before starting transition**
+    resetView();
+
     if (isFirstRoundStart) {
         console.log("ViewManager: 'Start Round' button clicked. Starting round directly.");
         // Directly start the first round's visuals without a wipe
         startNextRoundVisuals(); // This calls RoundManager.startRoundWithScenario
     } else {
         console.log("ViewManager: 'Next Round' button clicked. Triggering wipe...");
-        // Reset effects *before* starting the wipe for subsequent rounds
-        Effects.resetWiper();
+        // Reset effects *again* right before wipe (might be redundant but safe)
+        // Effects.resetWiper(); // resetView() already calls this
         // Trigger the wipe, passing the function to start the next round visually as the callback
         Effects.triggerWipe(startNextRoundVisuals);
     }
@@ -308,6 +361,9 @@ export function startFirstRoundDirectly(scenario) {
     }
     console.log("ViewManager: Starting first round directly (auto-plow).");
     preparedScenarioForNextRound = scenario; // Store the prepared scenario
+
+    // Reset view elements *before* showing the game container
+    resetView(); // This ensures results indicators are hidden
 
     // Hide splash, show game container
     if (splashScreen) splashScreen.classList.add('hidden');
@@ -340,8 +396,9 @@ export function triggerAutoWipeAndStart(scenario) {
         nextRoundButton.classList.add('hidden');
     }
 
-    // Reset effects *before* starting the wipe
-    Effects.resetWiper();
+    // **IMPORTANT: Reset view here before starting wipe**
+    resetView();
+
     // Trigger the wipe, passing the function to start the next round visually as the callback
     Effects.triggerWipe(startNextRoundVisuals);
 }
@@ -371,8 +428,23 @@ export function resetView() {
     if (captionLeftTextElement) captionLeftTextElement.textContent = "";
     if (captionRightTextElement) captionRightTextElement.textContent = "";
 
+    // --- New: Hide Result Indicators ---
+    if (resultLeftElement) {
+        resultLeftElement.classList.remove('visible');
+        resultLeftElement.classList.add('hidden'); // Add hidden for display:none
+        resultLeftElement.textContent = ""; // Clear text
+        resultLeftElement.classList.remove('saved', 'sacrificed'); // Clear state classes
+    }
+     if (resultRightElement) {
+        resultRightElement.classList.remove('visible');
+        resultRightElement.classList.add('hidden'); // Add hidden for display:none
+        resultRightElement.textContent = ""; // Clear text
+        resultRightElement.classList.remove('saved', 'sacrificed'); // Clear state classes
+    }
+    // --- End New ---
+
     // Make sure game container is hidden on full reset (will be shown by start flow)
-    if (gameContainer) gameContainer.classList.add('hidden');
+    // if (gameContainer) gameContainer.classList.add('hidden'); // This is handled by showSplashScreen now
 }
 
 /**
@@ -383,7 +455,10 @@ export function resetView() {
 export function showQuizOverScreen(finalScores) {
     console.log("ViewManager: Requesting Quiz Over screen display.");
 
-    // Hide game elements *before* showing quiz over
+    // Reset the game view *before* showing quiz over
+    resetView();
+
+    // Hide game container explicitly if still visible
     if (gameContainer) gameContainer.classList.add('hidden');
 
     // Show quiz over screen

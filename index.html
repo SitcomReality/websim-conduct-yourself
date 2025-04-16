@@ -34,8 +34,8 @@
             "particle_system": "./modules/ui/particle_system.js",
             "timer_display": "./modules/ui/console/timer_display.js",
             "quiz_over_view": "./modules/ui/quiz_over_view.js",
-            "player_state": "./modules/game_logic/player_state.js",
-            "scenario_generator": "./modules/game_logic/scenario_generator.js",
+            "player_state":.js",
+            "scenario_generator": "./modules/game_logic/sc "./modules/game_logic/player_stateenario_generator.js",
             "image_generator": "./modules/ai/image_generator.js",
             "pov_enhancer": "./modules/ai/prompt_engineering/pov_enhancer.js",
             "subject_enhancer": "./modules/ai/prompt_engineering/subject_enhancer.js",
@@ -117,6 +117,7 @@
                 <div id="caption-left" class="console-caption">
                     <span class="caption-arrow caption-arrow-left">◀</span>
                     <span class="caption-text">Left Caption Area</span>
+                    <div id="result-left" class="choice-result left hidden"></div>
                 </div>
                 <div class="console-center">
                     <div id="timer">30</div>
@@ -125,6 +126,7 @@
                 <div id="caption-right" class="console-caption">
                     <span class="caption-text">Right Caption Area</span>
                     <span class="caption-arrow caption-arrow-right">▶</span>
+                    <div id="result-right" class="choice-result right hidden"></div>
                 </div>
             </div>
 
