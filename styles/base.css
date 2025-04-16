@@ -87,10 +87,10 @@ button, label, span, div {
 #next-round-button {
     position: absolute;
     left: 50%;
-    bottom: 10px;
+    bottom: 60px;
     transform: translateX(-50%);
     padding: 10px 25px;
-    font-size: 1.1rem;
+    font-size: 3rem;
     font-weight: bold; /* Keep bold */
     cursor: pointer;
     background: linear-gradient(to bottom, #86481a, #613012); /* Brown-orange to deep red-brown */
