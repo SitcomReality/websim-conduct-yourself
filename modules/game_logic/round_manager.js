@@ -12,6 +12,7 @@ import * as ViewManager from '../ui/view_manager.js';
 import * as WindowManager from '../ui/window_manager.js';
 import * as Effects from '../ui/effects.js';
 import * as ImageGenerator from '../ai/image_generator.js';
+import * as Tutorial from '../ui/tutorial.js';
 
 // --- Constants --- 
 const PRELOAD_TIMEOUT_MS = 10000; 
@@ -297,17 +298,18 @@ function handleTimerTick(timeLeft) {
 
 /**
  * Initializes the game manager and related modules. Called once when the game starts.
- * Kicks off the preparation for the *first* round.
+ * Kicks off the preparation for the *first* round, potentially showing tutorial first.
+ * @param {boolean} showTutorial - Whether the tutorial should be shown.
  * @param {boolean} generateImages - Whether to generate images, based on user setting.
  * @param {number} quizLength - The number of rounds for the quiz.
  * @param {boolean} autoPlow - Whether auto-plow mode is enabled.
  * @param {boolean} keanuMode - Whether Keanu Bullock mode is enabled.
  */
-export function startGame(generateImages, quizLength, autoPlow, keanuMode) {
+export function startGame(showTutorial, generateImages, quizLength, autoPlow, keanuMode) {
     console.log("Round Manager: Initializing game...");
 
-    // Initialize Game State first
-    GameState.init(generateImages, quizLength, autoPlow, keanuMode);
+    // Initialize Game State first, including the tutorial flag
+    GameState.init(showTutorial, generateImages, quizLength, autoPlow, keanuMode);
 
     // Initialize other modules that depend on state or need setup
     PlayerState.init();
@@ -321,10 +323,24 @@ export function startGame(generateImages, quizLength, autoPlow, keanuMode) {
     TimerDisplay.reset(config.QUIZ_INITIAL_TIMER);
     ViewManager.resetView(); // Resets game container elements, keeps it hidden
 
-    // Start the preparation for the first round.
-    // ViewManager will handle showing the game container when prep is done.
-    // Use a minimal timeout to ensure DOM updates from resetView are processed.
-    setTimeout(() => {
-        prepareNextScenario();
-    }, 100);
+    // --- Tutorial Handling ---
+    // Define the action to take after the tutorial (or if skipped)
+    const startFirstRoundPrep = () => {
+        console.log("Round Manager: Proceeding to first round preparation.");
+        // Use a minimal timeout to ensure DOM updates from tutorial/reset are processed.
+        setTimeout(() => {
+            prepareNextScenario(); // Now prepare the actual first round
+        }, 100);
+    };
+
+    // Check if the tutorial should be shown
+    if (GameState.shouldShowTutorial()) {
+        console.log("Round Manager: Showing tutorial first.");
+        // Show the tutorial and pass the preparation function as the callback
+        Tutorial.show(startFirstRoundPrep);
+    } else {
+        console.log("Round Manager: Skipping tutorial, preparing first round directly.");
+        // If no tutorial, directly call the preparation function
+        startFirstRoundPrep();
+    }
 }

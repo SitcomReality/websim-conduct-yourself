@@ -8,6 +8,7 @@ import * as NextStopSign from 'next_stop_sign';
 import * as RoundManager from '../game_logic/round_manager.js'; // Import RoundManager to call startRoundWithScenario
 import * as QuizOverView from './quiz_over_view.js'; 
 import * as GameState from '../game_logic/game_state.js'; 
+import * as Tutorial from './tutorial.js'; // Added Tutorial import
 
 // --- Module State ---
 let gameContainer = null;
@@ -60,6 +61,7 @@ export function initViewManager() {
     NextStopSign.init();
     Effects.init(); // Initialize effects (includes particle system init)
     QuizOverView.init(); // Initialize the Quiz Over module
+    Tutorial.init(); // Initialize the Tutorial module
 }
 
 // --- View Update Functions (Restored and Integrated) ---
@@ -350,7 +352,6 @@ export function triggerAutoWipeAndStart(scenario) {
 
 /**
  * Resets the view elements to a neutral state by coordinating sub-modules.
- * This is the function that was missing.
  */
 export function resetView() {
     console.log("View Manager: Resetting view state.");
@@ -367,6 +368,7 @@ export function resetView() {
     Effects.resetWiper(); // Reset effects (includes particle system reset AND explicit blood reset)
     NextStopSign.reset(); // Explicitly reset signs (text, animations, perspective)
     QuizOverView.hide(); // Use the new module to hide the quiz over screen
+    Tutorial.hide(); // Ensure tutorial is hidden on reset
     if (roundCounterDisplay) roundCounterDisplay.classList.add('hidden');
 
     // Clear console captions

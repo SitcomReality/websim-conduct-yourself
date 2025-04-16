@@ -61,6 +61,10 @@
                  Quiz Rounds:
                  <input type="number" id="quiz-length" name="quiz-length" min="5" step="5" value="10">
              </label>
+             <label for="toggle-tutorial-checkbox">
+                 Show Tutorial
+                 <input type="checkbox" id="toggle-tutorial-checkbox" checked>
+             </label>
              <label for="toggle-images-checkbox">
                  Generate Images
                  <input type="checkbox" id="toggle-images-checkbox" checked>
@@ -74,24 +78,8 @@
                 <input type="checkbox" id="toggle-keanu-bullock-checkbox">
              </label>
         </div>
-        <div class="splash-buttons">
-            <button id="start-game-button">Begin</button>
-            <button id="show-tutorial-button">Show Tutorial</button>
-        </div>
+        <button id="start-game-button">Begin</button>
     </div>
-
-    <!-- Tutorial Overlay -->
-    <div id="tutorial-overlay" class="hidden">
-        <div id="tutorial-box">
-            <h3 id="tutorial-title">Welcome, Conductor!</h3>
-            <p id="tutorial-text">Let's go over the controls before things get messy...</p>
-            <div class="tutorial-buttons">
-                <button id="tutorial-skip-button">Skip Tutorial</button>
-                <button id="tutorial-next-button">Next</button>
-            </div>
-        </div>
-    </div>
-    <!-- End Tutorial Overlay -->
 
     <div id="game-container" class="hidden">
         <header>
@@ -172,6 +160,43 @@
             <h3>Score Breakdown</h3>
         </div>
         <button id="return-to-menu-button">Return to Menu</button>
+    </div>
+
+    <div id="tutorial-overlay" class="hidden">
+        <div class="tutorial-content">
+            <h2>How to Conduct Yourself</h2>
+            <div id="tutorial-step-1">
+                <p>Welcome, Conductor! Your job is simple: decide who meets the front of the trolley.</p>
+                <p>Look through the windows to see the options. A timer will count down your decision time.</p>
+                <img src="/trolleysp.png" alt="Trolley Interior View" class="tutorial-image">
+            </div>
+            <div id="tutorial-step-2" class="hidden">
+                <p>You are currently heading towards <strong>Track <span id="tutorial-current-track">A</span></strong>.</p>
+                <p>Notice how the <strong class="highlight">steering wheel faces left</strong>, the <strong class="highlight">left window is larger</strong>, and the <strong class="highlight">left sign is straight</strong>? This indicates your current target.</p>
+                <p>The <strong class="highlight">Dashboard</strong> also shows your target track.</p>
+            </div>
+             <div id="tutorial-step-3" class="hidden">
+                <p>To switch tracks, use:</p>
+                <ul>
+                    <li>The <strong class="highlight">"Switch Track"</strong> button</li>
+                    <li>The <strong class="highlight">Left/Right Arrow</strong> keys or <strong class="highlight">A/D</strong> keys</li>
+                    <li>Clicking the <strong class="highlight">caption panels</strong> above the dashboard</li>
+                </ul>
+                <p>Switching will flip the view and change your target track.</p>
+             </div>
+             <div id="tutorial-step-4" class="hidden">
+                 <p>Can't decide? The timer will make the choice for you.</p>
+                 <p>Decided early? Press the <strong class="highlight">"Step On It"</strong> button or the <strong class="highlight">Spacebar</strong> to proceed immediately.</p>
+                 <p>Your choices influence your philosophical scores, shown below the dashboard.</p>
+                 <p>Good luck, Conductor. Try not to derail... ethically speaking.</p>
+             </div>
+            <div class="tutorial-navigation">
+                <button id="tutorial-prev" class="hidden">Previous</button>
+                <button id="tutorial-next">Next</button>
+                <button id="tutorial-skip">Skip Tutorial</button>
+                <button id="tutorial-finish" class="hidden">Start Conducting</button>
+            </div>
+        </div>
     </div>
 
     <script type="module" src="main.js"></script>

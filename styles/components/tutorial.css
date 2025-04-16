@@ -1,80 +1,151 @@
 /* styles/components/tutorial.css */
 
 #tutorial-overlay {
-    position: absolute;
+    position: fixed; /* Covers the whole screen */
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(0, 0, 0, 0.75); /* Dark semi-transparent overlay */
+    background-color: rgba(30, 20, 12, 0.96); /* Dark brown overlay, slightly more opaque */
     z-index: 200; /* Above everything else */
     display: flex;
     justify-content: center;
     align-items: center;
-    backdrop-filter: blur(3px);
-    outline: none; /* Remove focus outline from the overlay itself */
+    padding: 20px;
+    color: #ecdfbc; /* Default text color */
+    font-family: 'Bricolage Grotesque', sans-serif; /* Use Bricolage for tutorial text */
 }
 
-#tutorial-box {
-    background-color: #1e140c; /* Dark brown background */
-    border: 3px solid #b9732e; /* Orange border */
+#tutorial-overlay.hidden {
+    display: none !important;
+}
+
+.tutorial-content {
+    background-color: #1e140c; /* Match game container background */
+    border: 4px solid #b9732e; /* Orange border */
     border-radius: 8px;
     padding: 30px 40px;
-    max-width: 500px;
     width: 90%;
-    color: #ecdfbc; /* Pale yellow text */
-    box-shadow: 0 5px 20px rgba(0,0,0,0.6), inset 0 0 10px rgba(0,0,0,0.3);
+    max-width: 700px;
+    max-height: 90vh; /* Limit height */
+    overflow-y: auto; /* Allow scrolling if content overflows */
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.6);
     text-align: center;
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
 }
 
-#tutorial-box h3 {
+.tutorial-content h2 {
     font-family: 'Rye', serif;
-    font-size: 2.2rem;
-    margin-bottom: 10px;
+    font-size: 2.5rem;
     color: #ffdd57; /* Brighter gold */
-    text-shadow: 2px 2px 0px #86481a, 3px 3px 3px rgba(0,0,0,0.4);
-    font-weight: normal;
+    margin-bottom: 25px;
+    text-shadow: 2px 2px 0px #86481a, 4px 4px 0px rgba(0,0,0,0.4);
 }
 
-#tutorial-box p {
-    font-family: 'Bricolage Grotesque', sans-serif;
+.tutorial-content p {
+    font-family: 'Bricolage Grotesque', sans-serif; /* Ensure paragraphs use Bricolage */
     font-size: 1.2rem;
     line-height: 1.6;
-    color: #ecdfbc;
-    text-shadow: 1px 1px 1px rgba(0,0,0,0.5);
+    color: #ecdfbc; /* Pale yellow text */
+    margin-bottom: 15px;
+    text-align: left; /* Align text left for readability */
 }
 
-.tutorial-buttons {
-    display: flex;
-    justify-content: space-between; /* Space out buttons */
-    margin-top: 20px;
-    gap: 15px;
+.tutorial-content ul {
+    text-align: left;
+    margin-left: 30px;
+    margin-bottom: 20px;
+    list-style: square; /* Use squares for bullets */
 }
 
-#tutorial-box button {
-    font-family: 'Limelight', cursive;
-    padding: 10px 25px;
+.tutorial-content li {
     font-size: 1.1rem;
+    margin-bottom: 8px;
+}
+
+.tutorial-content .highlight {
+    color: #ffdd57; /* Gold highlight color */
+    font-weight: bold;
+}
+
+.tutorial-image {
+    max-width: 80%;
+    height: auto;
+    margin: 15px auto;
+    border: 2px solid #5f533d;
+    border-radius: 4px;
+    display: block;
+}
+
+/* Specific step styling if needed */
+#tutorial-step-1 p:first-of-type {
+    font-size: 1.4rem;
+    font-weight: bold;
+    text-align: center;
+}
+
+/* Navigation */
+.tutorial-navigation {
+    margin-top: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.tutorial-navigation button {
+    font-family: 'Limelight', cursive;
+    padding: 8px 20px;
+    font-size: 1rem;
     font-weight: normal;
     cursor: pointer;
-    border-radius: 5px;
+    border-width: 2px;
+    border-style: solid;
+    border-radius: 4px;
     text-transform: uppercase;
+    color: #ecdfbc;
+    text-shadow: 1px 1px 1px rgba(0,0,0,0.5);
+    box-shadow: 0 2px 1px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1);
     transition: background 0.1s ease, transform 0.1s ease, box-shadow 0.1s ease;
-    flex-grow: 1; /* Allow buttons to grow */
 }
 
-/* Next button style - prominent */
-#tutorial-next-button {
-    background: linear-gradient(to bottom, #b9732e, #86481a); /* Orange/Brown gradient */
-    color: #1e140c;
-    border: 1px solid #613012;
-    box-shadow: 0 3px 1px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1);
-    text-shadow: 1px 1px 0px rgba(255, 255, 255, 0.2);
+#tutorial-prev, #tutorial-next {
+    background: linear-gradient(to bottom, #9e9173, #5f533d); /* Dull brown */
+    border-color: #3f220f;
+}
+#tutorial-prev:hover, #tutorial-next:hover {
+    background: linear-gradient(to bottom, #cbbe9d, #9e9173);
+    color: #3f220f;
+    text-shadow: none;
 }
 
-#tutorial-next-button:hover {
+#tutorial-skip {
+    background: linear-gradient(to bottom, #888, #555); /* Grey skip button */
+    border-color: #333;
+    color: #ddd;
+}
+#tutorial-skip:hover {
+    background: linear-gradient(to bottom, #aaa, #777);
+    color: #222;
+    text-shadow: none;
+}
+
+
+#tutorial-finish {
+    background: linear-gradient(to bottom, #b9732e, #86481a); /* Orange/Brown */
+    border-color: #613012;
+    font-size: 1.1rem; /* Slightly larger finish button */
+}
+#tutorial-finish:hover {
     background: linear-gradient(to bottom, #ecdfbc, #b9732e);
+    color: #3f220f;
+    text-shadow: none;
+}
+
+.tutorial-navigation button:active {
+    transform: translateY(1px);
+    box-shadow: 0 1px 0px rgba(0,0,0,0.3), inset 0 1px 2px rgba(0,0,0,0.3);
+}
+
+.tutorial-navigation button.hidden {
+    visibility: hidden; /* Keep space but hide */
 }
