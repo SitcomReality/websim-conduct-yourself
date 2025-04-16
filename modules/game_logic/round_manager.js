@@ -60,8 +60,8 @@ function endRound() {
     PlayerState.updateScores(scoreChanges);
     Dashboard.updateScoreDisplay(PlayerState.getScores());
 
-    // Check if Quiz Mode is over
-    if (GameState.getGameMode() === 'quiz' && GameState.getRoundNumber() >= config.QUIZ_ROUNDS) {
+    // Check if Quiz is over
+    if (GameState.getRoundNumber() >= GameState.getTotalRounds()) { 
         console.log("RoundManager: Quiz mode complete!");
         ViewManager.showQuizOverScreen(PlayerState.getScores());
     } else {
@@ -177,8 +177,8 @@ export function startRoundWithScenario(scenario) {
     }
 
     const roundNumber = GameState.getRoundNumber();
-    const gameMode = GameState.getGameMode();
-    console.log(`RoundManager: Visually starting round ${roundNumber} (Mode: ${gameMode})...`);
+    const totalRounds = GameState.getTotalRounds(); 
+    console.log(`RoundManager: Visually starting round ${roundNumber}/${totalRounds} (Quiz Mode)...`);
     GameState.setGameInProgress(true);
     GameState.setCurrentScenario(scenario); 
     GameState.setPreparedScenario(null); 
@@ -193,13 +193,10 @@ export function startRoundWithScenario(scenario) {
 
     console.log(`RoundManager: Round ${roundNumber}, initially heading towards: ${startTrack}`);
 
-    // Calculate timer duration for this round
-    let currentRoundDuration;
-    if (gameMode === 'quiz') {
-        currentRoundDuration = Math.max(1, config.QUIZ_INITIAL_TIMER - (roundNumber - 1));
-    } else {
-        currentRoundDuration = config.INFINITE_TIMER_DURATION;
-    }
+    // Calculate timer duration for this round 
+    const timeReductionPerRound = 30 / totalRounds; 
+    let currentRoundDuration = Math.max(1, Math.round(config.QUIZ_INITIAL_TIMER - (roundNumber - 1) * timeReductionPerRound));
+
     GameState.setCurrentRoundDuration(currentRoundDuration); 
     console.log(`RoundManager: Round ${roundNumber} Timer Duration: ${currentRoundDuration}s`);
 
@@ -208,9 +205,8 @@ export function startRoundWithScenario(scenario) {
         scenario,
         startTrack,
         GameState.shouldGenerateImages(),
-        gameMode,
         roundNumber,
-        config.QUIZ_ROUNDS
+        totalRounds 
     );
 
     // Update the dashboard display
@@ -265,15 +261,15 @@ function handleTimerTick(timeLeft) {
 /**
  * Initializes the game manager and related modules. Called once when the game starts.
  * @param {boolean} generateImages - Whether to generate images, based on user setting.
- * @param {string} mode - The game mode ('infinite' or 'quiz').
+ * @param {number} totalRounds - The total number of rounds for the quiz.
  * @param {boolean} autoPlow - Whether auto-plow mode is enabled.
  * @param {boolean} keanuMode - Whether Keanu Bullock mode is enabled.
  */
-export function startGame(generateImages, mode, autoPlow, keanuMode) {
+export function startGame(generateImages, totalRounds, autoPlow, keanuMode) {
     console.log("Round Manager: Initializing game...");
 
-    // Initialize Game State first
-    GameState.init(generateImages, mode, autoPlow, keanuMode);
+    // Initialize Game State first, passing totalRounds instead of mode
+    GameState.init(generateImages, totalRounds, autoPlow, keanuMode);
 
     // Initialize other modules that depend on state or need setup
     PlayerState.init();
@@ -285,7 +281,7 @@ export function startGame(generateImages, mode, autoPlow, keanuMode) {
     // Update displays to initial state
     Dashboard.updateScoreDisplay(PlayerState.getScores());
     Dashboard.updateCurrentTrack('?');
-    TimerDisplay.reset(config.INFINITE_TIMER_DURATION);
+    TimerDisplay.reset(config.QUIZ_INITIAL_TIMER); 
     ViewManager.resetView();
 
     // Start the first round preparation after a brief delay

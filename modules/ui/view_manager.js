@@ -7,13 +7,11 @@ import * as WindowManager from './window_manager.js';
 import * as NextStopSign from 'next_stop_sign'; // Use relative path
 import * as RoundManager from '../game_logic/round_manager.js'; // Import RoundManager to call startRoundWithScenario
 import * as QuizOverView from './quiz_over_view.js'; // Import the new Quiz Over module
+import * as GameState from '../game_logic/game_state.js'; // Import GameState to get round duration
 
 // --- Module State ---
 let nextRoundButton = null;
 let preparedScenarioForNextRound = null; // Stores the scenario object prepared before the button/wipe
-// References removed, managed by QuizOverView now
-// let quizOverScreen = null;
-// let finalScoresContainer = null;
 let roundCounterDisplay = null; // Reference to the round counter display span
 let roundNumberElement = null; // Reference to the round number element
 let totalRoundsElement = null; // Reference to the total rounds element
@@ -28,11 +26,9 @@ let captionRightTextElement = null; // Reference for right caption text span
 export function initViewManager() {
     console.log("View Manager: Initializing...");
     nextRoundButton = document.getElementById('next-round-button');
-    // QuizOverScreen references removed, initialized in QuizOverView.init()
     roundCounterDisplay = document.getElementById('round-counter-display');
     roundNumberElement = document.getElementById('round-number');
     totalRoundsElement = document.getElementById('total-rounds');
-    // Get the inner text span elements for updating
     captionLeftTextElement = document.querySelector('#caption-left .caption-text');
     captionRightTextElement = document.querySelector('#caption-right .caption-text');
 
@@ -43,7 +39,6 @@ export function initViewManager() {
         nextRoundButton.classList.add('hidden');
         nextRoundButton.disabled = true;
     }
-    // Removed QuizOverScreen checks
     if (!roundCounterDisplay || !roundNumberElement || !totalRoundsElement) {
         console.error("ViewManager: Round counter elements not found!");
     }
@@ -54,8 +49,8 @@ export function initViewManager() {
     TrolleyView.init();
     WindowManager.init();
     NextStopSign.init();
-    Effects.init(); // Initialize effects (includes particle system init)
-    QuizOverView.init(); // Initialize the Quiz Over module
+    Effects.init();
+    QuizOverView.init();
 }
 
 // --- View Update Functions ---
@@ -71,15 +66,11 @@ export function initViewManager() {
  */
 export function updateZoom(scenario, timeLeft, totalDuration, activeTrack) {
     WindowManager.updateZoom(timeLeft, totalDuration, activeTrack);
-    // Also update sign perspective based on active track
     NextStopSign.updateSignPerspective(activeTrack);
 
-    // Update console captions - Clear both first
     if (captionLeftTextElement) captionLeftTextElement.textContent = "";
     if (captionRightTextElement) captionRightTextElement.textContent = "";
 
-    // Update captions based on scenario data
-    // Check if scenario and track data exist before accessing properties
     if (scenario && scenario.track_a && captionLeftTextElement) {
         captionLeftTextElement.textContent = scenario.track_a.description_prompt || "Error: No Prompt";
     }
@@ -96,34 +87,28 @@ export function updateZoom(scenario, timeLeft, totalDuration, activeTrack) {
  * @param {Object} scenario - The scenario data for the new round.
  * @param {string} activeTrack - The initial track for the round.
  * @param {boolean} generateImages - Whether to generate images.
- * @param {string} gameMode - The current game mode ('infinite' or 'quiz').
  * @param {number} roundNumber - The current round number.
  * @param {number} totalRounds - The total number of rounds (for quiz mode).
  */
-export function prepareRoundVisuals(scenario, activeTrack, generateImages, gameMode, roundNumber, totalRounds) {
+export function prepareRoundVisuals(scenario, activeTrack, generateImages, roundNumber, totalRounds) {
     console.log("ViewManager: Preparing visuals for new round.");
-    // NOTE: Wiper/effect reset should happen before the wipe starts, ideally in `proceedToNextRound` or `triggerAutoWipeAndStart`.
-    // Effects.resetWiper(); // Now handled before wipe
 
     TrolleyView.setVisualState(activeTrack); // Set initial trolley orientation/windshield
     WindowManager.updateViews(scenario, generateImages, true, scenario.id); // Update window content (pass game state)
 
-    // Determine the correct timer duration for the zoom calculation based on game mode
-    let roundDuration = config.INFINITE_TIMER_DURATION;
-    if (gameMode === 'quiz') {
-        roundDuration = Math.max(1, config.QUIZ_INITIAL_TIMER - (roundNumber - 1));
-    }
+    // Get the correct timer duration for this round from GameState
+    const roundDuration = GameState.getCurrentRoundDuration();
 
     // Set initial zoom and perspective state (time = full duration)
     updateZoom(scenario, roundDuration, roundDuration, activeTrack); // Pass scenario here
 
-    // Update round counter display based on game mode
-    if (gameMode === 'quiz' && roundCounterDisplay && roundNumberElement && totalRoundsElement) {
+    // Update round counter display (always quiz mode)
+    if (roundCounterDisplay && roundNumberElement && totalRoundsElement) {
         roundNumberElement.textContent = roundNumber;
         totalRoundsElement.textContent = totalRounds;
         roundCounterDisplay.classList.remove('hidden');
     } else if (roundCounterDisplay) {
-        roundCounterDisplay.classList.add('hidden');
+        roundCounterDisplay.classList.add('hidden'); // Hide if elements missing
     }
 
     // Hide the "Next Round" button if it was somehow visible
@@ -154,9 +139,7 @@ export function triggerEndRoundEffects() {
         nextRoundButton.classList.add('hidden'); // Ensure button is hidden
         nextRoundButton.disabled = true;
     }
-    // Trigger particle explosion AND blood drip
     Effects.triggerExplosionEffect();
-    // The timeout to start next round prep is now handled in RoundManager.endRound
 }
 
 /**
@@ -167,8 +150,6 @@ export function showGeneratingState() {
     if (nextRoundButton) {
         nextRoundButton.textContent = "Generating...";
         nextRoundButton.disabled = true; // Ensure it's disabled
-        // Keep it hidden visually, the text change is just an indicator
-        // nextRoundButton.classList.remove('hidden'); // No - keep hidden
     }
 }
 
@@ -179,7 +160,6 @@ export function showGeneratingState() {
 export function hideGeneratingState() {
     if (nextRoundButton) {
         nextRoundButton.textContent = "Next Round";
-        // Disabled state will be handled by showNextRoundButton or remain disabled if auto-wiping
     }
 }
 
@@ -213,10 +193,8 @@ function startNextRoundVisuals() {
     console.log("ViewManager: Wipe complete. Starting next round visuals.");
     if (!preparedScenarioForNextRound) {
         console.error("ViewManager: Wipe finished, but no prepared scenario found!");
-        // Handle error state? Reset?
         return;
     }
-    // Call RoundManager to handle the logic of actually starting the round
     RoundManager.startRoundWithScenario(preparedScenarioForNextRound);
     preparedScenarioForNextRound = null; // Clear the stored scenario after use
 }
@@ -236,9 +214,7 @@ export function proceedToNextRound() {
     }
 
     console.log("ViewManager: Proceeding to next round, triggering wipe...");
-    // Reset effects *before* starting the wipe
     Effects.resetWiper();
-    // Trigger the wipe, passing the function to start the next round visually as the callback
     Effects.triggerWipe(startNextRoundVisuals);
 }
 
@@ -255,16 +231,13 @@ export function triggerAutoWipeAndStart(scenario) {
     console.log("ViewManager: Triggering automatic wipe...");
     preparedScenarioForNextRound = scenario; // Store the prepared scenario
 
-    // Ensure button state is reset even if not shown
     if (nextRoundButton) {
         nextRoundButton.textContent = "Next Round";
         nextRoundButton.disabled = true;
         nextRoundButton.classList.add('hidden');
     }
 
-    // Reset effects *before* starting the wipe
     Effects.resetWiper();
-    // Trigger the wipe, passing the function to start the next round visually as the callback
     Effects.triggerWipe(startNextRoundVisuals);
 }
 
@@ -273,24 +246,20 @@ export function triggerAutoWipeAndStart(scenario) {
  */
 export function resetView() {
     console.log("View Manager: Resetting view state.");
-    // Hide and disable the next round button, reset text
     if (nextRoundButton) {
         nextRoundButton.classList.add('hidden');
         nextRoundButton.disabled = true;
         nextRoundButton.textContent = "Next Round";
     }
-    preparedScenarioForNextRound = null; // Clear any pending scenario
+    preparedScenarioForNextRound = null;
 
-    WindowManager.reset(); // Reset windows (zoom, content) - DOES NOT clear cache
-    TrolleyView.reset(); // Reset trolley/windshield visuals
-    Effects.resetWiper(); // Reset effects (includes particle system reset AND explicit blood reset)
-    NextStopSign.reset(); // Explicitly reset signs (text, animations, perspective)
-    QuizOverView.hide(); // Use the new module to hide the quiz over screen
-    // Hide the quiz over screen and round counter (Moved QuizOverView call above)
-    // if (quizOverScreen) quizOverScreen.classList.add('hidden');
+    WindowManager.reset();
+    TrolleyView.reset();
+    Effects.resetWiper();
+    NextStopSign.reset();
+    QuizOverView.hide();
     if (roundCounterDisplay) roundCounterDisplay.classList.add('hidden');
 
-    // Clear console captions
     if (captionLeftTextElement) captionLeftTextElement.textContent = "";
     if (captionRightTextElement) captionRightTextElement.textContent = "";
 }
@@ -302,12 +271,11 @@ export function resetView() {
  */
 export function showQuizOverScreen(finalScores) {
     console.log("ViewManager: Requesting Quiz Over screen display.");
-    QuizOverView.show(finalScores); // Call the show method of the new module
+    QuizOverView.show(finalScores);
 
     // Hide game elements
     const gameContainer = document.getElementById('game-container');
     const pauseButton = document.getElementById('pause-button');
     if (gameContainer) gameContainer.classList.add('hidden');
     if (pauseButton) pauseButton.classList.add('hidden');
-    // The quiz over screen is made visible by QuizOverView.show()
 }
