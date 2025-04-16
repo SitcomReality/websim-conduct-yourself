@@ -154,6 +154,7 @@
     padding: 3px 7px;
     letter-spacing: 2px;
     z-index: 20;
+    transition: all 1s;
 }
 
 .choice-result.left {left: 2%;}
