@@ -8,7 +8,7 @@ let activeTrack = '?';
 let roundStartTrack = '?';
 let gameInProgress = false;
 let roundStartTime = 0;
-let shouldGenerateImages;
+let _shouldGenerateImages;
 let gameMode = 'infinite';
 let roundNumber = 0;
 let currentRoundDuration = config.INFINITE_TIMER_DURATION;
@@ -17,7 +17,7 @@ let keanuBullockEnabled = false;
 let isPreparingNextRound = false;
 
 export function init(genImages, mode, autoPlow, keanu) {
-    shouldGenerateImages = genImages;
+    _shouldGenerateImages = genImages;
     gameMode = mode;
     autoPlowEnabled = autoPlow;
     keanuBullockEnabled = keanu;
@@ -30,7 +30,7 @@ export function init(genImages, mode, autoPlow, keanu) {
     preparedScenario = null;
     isPreparingNextRound = false;
     currentRoundDuration = config.INFINITE_TIMER_DURATION;
-    console.log("Game State Initialized:", { gameMode, shouldGenerateImages, autoPlowEnabled, keanuBullockEnabled });
+    console.log("Game State Initialized:", { gameMode, shouldGenerateImages: _shouldGenerateImages, autoPlowEnabled, keanuBullockEnabled });
 }
 
 // --- Getters ---
@@ -40,7 +40,7 @@ export function getActiveTrack() { return activeTrack; }
 export function getRoundStartTrack() { return roundStartTrack; }
 export function isGameInProgress() { return gameInProgress; }
 export function getRoundStartTime() { return roundStartTime; }
-export function shouldGenerateImages() { return shouldGenerateImages; }
+export function shouldGenerateImages() { return _shouldGenerateImages; }
 export function getGameMode() { return gameMode; }
 export function getRoundNumber() { return roundNumber; }
 export function getCurrentRoundDuration() { return currentRoundDuration; }
