@@ -41,7 +41,7 @@
 
 /* New: Styles for the Round Counter Display within the console */
 #round-counter-display {
-    font-family: sans-serif;
+    font-family: 'Bricolage Grotesque', sans-serif; /* Use Bricolage Grotesque */
     font-size: 0.75rem; /* Smaller font */
     color: #aaa; /* Dim color */
     background-color: rgba(30, 20, 12, 0.5); /* Dark, semi-transparent */
@@ -52,8 +52,9 @@
     /* Visibility handled by JS adding/removing 'hidden' class */
 }
 #round-counter-display span {
-    font-family: sans-serif;
+    font-family: 'Bricolage Grotesque', sans-serif; /* Use Bricolage Grotesque */
 }
+
 /* Style for timer when time is low */
 #timer.low-time {
     color: #ecdfbc; /* Pale yellow (from background palette) - more alert */
@@ -85,7 +86,7 @@
 /* Style for the new caption panels */
 .console-caption {
     position: relative; /* Needed for absolute positioning of arrows */
-    font-family: sans-serif; /* Updated font to generic sans-serif */
+    font-family: 'Bricolage Grotesque', sans-serif; /* Use Bricolage Grotesque */
     font-size: 0.9rem; /* Smaller text */
     font-weight: normal;
     color: #ecdfbc; /* Pale yellow text */

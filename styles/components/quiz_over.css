@@ -59,7 +59,7 @@
 
 /* Assessment Text Content Style */
 #assessment-text-content {
-    font-family: 'Limelight', cursive;
+    font-family: 'Bricolage Grotesque', sans-serif; /* Use Bricolage Grotesque */
     font-size: 1.4rem; /* Larger text */
     line-height: 1.6; /* More line spacing */
     color: #ecdfbc; /* Pale yellow text */
