@@ -52,28 +52,6 @@
     align-items: flex-start; /* Align labels to the left */
 }
 
-/* Styling for the mode selection fieldset */
-#splash-screen .settings .mode-selection {
-    border: none;
-    padding: 0;
-    margin: 0 0 5px 0; /* Add bottom margin */
-    display: flex;
-    flex-wrap: wrap; /* Allow wrapping if needed */
-    gap: 15px 25px; /* Space between radio buttons/inputs */
-    align-items: center; /* Align items vertically */
-}
-
-#splash-screen .settings .mode-selection legend {
-    font-family: 'Rye', serif; /* Use Rye for legend */
-    font-weight: normal;
-    font-size: 1.2rem;
-    color: #b9732e; /* Light orange legend */
-    margin-right: 15px; /* Space after legend */
-    padding: 0;
-    text-shadow: 1px 1px 0px #613012, 2px 2px 0px rgba(0,0,0,0.3); /* Red-brown shadow */
-    flex-basis: 100%; /* Make legend take full width */
-}
-
 #splash-screen .settings label {
     font-family: 'Limelight', cursive; /* Use Limelight for labels */
     font-size: 1.1rem;
@@ -83,15 +61,14 @@
     align-items: center;
     text-shadow: 1px 1px 1px rgba(0,0,0,0.5);
     gap: 8px; /* Add gap between elements within a label */
+    width: 100%; /* Make labels take full width */
+    justify-content: space-between; /* Space out label text and control */
 }
 
 #splash-screen .settings input[type="checkbox"],
-#splash-screen .settings input[type="radio"],
-#splash-screen .settings input[type="number"] { /* Include number input */
-    margin-right: 10px;
+#splash-screen .settings input[type="number"] {
     transform: scale(1.3); /* Make controls slightly larger */
     cursor: pointer;
-    /* Custom appearance attempt (may vary by browser) */
     appearance: none;
     width: 16px;
     height: 16px;
@@ -100,16 +77,11 @@
     background-color: #3f220f; /* Dark brown background */
     position: relative;
     vertical-align: middle; /* Align with text */
-     box-shadow: inset 0 0 3px rgba(0,0,0,0.5);
-     /* Remove margin from number input */
-     margin-left: 0;
-     margin-right: 0;
-}
-#splash-screen .settings input[type="radio"] {
-    border-radius: 50%; /* Circles for radio buttons */
+    box-shadow: inset 0 0 3px rgba(0,0,0,0.5);
+    margin-left: 0;
+    margin-right: 0; /* Remove right margin */
 }
 
-/* Specific styling for number input */
 #splash-screen .settings input[type="number"] {
     width: 50px; /* Adjust width */
     height: auto; /* Let height be determined by font/padding */
@@ -121,20 +93,18 @@
     appearance: textfield; /* Attempt to hide spinners (browser dependent) */
     transform: scale(1); /* Reset scaling for number input */
 }
-/* Hide spinners in WebKit/Blink */
+
 #splash-screen .settings input[type="number"]::-webkit-outer-spin-button,
 #splash-screen .settings input[type="number"]::-webkit-inner-spin-button {
     -webkit-appearance: none;
     margin: 0;
 }
-/* Hide spinners in Firefox */
+
 #splash-screen .settings input[type="number"] {
     -moz-appearance: textfield;
 }
 
-
-#splash-screen .settings input[type="checkbox"]:checked::before,
-#splash-screen .settings input[type="radio"]:checked::before {
+#splash-screen .settings input[type="checkbox"]:checked::before {
     content: '';
     position: absolute;
     top: 2px;
@@ -145,10 +115,6 @@
     border-radius: 1px; /* Square check for checkbox */
     box-shadow: 0 0 2px #ecdfbc;
 }
-#splash-screen .settings input[type="radio"]:checked::before {
-    border-radius: 50%; /* Circle check for radio */
-}
-
 
 #start-game-button {
     font-family: 'Limelight', cursive; /* Use Limelight for button */

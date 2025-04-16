@@ -9,7 +9,7 @@ let roundStartTrack = '?';
 let gameInProgress = false;
 let roundStartTime = 0;
 let _shouldGenerateImages;
-// Removed gameMode
+// Removed gameMode, it's always 'quiz'
 let totalRounds = 10; // Default value, set on init
 let roundNumber = 0;
 let currentRoundDuration = config.QUIZ_INITIAL_TIMER; // Use initial quiz timer as default
@@ -24,7 +24,7 @@ let _isPreparingNextRound = false;
  * @param {boolean} autoPlow - Whether auto-plow is enabled.
  * @param {boolean} keanu - Whether Keanu Bullock mode is enabled.
  */
-export function init(genImages, rounds, autoPlow, keanu) { 
+export function init(genImages, rounds, autoPlow, keanu) {
     _shouldGenerateImages = genImages;
     totalRounds = rounds; // Store the configured total rounds
     autoPlowEnabled = autoPlow;
