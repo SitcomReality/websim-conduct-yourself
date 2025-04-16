@@ -31,7 +31,6 @@ export function initViewManager() {
     roundNumberElement = document.getElementById('round-number');
     totalRoundsElement = document.getElementById('total-rounds');
 
-
     if (!nextRoundButton) {
         console.error("ViewManager: Next Round button not found!");
     } else {
@@ -45,7 +44,7 @@ export function initViewManager() {
     if (!finalScoresContainer) {
         console.error("ViewManager: Final Scores container not found!");
     }
-     if (!roundCounterDisplay || !roundNumberElement || !totalRoundsElement) {
+    if (!roundCounterDisplay || !roundNumberElement || !totalRoundsElement) {
         console.error("ViewManager: Round counter elements not found!");
     }
 
@@ -70,7 +69,6 @@ export function updateZoom(timeLeft, totalDuration, activeTrack) {
     // Also update sign perspective based on active track
     NextStopSign.updateSignPerspective(activeTrack);
 }
-
 
 // --- Round Lifecycle Functions ---
 
@@ -144,6 +142,30 @@ export function triggerEndRoundEffects() {
 }
 
 /**
+ * Displays a "Generating..." state on the Next Round button.
+ * Called by GameManager when image generation starts.
+ */
+export function showGeneratingState() {
+    if (nextRoundButton) {
+        nextRoundButton.textContent = "Generating...";
+        nextRoundButton.disabled = true; // Ensure it's disabled
+        // Keep it hidden visually, the text change is just an indicator
+        // nextRoundButton.classList.remove('hidden'); // No - keep hidden
+    }
+}
+
+/**
+ * Resets the Next Round button text and state after generation finishes.
+ * Called by GameManager before showing the button or starting the auto-wipe.
+ */
+export function hideGeneratingState() {
+    if (nextRoundButton) {
+        nextRoundButton.textContent = "Next Round";
+        // Disabled state will be handled by showNextRoundButton or remain disabled if auto-wiping
+    }
+}
+
+/**
  * Makes the "Next Round" button visible and stores the prepared scenario.
  * Called by GameManager after scenario/image preparation is complete (if auto-plow is off).
  * @param {Object} scenario - The prepared scenario object.
@@ -157,8 +179,9 @@ export function showNextRoundButton(scenario) {
     preparedScenarioForNextRound = scenario; // Store the prepared scenario
 
     if (nextRoundButton) {
+        nextRoundButton.textContent = "Next Round"; // Ensure correct text
         nextRoundButton.classList.remove('hidden');
-        nextRoundButton.disabled = false;
+        nextRoundButton.disabled = false; // Enable the button
     } else {
         console.error("ViewManager: Next Round button not found, cannot show!");
     }
@@ -213,22 +236,30 @@ export function triggerAutoWipeAndStart(scenario) {
     }
     console.log("ViewManager: Triggering automatic wipe...");
     preparedScenarioForNextRound = scenario; // Store the prepared scenario
+    
+    // Ensure button state is reset even if not shown
+    if (nextRoundButton) {
+        nextRoundButton.textContent = "Next Round";
+        nextRoundButton.disabled = true;
+        nextRoundButton.classList.add('hidden');
+    }
+
     // Reset effects *before* starting the wipe
     Effects.resetWiper();
     // Trigger the wipe, passing the function to start the next round visually as the callback
     Effects.triggerWipe(startNextRoundVisuals);
 }
 
-
 /**
  * Resets the view elements to a neutral state by coordinating sub-modules.
  */
 export function resetView() {
     console.log("View Manager: Resetting view state.");
-    // Hide and disable the next round button
+    // Hide and disable the next round button, reset text
     if (nextRoundButton) {
         nextRoundButton.classList.add('hidden');
         nextRoundButton.disabled = true;
+        nextRoundButton.textContent = "Next Round";
     }
     preparedScenarioForNextRound = null; // Clear any pending scenario
 

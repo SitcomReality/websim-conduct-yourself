@@ -109,7 +109,9 @@ async function prepareNextScenario() {
     isPreparingNextRound = true;
     roundNumber++; // Increment round counter *before* generating/starting
     console.log(`GameManager: Preparing scenario for round ${roundNumber}...`);
-    // TODO: Add loading indicator activation here
+    
+    // Show generating state immediately
+    ViewManager.showGeneratingState(); 
 
     preparedScenario = ScenarioGenerator.getNextScenario(PlayerState.getScores()); // Store globally
 
@@ -155,9 +157,13 @@ async function prepareNextScenario() {
 
     } else {
         console.log("GameManager: Image generation disabled or scenario incomplete, skipping preload.");
+        // Add a small artificial delay if images are disabled, so "Generating..." is visible briefly
+        await new Promise(resolve => setTimeout(resolve, 300));
     }
 
-    // TODO: Add loading indicator deactivation here
+    // Hide generating state before showing button or auto-wiping
+    ViewManager.hideGeneratingState(); 
+    
     console.log(`GameManager: Preparation complete for round ${roundNumber}. Scenario ready.`);
     isPreparingNextRound = false; // Allow next preparation
 

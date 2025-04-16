@@ -174,7 +174,7 @@ export function updateViews(scenario, generateImages, gameInProgress, scenarioId
                 imageLeft.textContent = '';
             } else {
                 // Generate new image if not cached
-                imageLeft.textContent = "Generating...";
+                imageLeft.textContent = "Loading...";
                 ImageGenerator.generate(originalPromptA)
                     .then(url => {
                         // Check if the view is still for the same scenario and game is running
@@ -217,7 +217,7 @@ export function updateViews(scenario, generateImages, gameInProgress, scenarioId
                 imageRight.textContent = '';
             } else {
                 // Generate new image if not cached
-                imageRight.textContent = "Generating...";
+                imageRight.textContent = "Loading...";
                 ImageGenerator.generate(originalPromptB)
                     .then(url => {
                         // Check if the view is still for the same scenario and game is running
