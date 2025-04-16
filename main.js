@@ -20,6 +20,7 @@ const nextRoundButton = document.getElementById('next-round-button');
 const returnToMenuButton = document.getElementById('return-to-menu-button');
 
 let isPaused = false; // Global pause state
+let isInitialLoading = false; // Flag for initial load state
 
 // --- Functions ---
 
@@ -34,6 +35,12 @@ function hideAllScreens() {
 function showSplashScreen() {
     hideAllScreens(); // This now correctly hides the quiz over screen via QuizOverView.hide()
     if(splashScreen) splashScreen.classList.remove('hidden');
+    if(startGameButton) {
+        startGameButton.textContent = "Begin"; // Reset button text
+        startGameButton.disabled = false;
+    }
+    isInitialLoading = false; // Reset loading flag
+
     // Reset checkboxes on return to menu
     if (toggleImagesCheckbox) toggleImagesCheckbox.checked = true;
     if (toggleAutoPlowCheckbox) toggleAutoPlowCheckbox.checked = false;
@@ -42,31 +49,42 @@ function showSplashScreen() {
 }
 
 function startGame() {
+    if (isInitialLoading) return; // Prevent multiple clicks while loading
+
     console.log("Conduct Yourself - Initializing Game...");
-    hideAllScreens();
+    // Don't hide splash screen yet
+    // Don't show game container yet
+
+    // Update button state for loading
+    if (startGameButton) {
+        startGameButton.textContent = "Loading...";
+        startGameButton.disabled = true;
+    }
+    isInitialLoading = true;
+
     // Read settings
     const generateImages = toggleImagesCheckbox.checked;
     const autoPlowEnabled = toggleAutoPlowCheckbox.checked;
     const keanuBullockEnabled = toggleKeanuCheckbox.checked;
-    // Read selected game mode (always quiz now)
-    const gameMode = 'quiz';
-    // Read quiz length
     const totalRounds = parseInt(quizLengthInput.value) || 10; // Default to 10 if invalid
 
     console.log(`Image Generation Enabled: ${generateImages}`);
     console.log(`Auto-Plow Enabled: ${autoPlowEnabled}`);
     console.log(`Keanu Bullock Mode Enabled: ${keanuBullockEnabled}`);
-    console.log(`Selected Game Mode: ${gameMode}`);
     console.log(`Selected Quiz Length: ${totalRounds}`);
 
-    gameContainer.classList.remove('hidden');
-    pauseButton.classList.remove('hidden'); // Show pause button
-
-    // Initialize and start the game via the RoundManager, passing totalRounds instead of mode
+    // Initialize and start the game logic via RoundManager.
+    // RoundManager will handle when to hide splash and show game container
+    // after the first round is prepared.
     RoundManager.startGame(generateImages, totalRounds, autoPlowEnabled, keanuBullockEnabled);
 }
 
 function togglePause() {
+    // Only allow pause if game is actually running and not in initial load
+    if (!GameState.isGameInProgress() || isInitialLoading || !gameContainer || gameContainer.classList.contains('hidden')) {
+        return;
+    }
+
     isPaused = !isPaused;
     if (isPaused) {
         Dashboard.pauseTimer(); // Pause the timer in dashboard
@@ -83,8 +101,8 @@ function togglePause() {
 
 // --- Keyboard Controls ---
 function handleKeyDown(event) {
-    // Ignore inputs if focused on an input element (like quiz length)
-    if (event.target.tagName === 'INPUT') return;
+    // Ignore inputs if focused on an input element (like quiz length) or during initial load
+    if (event.target.tagName === 'INPUT' || isInitialLoading) return;
 
     const isGameActive = GameState.isGameInProgress() && !isPaused;
     const isNextRoundButtonActive = nextRoundButton && !nextRoundButton.classList.contains('hidden') && !nextRoundButton.disabled;
@@ -114,18 +132,19 @@ function handleKeyDown(event) {
         }
     }
 
-    // Next Round button available (works even if paused, similar to clicking)
+    // Next Round/Start Round button available (works even if paused, similar to clicking)
     if (isNextRoundButtonActive && (event.key === 'ArrowUp' || event.key === 'w' || event.key === 'W' || event.key === 'Enter')) {
-        console.log("Key Press: Up/W/Enter (Next Round)");
+        console.log("Key Press: Up/W/Enter (Next/Start Round)");
         event.preventDefault(); // Prevent default Enter behavior
-        ViewManager.proceedToNextRound();
+        // Trigger the button click handler which now calls ViewManager.proceedToNextRound()
+        nextRoundButton.click();
     }
 
     // Start Game from Splash Screen
     if (isSplashScreenVisible && event.key === 'Enter') {
         console.log("Key Press: Enter (Start Game)");
         event.preventDefault();
-        if (startGameButton) startGameButton.click();
+        if (startGameButton && !startGameButton.disabled) startGameButton.click();
     }
 
     // Return to Menu from Quiz Over
@@ -155,10 +174,10 @@ document.addEventListener('DOMContentLoaded', () => {
         console.error("Pause button not found!");
     }
 
-    // Add listener for the next round button
+    // Add listener for the next round button (which also serves as "Start Round" for round 1)
     if (nextRoundButton) {
         nextRoundButton.addEventListener('click', () => {
-            // Call ViewManager to handle the button click logic
+            // Call ViewManager to handle the button click logic (determines if wipe needed)
             ViewManager.proceedToNextRound();
         });
     } else {
