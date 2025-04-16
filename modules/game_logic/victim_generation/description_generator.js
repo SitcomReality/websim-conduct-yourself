@@ -62,7 +62,15 @@ export function generateDescription(profile) {
 
     // Construct base description without quantity
     // Format the core type/subtype
-    const mainTypeDesc = formatName(profile.sub_type || profile.type);
+    // --- MODIFIED: Special handling for 'elderly' ---
+    let mainTypeDesc = "";
+    if (profile.sub_type === 'elderly') {
+        mainTypeDesc = "elderly person"; // Use "elderly person" instead of just "elderly"
+    } else {
+        mainTypeDesc = formatName(profile.sub_type || profile.type); // Use existing formatting otherwise
+    }
+    // --- END MODIFICATION ---
+
     let parts = [relationshipDesc, healthDesc, attrDesc, mainTypeDesc].filter(p => p && p.trim() !== ""); // Filter empty parts
     baseDesc = parts.join(" ");
 
@@ -77,7 +85,8 @@ export function generateDescription(profile) {
         // Refined relationship description for family/friend
         const lovedAdj = profile.attributes.includes('loved') ? formatName('beloved') + ' ' : ''; // Format 'beloved'
         const formattedRel = formatName(profile.relationship_to_player);
-        const mainDesc = profile.sub_type ? `${formatName(profile.sub_type)} (${formattedRel})` : formattedRel; // Format subtype here too
+        // --- MODIFIED: Ensure mainDesc uses the possibly updated mainTypeDesc for elderly ---
+        const mainDesc = profile.sub_type ? `${mainTypeDesc} (${formattedRel})` : formattedRel; // Use mainTypeDesc here
          baseDesc = `your ${lovedAdj}${mainDesc}`;
          // If there are other attributes, add one randomly
          const otherAttributes = profile.attributes.filter(a => a !== 'loved');
@@ -98,6 +107,7 @@ export function generateDescription(profile) {
         if (words[lastWordIndex] && !dontPluralize.some(suffix => words[lastWordIndex].endsWith(suffix))) {
             // Handle specific irregulars based on the *formatted* word
             if (words[lastWordIndex].toLowerCase() === 'child') words[lastWordIndex] = 'children';
+            // --- MODIFIED: Correct pluralization for 'person' to 'people' ---
             else if (words[lastWordIndex].toLowerCase() === 'person') words[lastWordIndex] = 'people';
             else if (words[lastWordIndex].toLowerCase() === 'yourself') words[lastWordIndex] = 'yourselves'; // Just in case
             else if (words[lastWordIndex].toLowerCase() === 'species') {} // Do nothing for species
