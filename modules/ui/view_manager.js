@@ -9,7 +9,7 @@ import * as NextStopSign from './next_stop_sign.js'; // Use relative path
 
 // --- Module State ---
 let nextRoundButton = null;
-let storedNextRoundCallback = null; // Stores the function to start the next round
+let storedPrepareNextRoundCallback = null; // Stores the function to prepare the next round
 let quizOverScreen = null; // Reference to the quiz over screen
 let finalScoresContainer = null; // Reference to the final scores container
 let roundCounterDisplay = null; // Reference to the round counter display span
@@ -28,7 +28,7 @@ export function initViewManager() {
     finalScoresContainer = document.getElementById('final-scores-container');
     roundCounterDisplay = document.getElementById('round-counter-display');
     roundNumberElement = document.getElementById('round-number');
-    totalRoundsElement = document.getElementById('total-rounds');
+    totalRoundsElement = document.getElementById('total-rounds);
 
 
     if (!nextRoundButton) {
@@ -86,9 +86,15 @@ export function prepareRound(scenario, activeTrack, generateImages, gameMode, ro
     Effects.resetWiper(); // Ensure wiper is in the starting position and particles/blood are cleared
     TrolleyView.setVisualState(activeTrack); // Set initial trolley orientation/windshield
     WindowManager.updateViews(scenario, generateImages, true, scenario.id); // Update window content (pass game state)
+
+    // Determine the correct timer duration for the zoom calculation based on game mode
+    let roundDuration = config.INFINITE_TIMER_DURATION;
+    if (gameMode === 'quiz') {
+        roundDuration = Math.max(1, config.QUIZ_INITIAL_TIMER - (roundNumber - 1));
+    }
+
     // Set initial zoom and perspective state (time = full duration)
-    updateZoom(config.TIMER_DURATION, config.TIMER_DURATION, activeTrack); // Use updateZoom to handle both zoom and sign perspective
-    // Note: WindowManager.updateViews now calls NextStopSign.updateSign, so no need to call it separately here.
+    updateZoom(roundDuration, roundDuration, activeTrack); // Use updateZoom to handle both zoom and sign perspective
 
     // Update round counter display based on game mode
     if (gameMode === 'quiz' && roundCounterDisplay && roundNumberElement && totalRoundsElement) {
@@ -97,6 +103,12 @@ export function prepareRound(scenario, activeTrack, generateImages, gameMode, ro
         roundCounterDisplay.classList.remove('hidden');
     } else if (roundCounterDisplay) {
         roundCounterDisplay.classList.add('hidden');
+    }
+
+    // Hide the "Next Round" button if it was somehow visible
+    if (nextRoundButton) {
+        nextRoundButton.classList.add('hidden');
+        nextRoundButton.disabled = true;
     }
 }
 
@@ -114,15 +126,16 @@ export function switchTrackView(newActiveTrack, timeLeft, totalDuration) {
 /**
  * Triggers the visual effects for the end of a round (explosion and blood).
  * Waits for blood animation before showing the 'Next Round' button.
- * @param {Function | null} onProceedCallback - Function to call when the 'Next Round' button is clicked OR if auto-plow is enabled. Can be null if handled elsewhere.
+ * Stores the callback function to be executed when the effects are done OR the button is pressed.
+ * @param {Function | null} onPrepareNextRoundCallback - Function to call to start preparing the next round (includes generation/preloading). Can be null if auto-plowing.
  */
-export function triggerEndRoundEffects(onProceedCallback) {
+export function triggerEndRoundEffects(onPrepareNextRoundCallback) {
     console.log("ViewManager: Triggering end round effects.");
     if (nextRoundButton) {
         nextRoundButton.classList.add('hidden'); // Ensure hidden at start
         nextRoundButton.disabled = true;
     }
-    storedNextRoundCallback = onProceedCallback; // Store the callback for later (used by button press)
+    storedPrepareNextRoundCallback = onPrepareNextRoundCallback; // Store the callback for later (used by button press)
 
     // Trigger particle explosion AND blood drip
     Effects.triggerExplosionEffect();
@@ -132,11 +145,13 @@ export function triggerEndRoundEffects(onProceedCallback) {
 
     // --- Timeout Logic ---
     // Timeout: Waits for the duration of the blood drip animation (3 seconds)
-    setTimeout(() => {
+    const bloodTimeoutId = setTimeout(() => {
         console.log("ViewManager: Blood animation duration complete (3s elapsed).");
         bloodAnimationComplete = true;
         // If auto-plow is NOT enabled, check if we can show the button now
-        if (!document.getElementById('toggle-auto-plow-checkbox')?.checked) {
+        // Check checkbox directly here in case settings change mid-game (unlikely but possible)
+        const autoPlow = document.getElementById('toggle-auto-plow-checkbox')?.checked;
+        if (!autoPlow) {
             checkEnableNextRoundButton(); // Check if button can be enabled now
         }
     }, 3000); // 3 seconds for blood drip
@@ -159,17 +174,22 @@ export function triggerEndRoundEffects(onProceedCallback) {
 
     // Call checkEnableNextRoundButton immediately ONLY IF auto-plow is OFF
     // If auto-plow is on, the button never gets enabled.
-    if (!document.getElementById('toggle-auto-plow-checkbox')?.checked) {
+     const autoPlow = document.getElementById('toggle-auto-plow-checkbox')?.checked;
+    if (!autoPlow) {
         checkEnableNextRoundButton();
+    } else {
+        // Ensure the timeout is cleared if auto-plow IS enabled, as the button enable check won't be needed
+        // Note: The wipe/callback logic in GameManager handles proceeding automatically.
+         // clearTimeout(bloodTimeoutId); // No, keep timeout, it just doesn't enable button
     }
 }
 
 /**
  * Called when the "Next Round" button is clicked.
- * Hides the button and triggers the wipe effect.
+ * Hides the button and triggers the wipe effect, passing the stored callback to start next round prep.
  */
 export function proceedToNextRound() {
-    if (!storedNextRoundCallback) {
+    if (!storedPrepareNextRoundCallback) {
         console.error("ViewManager: Proceed to next round called, but no callback stored!");
         return;
     }
@@ -178,10 +198,10 @@ export function proceedToNextRound() {
         nextRoundButton.disabled = true;
     }
 
-    console.log("ViewManager: Proceeding to next round, triggering wipe...");
-    // Trigger the wipe, passing the original callback that starts the next round logic
-    Effects.triggerWipe(storedNextRoundCallback);
-    storedNextRoundCallback = null; // Clear the stored callback after use
+    console.log("ViewManager: Proceeding to next round preparation, triggering wipe...");
+    // Trigger the wipe, passing the callback that starts the next round preparation
+    Effects.triggerWipe(storedPrepareNextRoundCallback);
+    storedPrepareNextRoundCallback = null; // Clear the stored callback after use
 }
 
 /**
@@ -194,7 +214,7 @@ export function resetView() {
         nextRoundButton.classList.add('hidden');
         nextRoundButton.disabled = true;
     }
-    storedNextRoundCallback = null; // Clear any pending callback
+    storedPrepareNextRoundCallback = null; // Clear any pending callback
 
     WindowManager.reset(); // Reset windows (zoom, content) - DOES NOT clear cache
     TrolleyView.reset(); // Reset trolley/windshield visuals
@@ -223,13 +243,14 @@ export function showQuizOverScreen(finalScores) {
 
     // Populate final scores
     for (const philosophy in finalScores) {
+        // Use philosophyRules to get the displayName if available
+        const displayName = philosophy.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()); // Basic formatting as fallback
         const scoreValue = finalScores[philosophy];
         const elementId = `final-score-${philosophy.toLowerCase().replace(/ /g, '_')}`; // Unique ID
 
         const scoreItemDiv = document.createElement('div');
         scoreItemDiv.classList.add('score-item');
 
-        const displayName = philosophy.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
         scoreItemDiv.textContent = `${displayName}: `;
 
         const scoreElement = document.createElement('span');
