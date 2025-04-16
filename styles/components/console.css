@@ -144,11 +144,10 @@
     right: 5px; /* Position right arrow on the right edge */
 }
 
-/* ++ NEW: Choice Result Styles ++ */
 .choice-result {
     position: absolute;
     bottom: 110px; /* Position slightly above the console captions */
-    width: 150px; /* Fixed width */
+    width: auto;
     padding: 8px 12px;
     font-family: 'Rye', serif;
     font-size: 1.4rem;
