@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Limelight&family=Rye&family=VT323&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DotGothic16&family=Limelight&family=Rye&family=VT323&display=swap');
 
 /* styles/base.css */
 body {
@@ -64,23 +64,23 @@ button, label, span, div {
 
 /* Style for the next stop sign text explicitly */
 .next-stop-text {
-   font-family: 'VT323', monospace !important;
-   font-size: 26px; /* Slightly smaller */
+   font-family: 'DotGothic16', sans-serif !important;
+   font-size: 24px; 
    font-weight: normal;
    color: #ecdfbc; /* Pale yellow text */
    /* More subtle glow effect */
    text-shadow: 0 0 3px rgba(236, 223, 188, 0.7), 0 0 5px rgba(185, 115, 46, 0.5);
    text-transform: uppercase;
-   letter-spacing: 2px;
+   letter-spacing: 1px; 
    display: inline-block;
    white-space: nowrap;
-   line-height: 1;
+   line-height: 1.2; 
 }
 
 /* Timer needs specific font */
 #timer {
     font-family: 'Rye', serif;
-    font-size: 1.9rem; /* Slightly larger */
+    font-size: 1.9rem; 
     font-weight: normal;
     color: #b9732e; /* Light Orange text */
     background-color: #1e140c; /* Black background */
@@ -95,7 +95,7 @@ button, label, span, div {
     right: 46%;
     transform: matrix3d(1, 0, 0, 0, 0, 1, 0, -0.005, 0, 0, 1, 0, 0, 0, 0, 1);
     text-align: center;
-    padding: 5px 10px 2px; /* Adjusted padding */
+    padding: 5px 10px 2px; 
 }
 
 /* Other global resets or base styles could go here */
