@@ -3,7 +3,7 @@
     position: absolute;
     pointer-events: none; /* Allow interaction with elements behind */
     overflow: hidden; /* Keep wiper/particles/blood contained */
-    z-index: 20; /* Increased z-index (highest) */
+    z-index: 12; /* Increased z-index (highest) */
     transition: left 0.3s ease-in-out, right 0.3s ease-in-out, top 0.3s ease-in-out, bottom 0.3s ease-in-out; /* Animate position change smoothly */
     /* Default position will be set by state classes */
 }
