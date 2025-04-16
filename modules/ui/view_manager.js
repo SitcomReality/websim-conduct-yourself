@@ -16,6 +16,8 @@ let finalScoresContainer = null; // Reference to the final scores container
 let roundCounterDisplay = null; // Reference to the round counter display span
 let roundNumberElement = null; // Reference to the round number element
 let totalRoundsElement = null; // Reference to the total rounds element
+let captionLeftElement = null; // Reference for left caption panel
+let captionRightElement = null; // Reference for right caption panel
 
 // --- Initialization ---
 
@@ -30,6 +32,8 @@ export function initViewManager() {
     roundCounterDisplay = document.getElementById('round-counter-display');
     roundNumberElement = document.getElementById('round-number');
     totalRoundsElement = document.getElementById('total-rounds');
+    captionLeftElement = document.getElementById('caption-left');
+    captionRightElement = document.getElementById('caption-right');
 
     if (!nextRoundButton) {
         console.error("ViewManager: Next Round button not found!");
@@ -46,6 +50,9 @@ export function initViewManager() {
     }
     if (!roundCounterDisplay || !roundNumberElement || !totalRoundsElement) {
         console.error("ViewManager: Round counter elements not found!");
+    }
+    if (!captionLeftElement || !captionRightElement) {
+        console.error("ViewManager: Console caption elements not found!");
     }
 
     TrolleyView.init();
@@ -68,6 +75,14 @@ export function updateZoom(timeLeft, totalDuration, activeTrack) {
     WindowManager.updateZoom(timeLeft, totalDuration, activeTrack);
     // Also update sign perspective based on active track
     NextStopSign.updateSignPerspective(activeTrack);
+
+    // Update console captions - Clear both first
+    if (captionLeftElement) captionLeftElement.textContent = "";
+    if (captionRightElement) captionRightElement.textContent = "";
+
+    // Update captions based on scenario data
+    if (scenario.track_a && captionLeftElement) captionLeftElement.textContent = scenario.track_a.description_prompt || "Error: No Prompt";
+    if (scenario.track_b && captionRightElement) captionRightElement.textContent = scenario.track_b.description_prompt || "Error: No Prompt";
 }
 
 // --- Round Lifecycle Functions ---
@@ -271,6 +286,10 @@ export function resetView() {
     // Hide the quiz over screen and round counter
     if (quizOverScreen) quizOverScreen.classList.add('hidden');
     if (roundCounterDisplay) roundCounterDisplay.classList.add('hidden');
+
+    // Clear console captions
+    if (captionLeftElement) captionLeftElement.textContent = "";
+    if (captionRightElement) captionRightElement.textContent = "";
 }
 
 /**
