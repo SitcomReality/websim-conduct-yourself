@@ -1,77 +1,93 @@
 /* styles/components/dashboard.css */
 #dashboard {
-    background-color: #1a1a1a;
-    padding: 10px 20px; 
-    border-top: 2px solid #444;
+    background-color: #1e140c; /* Darkest brown/black */
+    padding: 10px 20px;
+    border-top: 3px solid #613012; /* Deep red-brown border */
+    /* Add a subtle texture like the game container */
+    background-image: linear-gradient(45deg, rgba(255, 255, 255, 0.02) 25%, transparent 25%),
+                      linear-gradient(-45deg, rgba(255, 255, 255, 0.02) 25%, transparent 25%),
+                      linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.02) 75%),
+                      linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.02) 75%);
+    background-size: 15px 15px;
     display: flex;
-    justify-content: space-between; 
-    align-items: center; 
-    position: absolute; 
-    bottom: 0;        
-    left: 0;
-    width: 100%;      
-    box-sizing: border-box; 
-    z-index: 5; 
-    flex-shrink: 0;
-    /* Align items to center vertically */
+    justify-content: space-between;
     align-items: center;
-    /* Increase gap between items slightly */
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    box-sizing: border-box;
+    z-index: 5;
+    flex-shrink: 0;
+    align-items: center;
     gap: 15px;
 }
 
 /* Shared button base style */
 #dashboard button {
     font-family: 'Limelight', cursive;
-    padding: 12px 25px;
-    font-size: 1.1rem;
+    padding: 10px 20px; /* Slightly smaller padding */
+    font-size: 1.2rem; /* Slightly larger text */
     font-weight: normal;
     cursor: pointer;
-    border: none;
-    border-radius: 8px;
+    border-width: 2px; /* Border thickness */
+    border-style: solid;
+    border-radius: 4px;
     text-transform: uppercase;
-    color: white;
-    transition: background-color 0.1s ease, transform 0.1s ease, box-shadow 0.1s ease, color 0.1s ease;
+    color: #ecdfbc; /* Pale yellow text */
+    text-shadow: 1px 1px 1px rgba(0,0,0,0.5);
+    /* Steampunk shadow */
+    box-shadow: 0 3px 1px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1);
+    transition: background 0.1s ease, transform 0.1s ease, box-shadow 0.1s ease, color 0.1s ease;
 }
 
-/* Specific styles for the switch button */
+/* Specific styles for the switch button - Copper/Red */
 #switch-button {
-    background-color: #e60000;
-    box-shadow: 0 3px #990000;
+    background: linear-gradient(to bottom, #b9732e, #86481a); /* Orange/Brown gradient */
+    border-color: #613012; /* Deep red-brown border */
 }
 
 #switch-button:hover {
-    background-color: #ff1a1a;
+    background: linear-gradient(to bottom, #ecdfbc, #b9732e); /* Lighter hover */
+    color: #3f220f; /* Darker text on hover */
+    text-shadow: none;
 }
 
 #switch-button:active {
-    background-color: #cc0000;
-    box-shadow: 0 1px #660000;
+    background: linear-gradient(to top, #b9732e, #86481a); /* Pressed */
+    box-shadow: 0 1px 0px rgba(0,0,0,0.3), inset 0 1px 2px rgba(0,0,0,0.3);
     transform: translateY(1px);
+    color: #ecdfbc;
+    text-shadow: 1px 1px 1px rgba(0,0,0,0.5);
 }
 
-/* Specific styles for the "Step on it" button */
+/* Specific styles for the "Step on it" button - Brass/Yellow */
 #step-on-it-button {
-    background-color: #007bff; 
-    box-shadow: 0 3px #0056b3;
+    background: linear-gradient(to bottom, #9e9173, #5f533d); /* Dull brown gradient */
+    border-color: #3f220f; /* Dark brown border */
 }
 
 #step-on-it-button:hover {
-    background-color: #009bff;
+    background: linear-gradient(to bottom, #cbbe9d, #9e9173); /* Lighter brown hover */
+    color: #3f220f;
+    text-shadow: none;
 }
 
 #step-on-it-button:active {
-    background-color: #0056b3;
-    box-shadow: 0 1px #003d80;
+    background: linear-gradient(to top, #9e9173, #5f533d); /* Pressed */
+    box-shadow: 0 1px 0px rgba(0,0,0,0.3), inset 0 1px 2px rgba(0,0,0,0.3);
     transform: translateY(1px);
+    color: #ecdfbc;
+    text-shadow: 1px 1px 1px rgba(0,0,0,0.5);
 }
 
 /* Shared disabled style for buttons */
 #dashboard button:disabled {
-    background-color: #555;
-    color: #999;
+    background: #3f220f; /* Dark brown disabled */
+    color: #5f533d; /* Dull darker brown text */
+    border-color: #1e140c;
     cursor: not-allowed;
-    box-shadow: none;
-    transform: none;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.3);
 }
 
 #current-track-indicator {

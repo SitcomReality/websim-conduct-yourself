@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Limelight&family=Rye&family=VT323&display=swap');
+
 /* styles/base.css */
 body {
     /* Apply Limelight as the base font */
@@ -9,19 +11,34 @@ body {
     align-items: center;
     min-height: 100vh; /* Use min-height */
     margin: 0;
-    padding: 20px 0; /* Add some padding top/bottom */
+    /* Add padding to prevent content hitting edges, but background covers all */
+    padding: 0;
     /* Updated background */
     background-image: url('/trolleyquestionbg.jpg');
     background-repeat: repeat; /* Tile the image */
-    background-color: #222; /* Fallback color */
-    color: #eee;
+    background-color: #5f533d; /* Fallback color from palette */
+    /* Default text color for body - readable on the background */
+    color: #1e140c; /* Darkest brown for base text */
+    /* Add a subtle inner shadow to make content pop slightly from background */
+    box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.2);
+}
+
+/* Container to center main content and add padding */
+.main-content-wrapper {
+    padding: 20px 0; /* Add padding inside the wrapper */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
 }
 
 h1, h2, h3, h4, h5, h6, legend { /* Apply Rye to all heading levels and legends */
     font-family: 'Rye', serif;
-    color: #eee;
+    color: #3f220f; /* Dark brown for headings */
     margin: 0;
-    text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+    /* Steampunk-y text shadow */
+    text-shadow: 1px 1px 0px #cbbe9d, 2px 2px 0px rgba(0,0,0,0.2);
+    font-weight: normal; /* Rye is decorative, doesn't need bold */
 }
 
 /* Specific H1 styling (adjust size if needed) */
@@ -29,25 +46,30 @@ h1 {
     font-size: 1.3rem;
     text-transform: uppercase;
     letter-spacing: 0.1em;
+    color: #613012; /* Deep red-brown for main titles */
+    text-shadow: 1px 1px 0px #b9732e, 2px 2px 0px rgba(0,0,0,0.3);
 }
 
 /* Base paragraph styling */
 p {
    font-family: 'Limelight', cursive; /* Ensure paragraphs also use Limelight */
+   color: #3f220f; /* Dark brown */
 }
 
 /* Ensure buttons and other elements inherit or explicitly use Limelight */
 button, label, span, div {
      font-family: 'Limelight', cursive;
+     color: inherit; /* Inherit color by default */
 }
 
 /* Style for the next stop sign text explicitly */
 .next-stop-text {
    font-family: 'VT323', monospace !important;
-   font-size: 28px;
+   font-size: 26px; /* Slightly smaller */
    font-weight: normal;
-   color: #ff8c00;
-   text-shadow: 0 0 3px #ff8c00, 0 0 5px #ffcc00;
+   color: #ecdfbc; /* Pale yellow text */
+   /* More subtle glow effect */
+   text-shadow: 0 0 3px rgba(236, 223, 188, 0.7), 0 0 5px rgba(185, 115, 46, 0.5);
    text-transform: uppercase;
    letter-spacing: 2px;
    display: inline-block;
@@ -57,14 +79,15 @@ button, label, span, div {
 
 /* Timer needs specific font */
 #timer {
-    font-family: 'Rye', serif; 
-    font-size: 1.8rem;
-    font-weight: normal; 
-    color: #ff4d4d;
-    background-color: #000;
-    border-radius: 5px;
-    border: 1px solid #555;
-    transition: color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+    font-family: 'Rye', serif;
+    font-size: 1.9rem; /* Slightly larger */
+    font-weight: normal;
+    color: #b9732e; /* Light Orange text */
+    background-color: #1e140c; /* Black background */
+    border: 2px solid #86481a; /* Brown-orange border */
+    box-shadow: inset 0 0 5px rgba(0,0,0,0.5), 0 2px 3px rgba(0,0,0,0.4);
+    border-radius: 4px;
+    transition: color 0.2s ease, transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
     z-index: 13;
     position: absolute;
     top: 488px;
@@ -72,7 +95,7 @@ button, label, span, div {
     right: 46%;
     transform: matrix3d(1, 0, 0, 0, 0, 1, 0, -0.005, 0, 0, 1, 0, 0, 0, 0, 1);
     text-align: center;
-    padding: 6px 10px 3px;
+    padding: 5px 10px 2px; /* Adjusted padding */
 }
 
 /* Other global resets or base styles could go here */
@@ -82,25 +105,26 @@ button, label, span, div {
 
 /* Style for the pause button */
 #pause-button {
-    margin-top: 15px; 
+    margin-top: 15px;
     padding: 10px 20px;
     font-size: 1rem;
     cursor: pointer;
-    background-color: #6c757d; 
-    color: white;
-    border: none;
+    background: linear-gradient(to bottom, #9e9173, #5f533d); /* Dull brown gradient */
+    color: #ecdfbc; /* Pale yellow text */
+    border: 1px solid #3f220f; /* Dark brown border */
     border-radius: 5px;
-    box-shadow: 0 2px #495057;
-    transition: background-color 0.1s ease, transform 0.1s ease, box-shadow 0.1s ease;
+    box-shadow: 0 2px 1px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1);
+    text-shadow: 1px 1px 1px rgba(0,0,0,0.4);
+    transition: background 0.1s ease, transform 0.1s ease, box-shadow 0.1s ease;
 }
 
 #pause-button:hover {
-    background-color: #5a6268;
+    background: linear-gradient(to bottom, #cbbe9d, #86481a); /* Lighter hover */
 }
 
 #pause-button:active {
-    background-color: #495057;
-    box-shadow: 0 1px #343a40;
+    background: linear-gradient(to top, #9e9173, #5f533d); /* Inset effect */
+    box-shadow: 0 1px 0px rgba(0,0,0,0.2), inset 0 1px 2px rgba(0,0,0,0.3);
     transform: translateY(1px);
 }
 
@@ -108,58 +132,65 @@ button, label, span, div {
 #next-round-button {
     position: absolute;
     left: 50%;
-    bottom: 10px; 
+    bottom: 10px;
     transform: translateX(-50%);
     padding: 10px 25px;
     font-size: 1.1rem;
-    font-weight: bold;
+    font-weight: bold; /* Keep bold */
     cursor: pointer;
-    background-color: #28a745; 
-    color: white;
-    border: none;
+    background: linear-gradient(to bottom, #86481a, #613012); /* Brown-orange to deep red-brown */
+    color: #ecdfbc; /* Pale yellow text */
+    border: 1px solid #3f220f; /* Dark brown border */
     border-radius: 6px;
-    box-shadow: 0 3px #1e7e34;
-    transition: background-color 0.1s ease, transform 0.1s ease, box-shadow 0.1s ease, opacity 0.2s ease;
-    z-index: 7; 
+    box-shadow: 0 3px 1px rgba(30, 20, 12, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1); /* Darker shadow */
+    text-shadow: 1px 1px 1px rgba(0,0,0,0.4);
+    transition: background 0.1s ease, transform 0.1s ease, box-shadow 0.1s ease, opacity 0.2s ease;
+    z-index: 7;
 }
 
 #next-round-button:hover:not(:disabled) {
-    background-color: #34c758;
+     background: linear-gradient(to bottom, #b9732e, #86481a); /* Brighter orange hover */
 }
 
 #next-round-button:active:not(:disabled) {
-    background-color: #1e7e34;
-    box-shadow: 0 1px #155d27;
-    transform: translate(-50%, 1px); 
+    background: linear-gradient(to top, #86481a, #613012); /* Inset */
+    box-shadow: 0 1px 0px rgba(30, 20, 12, 0.4), inset 0 1px 2px rgba(0,0,0,0.3);
+    transform: translate(-50%, 1px);
 }
 
 #next-round-button:disabled {
-    background-color: #555;
-    color: #999;
+    background: #5f533d; /* Dull brown disabled */
+    color: #9e9173;
     cursor: not-allowed;
     box-shadow: none;
     opacity: 0.6;
+    text-shadow: none;
 }
 
 #next-round-button.hidden {
     display: none;
 }
 
-/* Ensure quiz over text uses Limelight */
+/* Ensure quiz over text uses Limelight and thematic colors */
 #quiz-over-screen p {
     font-family: 'Limelight', cursive;
     font-size: 1.1rem;
     margin-bottom: 30px;
-    color: #ccc;
+    color: #cbbe9d; /* Pale yellow-brown */
 }
 
-/* Ensure quiz over scores use Limelight */
+/* Ensure quiz over scores use Limelight and thematic colors */
 #final-scores-container .score-item {
      font-family: 'Limelight', cursive;
      font-size: 1rem;
-     color: #ddd;
+     color: #cbbe9d; /* Pale yellow-brown */
      white-space: nowrap;
-     background-color: rgba(0,0,0,0.2);
+     background-color: rgba(30, 20, 12, 0.3); /* Dark transparent brown */
      padding: 5px 10px;
      border-radius: 4px;
+     border: 1px solid #613012; /* Deep red brown border */
+}
+
+#final-scores-container .score-item span {
+    color: #ecdfbc; /* Pale yellow score value */
 }
