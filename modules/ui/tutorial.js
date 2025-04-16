@@ -15,6 +15,7 @@ let skipButton = null;
 let currentStep = 0;
 let highlightedElement = null;
 let gameSettingsForStart = null;
+let tutorialWasShown = false; // Flag to track if show() was actually called
 
 const steps = [
     {
@@ -62,12 +63,16 @@ export function init() {
         return;
     }
 
-    nextButton.addEventListener('click', nextStep);
-    skipButton.addEventListener('click', hide);
+    nextButton.addEventListener('click', () => nextStep(true)); // Pass true for user interaction
+    skipButton.addEventListener('click', () => hide(true)); // Pass true for user interaction
     tutorialOverlay.addEventListener('keydown', (event) => {
         if (event.key === 'Enter' && isActive()) {
             event.preventDefault();
-            nextStep();
+            nextStep(true); // Pass true for user interaction
+        }
+        if (event.key === 'Escape' && isActive()) { // Optional: Allow Esc to skip
+            event.preventDefault();
+            hide(true); // Pass true for user interaction
         }
     });
     console.log("Tutorial module initialized.");
@@ -85,31 +90,55 @@ export function isActive() {
     return tutorialOverlay && !tutorialOverlay.classList.contains('hidden');
 }
 
+/**
+ * Shows the tutorial overlay.
+ * @param {Object} gameSettings - Game settings needed to start the game after the tutorial.
+ */
 export function show(gameSettings) {
     if (!tutorialOverlay) {
-        console.error("Tutorial: Cannot show, overlay element not found.");
-        startGameAfterTutorial();
+        console.error("Tutorial: Cannot show, overlay element not found. Starting game directly.");
+        // Don't call startGameAfterTutorial here on init failure
+        // RoundManager.startGame will be called by main.js if tutorial fails to show
         return;
     }
     console.log("Tutorial: Showing...");
-    gameSettingsForStart = gameSettings; 
+    gameSettingsForStart = gameSettings; // Store settings
+    tutorialWasShown = true; // Mark that the tutorial was intentionally shown
     currentStep = 0;
     updateStepContent();
     tutorialOverlay.classList.remove('hidden');
-    tutorialOverlay.focus(); 
+    tutorialOverlay.focus(); // Set focus for keyboard navigation
 }
 
-export function hide() {
-    if (!tutorialOverlay) return;
-    console.log("Tutorial: Hiding.");
-    tutorialOverlay.classList.add('hidden');
-    markAsCompleted(); 
-    removeHighlight(); 
+/**
+ * Hides the tutorial overlay.
+ * @param {boolean} triggeredByUser - Indicates if hiding was due to user action (Skip/Finish).
+ */
+export function hide(triggeredByUser = false) {
+    if (!tutorialOverlay || tutorialOverlay.classList.contains('hidden')) return;
 
-    startGameAfterTutorial();
+    console.log(`Tutorial: Hiding (Triggered by user: ${triggeredByUser}).`);
+    tutorialOverlay.classList.add('hidden');
+    removeHighlight();
+
+    // Only mark as completed and start the game if the tutorial was
+    // actually shown and hidden by user action (Skip/Finish) or by finishing the last step.
+    if (tutorialWasShown && triggeredByUser) {
+        markAsCompleted(); // Mark only if user explicitly skipped/finished
+        startGameAfterTutorial();
+    } else if (!triggeredByUser) {
+        console.log("Tutorial: Hide called programmatically, not marking as complete or starting game.");
+        // If hide is called programmatically (like potentially on reset), ensure game doesn't start prematurely
+        if (gameSettingsForStart) {
+            console.warn("Tutorial: Hide called programmatically but game settings were present. Clearing settings to prevent accidental start.");
+            gameSettingsForStart = null; // Prevent accidental start if hide is called unexpectedly
+        }
+    }
+    tutorialWasShown = false; // Reset flag after hiding
 }
 
 function startGameAfterTutorial() {
+    // Check if settings were stored (should only happen if `show` was called)
     if (gameSettingsForStart) {
         console.log("Tutorial: Finished or skipped, proceeding to start game with settings:", gameSettingsForStart);
         RoundManager.startGame(
@@ -118,16 +147,21 @@ function startGameAfterTutorial() {
             gameSettingsForStart.autoPlowEnabled,
             gameSettingsForStart.keanuBullockEnabled
         );
-        gameSettingsForStart = null; 
+        gameSettingsForStart = null; // Clear settings after use
     } else {
+        // This case should ideally not happen if hide() logic is correct
         console.warn("Tutorial: Tried to start game after tutorial, but no game settings were stored.");
     }
 }
 
-function nextStep() {
+/**
+ * Moves to the next tutorial step or finishes if on the last step.
+ * @param {boolean} triggeredByUser - Indicates if triggered by user action.
+ */
+function nextStep(triggeredByUser = false) {
     currentStep++;
     if (currentStep >= steps.length) {
-        hide(); 
+        hide(triggeredByUser); // Pass user interaction flag to hide
     } else {
         updateStepContent();
     }
@@ -146,7 +180,7 @@ function updateStepContent() {
         nextButton.textContent = "Next";
     }
 
-    removeHighlight(); 
+    removeHighlight();
     if (stepData.highlight) {
         if (Array.isArray(stepData.highlight)) {
             stepData.highlight.forEach(selector => addHighlight(selector));
@@ -161,9 +195,12 @@ function addHighlight(selector) {
         const elements = document.querySelectorAll(selector);
         if (elements.length > 0) {
             elements.forEach(el => {
-                if (el.closest('#game-container') && el.closest('#game-container').classList.contains('hidden')) {
+                // Check if the game container is hidden before adding highlight
+                const gameContainer = document.getElementById('game-container');
+                if (gameContainer && gameContainer.classList.contains('hidden') && el.closest('#game-container')) {
+                    // Don't highlight elements inside the hidden game container during tutorial steps before it's shown
                 } else {
-                     el.classList.add('tutorial-highlight');
+                    el.classList.add('tutorial-highlight');
                 }
             });
             highlightedElement = elements.length === 1 ? elements[0] : Array.from(elements);
@@ -187,5 +224,6 @@ function removeHighlight() {
         }
         highlightedElement = null;
     }
+    // Ensure all highlights are removed, even if references were lost
     document.querySelectorAll('.tutorial-highlight').forEach(el => el.classList.remove('tutorial-highlight'));
 }

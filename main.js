@@ -19,6 +19,7 @@ const quizLengthInput = document.getElementById('quiz-length');
 const pauseButton = document.getElementById('pause-button');
 const nextRoundButton = document.getElementById('next-round-button');
 const returnToMenuButton = document.getElementById('return-to-menu-button');
+const tutorialOverlay = document.getElementById('tutorial-overlay'); // Get reference to tutorial overlay
 
 let isPaused = false;
 let isInitialLoading = false;
@@ -29,25 +30,32 @@ function hideAllScreens() {
     if(splashScreen) splashScreen.classList.add('hidden');
     if(gameContainer) gameContainer.classList.add('hidden');
     QuizOverView.hide();
-    Tutorial.hide();
+    // Explicitly hide tutorial overlay instead of calling Tutorial.hide()
+    if(tutorialOverlay) tutorialOverlay.classList.add('hidden');
     if(pauseButton) pauseButton.classList.add('hidden');
 }
 
 function showSplashScreen() {
-    hideAllScreens();
+    hideAllScreens(); // Hide other screens first
     if(splashScreen) splashScreen.classList.remove('hidden');
     if(startGameButton) {
         startGameButton.textContent = "Begin";
         startGameButton.disabled = false;
     }
-    isInitialLoading = false;
+    isInitialLoading = false; // Reset loading flag
+
+    // Reset game view state fully when returning to menu
+    ViewManager.resetView();
 
     // Reset checkboxes and input on return to menu
     if (toggleImagesCheckbox) toggleImagesCheckbox.checked = true;
     if (toggleAutoPlowCheckbox) toggleAutoPlowCheckbox.checked = false;
     if (toggleKeanuCheckbox) toggleKeanuCheckbox.checked = false;
     if (quizLengthInput) quizLengthInput.value = 10;
-    if (toggleTutorialCheckbox) toggleTutorialCheckbox.checked = !Tutorial.isCompleted();
+    // Set tutorial checkbox based on completion status
+    if (toggleTutorialCheckbox) {
+        toggleTutorialCheckbox.checked = !Tutorial.isCompleted();
+    }
 }
 
 /**
@@ -58,6 +66,14 @@ function handleStartGameClick() {
     if (isInitialLoading) return;
 
     console.log("Conduct Yourself - Start Button Clicked.");
+
+    // Read settings *before* disabling button, in case of quick clicks
+    const generateImages = toggleImagesCheckbox.checked;
+    const autoPlowEnabled = toggleAutoPlowCheckbox.checked;
+    const keanuBullockEnabled = toggleKeanuCheckbox.checked;
+    const totalRounds = parseInt(quizLengthInput.value) || 10;
+    const showTutorialChecked = toggleTutorialCheckbox.checked;
+
     // Update button state for loading
     if (startGameButton) {
         startGameButton.textContent = "Loading...";
@@ -65,37 +81,34 @@ function handleStartGameClick() {
     }
     isInitialLoading = true;
 
-    // Read settings
-    const generateImages = toggleImagesCheckbox.checked;
-    const autoPlowEnabled = toggleAutoPlowCheckbox.checked;
-    const keanuBullockEnabled = toggleKeanuCheckbox.checked;
-    const totalRounds = parseInt(quizLengthInput.value) || 10;
-    const showTutorial = toggleTutorialCheckbox.checked;
-
     console.log(`Image Generation Enabled: ${generateImages}`);
     console.log(`Auto-Plow Enabled: ${autoPlowEnabled}`);
     console.log(`Keanu Bullock Mode Enabled: ${keanuBullockEnabled}`);
     console.log(`Selected Quiz Length: ${totalRounds}`);
-    console.log(`Show Tutorial: ${showTutorial}`);
+    console.log(`Show Tutorial Checkbox State: ${showTutorialChecked}`);
 
     const gameSettings = { generateImages, totalRounds, autoPlowEnabled, keanuBullockEnabled };
 
     // Decide whether to show tutorial or start game
-    if (showTutorial && !Tutorial.isCompleted()) {
+    // Show tutorial if the checkbox is checked AND it hasn't been completed yet.
+    if (showTutorialChecked && !Tutorial.isCompleted()) {
         console.log("Showing tutorial first...");
-        hideAllScreens(); 
-        Tutorial.show(gameSettings); 
+        hideAllScreens(); // Ensure only tutorial is visible
+        Tutorial.show(gameSettings);
+        // Game start will be triggered by Tutorial.hide() when skipped/finished
+        isInitialLoading = false; // Reset loading flag as tutorial is now the active state
+        if (startGameButton) startGameButton.textContent = "Begin"; // Reset button text in case user backs out
     } else {
-        if (showTutorial && Tutorial.isCompleted()) {
+        if (showTutorialChecked && Tutorial.isCompleted()) {
             console.log("Tutorial checkbox checked, but already completed. Starting game directly.");
         } else {
             console.log("Tutorial skipped or disabled. Starting game directly.");
         }
+        // Directly start the game preparation via RoundManager
+        // ViewManager will handle showing the game container later.
         RoundManager.startGame(generateImages, totalRounds, autoPlowEnabled, keanuBullockEnabled);
+        // isInitialLoading will be reset when splash screen is shown again or game starts
     }
-
-    // Loading state handled within RoundManager/ViewManager now for first round prep
-    // isInitialLoading will be reset when splash screen is shown again.
 }
 
 function togglePause() {
@@ -104,7 +117,9 @@ function togglePause() {
         console.log("Cannot pause during tutorial.");
         return;
     }
+    // Only allow pause if game is truly in progress (not just container visible)
     if (!GameState.isGameInProgress() || isInitialLoading || !gameContainer || gameContainer.classList.contains('hidden')) {
+        console.log("Cannot pause: Game not in progress or loading.");
         return;
     }
 
@@ -123,14 +138,19 @@ function togglePause() {
 // --- Keyboard Controls ---
 function handleKeyDown(event) {
     // Ignore inputs if focused on an input element or during initial load
-    // Allow keyboard interaction with tutorial overlay if active
-    if (event.target.tagName === 'INPUT' || isInitialLoading || Tutorial.isActive()) {
-        if (!Tutorial.isActive() || event.key !== 'Enter') {
-             return;
-        }
+    if (event.target.tagName === 'INPUT' || isInitialLoading) {
+        return;
     }
 
-    const isGameActive = GameState.isGameInProgress() && !isPaused && !Tutorial.isActive();
+    // Handle tutorial navigation separately
+    if (Tutorial.isActive()) {
+        // Let the tutorial module handle Enter/Escape directly via its own listener
+        // We don't need to interfere here unless adding other keys specific to the tutorial overlay
+        return;
+    }
+
+    // Check other states only if tutorial is NOT active
+    const isGameActive = GameState.isGameInProgress() && !isPaused;
     const isNextRoundButtonActive = nextRoundButton && !nextRoundButton.classList.contains('hidden') && !nextRoundButton.disabled;
     const isSplashScreenVisible = splashScreen && !splashScreen.classList.contains('hidden');
     const isQuizOverVisible = document.getElementById('quiz-over-screen') && !document.getElementById('quiz-over-screen').classList.contains('hidden');
@@ -147,33 +167,33 @@ function handleKeyDown(event) {
             case 'D':
                 ActionHandler.handleSwitchTrackAction('B');
                 break;
-            case ' ': 
-                event.preventDefault();
+            case ' ': // Spacebar
+                event.preventDefault(); // Prevent page scroll
                 Dashboard.triggerStepOnIt();
                 break;
             case 'p':
             case 'P':
-            case 'Escape':
-                 event.preventDefault();
+            case 'Escape': // Allow Escape to pause too
+                 event.preventDefault(); // Prevent potential browser default actions for Escape
                  togglePause();
                  break;
         }
     }
 
-    // Next Round/Start Round button available (and tutorial not active)
-    if (isNextRoundButtonActive && !Tutorial.isActive() && (event.key === 'ArrowUp' || event.key === 'w' || event.key === 'W' || event.key === 'Enter')) {
+    // Next Round/Start Round button available
+    if (isNextRoundButtonActive && (event.key === 'ArrowUp' || event.key === 'w' || event.key === 'W' || event.key === 'Enter')) {
         event.preventDefault();
         nextRoundButton.click();
     }
 
-    // Start Game from Splash Screen (and tutorial not active)
-    if (isSplashScreenVisible && !Tutorial.isActive() && event.key === 'Enter') {
+    // Start Game from Splash Screen
+    if (isSplashScreenVisible && event.key === 'Enter') {
         event.preventDefault();
         if (startGameButton && !startGameButton.disabled) startGameButton.click();
     }
 
-    // Return to Menu from Quiz Over (and tutorial not active)
-    if (isQuizOverVisible && !Tutorial.isActive() && event.key === 'Enter') {
+    // Return to Menu from Quiz Over
+    if (isQuizOverVisible && event.key === 'Enter') {
          event.preventDefault();
         if (returnToMenuButton) returnToMenuButton.click();
     }
@@ -183,11 +203,11 @@ function handleKeyDown(event) {
 
 document.addEventListener('DOMContentLoaded', () => {
     // Initialize modules that need DOM references early
-    Tutorial.init();
-    ViewManager.initViewManager(); 
+    Tutorial.init(); // Init tutorial first to check completion status
+    ViewManager.initViewManager(); // Then init view manager
 
     if (startGameButton) {
-        startGameButton.addEventListener('click', handleStartGameClick); 
+        startGameButton.addEventListener('click', handleStartGameClick);
     } else {
         console.error("Start game button not found!");
     }
@@ -200,9 +220,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (nextRoundButton) {
         nextRoundButton.addEventListener('click', () => {
+            // Check tutorial status *before* proceeding
              if (Tutorial.isActive()) {
                 console.log("Next/Start button clicked, but tutorial is active.");
-                return;
+                return; // Prevent proceeding if tutorial is showing
             }
             ViewManager.proceedToNextRound();
         });
@@ -218,5 +239,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.addEventListener('keydown', handleKeyDown);
 
-    showSplashScreen();
+    // Show initial screen
+    showSplashScreen(); // This will correctly set the tutorial checkbox state now
 });
