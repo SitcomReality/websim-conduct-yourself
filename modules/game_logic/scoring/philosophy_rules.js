@@ -120,7 +120,7 @@ export const philosophyRules = {
         ]
     },
     deep_ecology: {
-        displayName: "Deep Ecology",
+        displayName: "Deep Ecology", 
         weight: 1.0,
         rules: [
             {
@@ -165,7 +165,7 @@ export const philosophyRules = {
     },
     // --- Example: Adding a new "Philosophy" ---
     joey_tribbiani: {
-        displayName: "Joey Tribbiani",
+        displayName: "Joey Tribbiani", 
         weight: 0.8,
         rules: [
             {

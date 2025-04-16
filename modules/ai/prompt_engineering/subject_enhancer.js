@@ -17,14 +17,24 @@ const representationPhrases = [
 ];
 
 /**
+ * Helper function to format names (replace underscores with spaces).
+ * @param {string} str - The string to format.
+ * @returns {string} - The formatted string.
+ */
+function formatName(str) {
+    if (!str) return "";
+    return str.replace(/_/g, ' ');
+}
+
+/**
  * Determines if a prompt likely describes an abstract concept.
  * Very basic check based on keywords.
  * @param {string} originalPrompt
  * @returns {boolean}
  */
 function isAbstractConcept(originalPrompt) {
-    const lowerPrompt = originalPrompt.toLowerCase();
-    const abstractKeywords = ['concept of', 'meaning of', 'idea of', 'hope', 'bureaucracy', 'love', 'justice', 'freedom', 'art', 'bomb', 'pile_of_money']; // Added bomb/money here as they benefit from this treatment too
+    const lowerPrompt = formatName(originalPrompt.toLowerCase()); // Format before checking
+    const abstractKeywords = ['concept of', 'meaning of', 'idea of', 'hope', 'bureaucracy', 'love', 'justice', 'freedom', 'art', 'bomb', 'pile containing']; // Updated keywords based on formatted names
     return abstractKeywords.some(keyword => lowerPrompt.includes(keyword));
 }
 
@@ -34,7 +44,7 @@ function isAbstractConcept(originalPrompt) {
  * @returns {string[]} An array of style hint keywords.
  */
 function getStyleHintsForConcept(originalPrompt) {
-    const lowerPrompt = originalPrompt.toLowerCase();
+    const lowerPrompt = formatName(originalPrompt.toLowerCase()); // Format before checking
     let hints = ['cinematic lighting', 'atmospheric'];
 
     if (lowerPrompt.includes('hope')) {
@@ -51,7 +61,7 @@ function getStyleHintsForConcept(originalPrompt) {
          hints.push('painterly textures', 'vibrant colors', 'abstract shapes');
     } else if (lowerPrompt.includes('bomb')) {
         hints.push('ominous red glow', 'ticking clock motif', 'sense of urgency', 'dark smoke');
-    } else if (lowerPrompt.includes('money')) {
+    } else if (lowerPrompt.includes('money') || lowerPrompt.includes('pile containing')) { // Check for formatted money
         hints.push('metallic sheen', 'opulent detail', 'scattered coins');
     }
     // Add more concept mappings here
@@ -69,7 +79,8 @@ function getStyleHintsForConcept(originalPrompt) {
  * @returns {string} The enhanced subject description.
  */
 function enhanceSubjectDescription(originalPrompt, isAbstract) {
-    let basePrompt = originalPrompt;
+    // Format the prompt FIRST (replace underscores)
+    let basePrompt = formatName(originalPrompt);
 
     // Clean the base prompt
     basePrompt = basePrompt.replace(/ on a train| inside a trolley| on the train tracks/gi, '').trim();
@@ -89,7 +100,7 @@ function enhanceSubjectDescription(originalPrompt, isAbstract) {
     } else {
         // For abstract concepts, clean specific prefixes and add a random representation.
         basePrompt = basePrompt.replace(/^(the concept of|the idea of|the meaning of) /i, '').trim();
-        // Handle specific cases like "pile of money" or "bomb" to avoid nonsensical phrasing
+        // Handle specific cases like "pile containing" or "ticking time bomb" to avoid nonsensical phrasing
         if (basePrompt.toLowerCase().includes('pile containing') || basePrompt.toLowerCase().includes('ticking time bomb')) {
              // Keep these specific phrases as they are descriptive enough
         } else {
@@ -97,6 +108,22 @@ function enhanceSubjectDescription(originalPrompt, isAbstract) {
              basePrompt = `${representation} '${basePrompt}'`; // Combine phrase and concept name
         }
     }
+
+    // Apply visual cues based on attributes mentioned in the *original* prompt
+    // (Need to import attribute definitions if we want to do this properly)
+    // Example pseudo-code:
+    // import { attributes } from '../game_logic/victim_generation/attribute_definitions.js';
+    // for (const attrId in attributes) {
+    //    if (originalPrompt.toLowerCase().includes(attrId.replace(/_/g, ' '))) { // Check original for underscore version
+    //        const definition = attributes[attrId];
+    //        if (definition.visual_cues && definition.visual_cues.length > 0) {
+    //            basePrompt += `, ${getRandomElement(definition.visual_cues)}`;
+    //        }
+    //    }
+    // }
+    // --> This requires importing attribute_definitions.js which might add complexity.
+    // --> Sticking to formatting only for now based on user request.
+
 
     return basePrompt.replace(/\s+/g, ' ').trim(); // Clean up extra spaces
 }
@@ -108,9 +135,9 @@ function enhanceSubjectDescription(originalPrompt, isAbstract) {
  * @returns {{enhancedSubjectPrompt: string, isAbstract: boolean, styleHints: string[]}}
  */
 export function enhanceSubject(originalPrompt) {
-    const isAbstract = isAbstractConcept(originalPrompt);
-    const enhancedSubjectPrompt = enhanceSubjectDescription(originalPrompt, isAbstract);
-    const styleHints = isAbstract ? getStyleHintsForConcept(originalPrompt) : [];
+    const isAbstract = isAbstractConcept(originalPrompt); // Pass the original prompt here
+    const enhancedSubjectPrompt = enhanceSubjectDescription(originalPrompt, isAbstract); // Pass original here too
+    const styleHints = isAbstract ? getStyleHintsForConcept(originalPrompt) : []; // Pass original here too
 
     return {
         enhancedSubjectPrompt,

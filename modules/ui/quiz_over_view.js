@@ -36,10 +36,17 @@ function populateScores(scores) {
     if (!finalScoresContainer) return;
     finalScoresContainer.innerHTML = ''; // Clear previous scores
 
+    // Add the optional heading back if desired
+    const heading = document.createElement('h3');
+    heading.textContent = "Score Breakdown";
+    finalScoresContainer.appendChild(heading);
+
+
     for (const philosophy in scores) {
+        // Format the philosophy name (replace underscores, capitalize)
         const displayName = philosophy.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
         const scoreValue = scores[philosophy];
-        const elementId = `final-score-${philosophy.toLowerCase().replace(/ /g, '_')}`;
+        const elementId = `final-score-${philosophy.toLowerCase().replace(/ /g, '-')}`; // Use hyphen for CSS compatibility
 
         const scoreItemDiv = document.createElement('div');
         scoreItemDiv.classList.add('score-item');
