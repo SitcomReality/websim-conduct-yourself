@@ -96,17 +96,24 @@ export function generateBaseProfile(playerScores = {}) {
         description_prompt: "", // Generated later
     };
 
-    // --- Weighted Type Selection ---
-    const conceptChance = 0.05; // 5% chance for abstract concepts
+    // --- Weighted Type Selection (Bias towards Humans) ---
+    const conceptChance = 0.05; // 5%
+    const objectChance = 0.05;  // 5%
+    const animalChance = 0.15;  // 15%
+    // humanChance = 1.0 - conceptChance - objectChance - animalChance = 0.75 (75%)
+
     const randomTypeRoll = Math.random();
 
     if (randomTypeRoll < conceptChance) {
         profile.type = "abstract_concept";
+    } else if (randomTypeRoll < conceptChance + objectChance) {
+        profile.type = "object";
+    } else if (randomTypeRoll < conceptChance + objectChance + animalChance) {
+        profile.type = "animal";
     } else {
-        // Choose randomly from the non-concept types
-        const otherTypes = DataPools.types.filter(t => t !== "abstract_concept");
-        profile.type = getRandomElement(otherTypes);
+        profile.type = "human";
     }
+    console.log(`Selected victim type: ${profile.type} (Roll: ${randomTypeRoll.toFixed(3)})`);
     // --- End Weighted Type Selection ---
 
 
