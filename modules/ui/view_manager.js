@@ -5,7 +5,7 @@ import * as Effects from './effects.js'; // Use relative path
 import * as TrolleyView from './trolley_view.js';
 import * as WindowManager from './window_manager.js';
 import * as NextStopSign from './next_stop_sign.js'; // Use relative path
-import * as GameManager from '../game_logic/game_manager.js'; // Import GameManager to call startRound
+import * as RoundManager from '../game_logic/round_manager.js'; // Import RoundManager to call startRoundWithScenario
 
 // --- Module State ---
 let nextRoundButton = null;
@@ -21,7 +21,7 @@ let captionRightTextElement = null; // Reference for right caption text span
 // --- Initialization ---
 
 /**
- * Initializes the View Manager and its sub-modules. Called once by GameManager on startup.
+ * Initializes the View Manager and its sub-modules. Called once by RoundManager on startup.
  */
 export function initViewManager() {
     console.log("View Manager: Initializing...");
@@ -95,7 +95,7 @@ export function updateZoom(scenario, timeLeft, totalDuration, activeTrack) {
 
 /**
  * Prepares the *visual* elements for a new round using a pre-generated scenario.
- * This is called by GameManager *after* the wipe transition.
+ * This is called by RoundManager *after* the wipe transition.
  * @param {Object} scenario - The scenario data for the new round.
  * @param {string} activeTrack - The initial track for the round.
  * @param {boolean} generateImages - Whether to generate images.
@@ -159,12 +159,12 @@ export function triggerEndRoundEffects() {
     }
     // Trigger particle explosion AND blood drip
     Effects.triggerExplosionEffect();
-    // The timeout to start next round prep is now handled in GameManager.endRound
+    // The timeout to start next round prep is now handled in RoundManager.endRound
 }
 
 /**
  * Displays a "Generating..." state on the Next Round button.
- * Called by GameManager when image generation starts.
+ * Called by RoundManager when image generation starts.
  */
 export function showGeneratingState() {
     if (nextRoundButton) {
@@ -177,7 +177,7 @@ export function showGeneratingState() {
 
 /**
  * Resets the Next Round button text and state after generation finishes.
- * Called by GameManager before showing the button or starting the auto-wipe.
+ * Called by RoundManager before showing the button or starting the auto-wipe.
  */
 export function hideGeneratingState() {
     if (nextRoundButton) {
@@ -188,7 +188,7 @@ export function hideGeneratingState() {
 
 /**
  * Makes the "Next Round" button visible and stores the prepared scenario.
- * Called by GameManager after scenario/image preparation is complete (if auto-plow is off).
+ * Called by RoundManager after scenario/image preparation is complete (if auto-plow is off).
  * @param {Object} scenario - The prepared scenario object.
  */
 export function showNextRoundButton(scenario) {
@@ -210,7 +210,7 @@ export function showNextRoundButton(scenario) {
 
 /**
  * Internal function passed as a callback to the wipe effect.
- * Calls GameManager to start the next round visually using the stored scenario.
+ * Calls RoundManager to start the next round visually using the stored scenario.
  */
 function startNextRoundVisuals() {
     console.log("ViewManager: Wipe complete. Starting next round visuals.");
@@ -219,8 +219,8 @@ function startNextRoundVisuals() {
         // Handle error state? Reset?
         return;
     }
-    // Call GameManager to handle the logic of actually starting the round
-    GameManager.startRoundWithScenario(preparedScenarioForNextRound);
+    // Call RoundManager to handle the logic of actually starting the round
+    RoundManager.startRoundWithScenario(preparedScenarioForNextRound);
     preparedScenarioForNextRound = null; // Clear the stored scenario after use
 }
 
@@ -247,7 +247,7 @@ export function proceedToNextRound() {
 
 /**
  * Triggers the wipe automatically and stores the scenario.
- * Called by GameManager after scenario/image preparation is complete (if auto-plow is on).
+ * Called by RoundManager after scenario/image preparation is complete (if auto-plow is on).
  * @param {Object} scenario - The prepared scenario object.
  */
 export function triggerAutoWipeAndStart(scenario) {
