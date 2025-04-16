@@ -5,11 +5,12 @@ import * as Effects from './effects.js'; // Use relative path
 import * as TrolleyView from './trolley_view.js';
 import * as WindowManager from './window_manager.js';
 import * as NextStopSign from './next_stop_sign.js'; // Use relative path
+import * as GameManager from '../game_logic/game_manager.js'; // Import GameManager to call startRound
 
 
 // --- Module State ---
 let nextRoundButton = null;
-let storedPrepareNextRoundCallback = null; // Stores the function to prepare the next round
+let preparedScenarioForNextRound = null; // Stores the scenario object prepared before the button/wipe
 let quizOverScreen = null; // Reference to the quiz over screen
 let finalScoresContainer = null; // Reference to the final scores container
 let roundCounterDisplay = null; // Reference to the round counter display span
@@ -74,7 +75,8 @@ export function updateZoom(timeLeft, totalDuration, activeTrack) {
 // --- Round Lifecycle Functions ---
 
 /**
- * Prepares the view for a new round by coordinating sub-modules.
+ * Prepares the *visual* elements for a new round using a pre-generated scenario.
+ * This is called by GameManager *after* the wipe transition.
  * @param {Object} scenario - The scenario data for the new round.
  * @param {string} activeTrack - The initial track for the round.
  * @param {boolean} generateImages - Whether to generate images.
@@ -82,8 +84,11 @@ export function updateZoom(timeLeft, totalDuration, activeTrack) {
  * @param {number} roundNumber - The current round number.
  * @param {number} totalRounds - The total number of rounds (for quiz mode).
  */
-export function prepareRound(scenario, activeTrack, generateImages, gameMode, roundNumber, totalRounds) {
-    Effects.resetWiper(); // Ensure wiper is in the starting position and particles/blood are cleared
+export function prepareRoundVisuals(scenario, activeTrack, generateImages, gameMode, roundNumber, totalRounds) {
+    console.log("ViewManager: Preparing visuals for new round.");
+    // NOTE: Wiper/effect reset should happen before the wipe starts, ideally in `proceedToNextRound` or `triggerAutoWipeAndStart`.
+    // Effects.resetWiper(); // Now handled before wipe
+
     TrolleyView.setVisualState(activeTrack); // Set initial trolley orientation/windshield
     WindowManager.updateViews(scenario, generateImages, true, scenario.id); // Update window content (pass game state)
 
@@ -125,72 +130,63 @@ export function switchTrackView(newActiveTrack, timeLeft, totalDuration) {
 
 /**
  * Triggers the visual effects for the end of a round (explosion and blood).
- * Waits for blood animation before showing the 'Next Round' button.
- * Stores the callback function to be executed when the effects are done OR the button is pressed.
- * @param {Function | null} onPrepareNextRoundCallback - Function to call to start preparing the next round (includes generation/preloading). Can be null if auto-plowing.
+ * This function no longer handles scheduling the next round prep.
  */
-export function triggerEndRoundEffects(onPrepareNextRoundCallback) {
-    console.log("ViewManager: Triggering end round effects.");
+export function triggerEndRoundEffects() {
+    console.log("ViewManager: Triggering end round effects (visual only).");
     if (nextRoundButton) {
-        nextRoundButton.classList.add('hidden'); // Ensure hidden at start
+        nextRoundButton.classList.add('hidden'); // Ensure button is hidden
         nextRoundButton.disabled = true;
     }
-    storedPrepareNextRoundCallback = onPrepareNextRoundCallback; // Store the callback for later (used by button press)
-
     // Trigger particle explosion AND blood drip
     Effects.triggerExplosionEffect();
+    // The timeout to start next round prep is now handled in GameManager.endRound
+}
 
-    // --- State flag for button enable ---
-    let bloodAnimationComplete = false; // Flag for 3s blood drip timeout
-
-    // --- Timeout Logic ---
-    // Timeout: Waits for the duration of the blood drip animation (3 seconds)
-    const bloodTimeoutId = setTimeout(() => {
-        console.log("ViewManager: Blood animation duration complete (3s elapsed).");
-        bloodAnimationComplete = true;
-        // If auto-plow is NOT enabled, check if we can show the button now
-        // Check checkbox directly here in case settings change mid-game (unlikely but possible)
-        const autoPlow = document.getElementById('toggle-auto-plow-checkbox')?.checked;
-        if (!autoPlow) {
-            checkEnableNextRoundButton(); // Check if button can be enabled now
-        }
-    }, 3000); // 3 seconds for blood drip
-
-    // --- Check and Enable Next Round Button ---
-    // Function to check if all conditions are met to show/enable the button
-    function checkEnableNextRoundButton() {
-        console.log(`ViewManager: checkEnableNextRoundButton called. Condition: bloodAnim=${bloodAnimationComplete}`);
-        // Check condition: blood animation finished AND button exists
-        if (bloodAnimationComplete && nextRoundButton) {
-            console.log("ViewManager: Enabling Next Round button.");
-            nextRoundButton.classList.remove('hidden');
-            nextRoundButton.disabled = false;
-        } else {
-             // Log why button isn't enabling yet (for debugging)
-             if (!bloodAnimationComplete) console.log("ViewManager: Next Round button not enabled yet (blood effect ongoing).");
-             if (!nextRoundButton) console.warn("Next Round button not found in checkEnableNextRoundButton");
-        }
+/**
+ * Makes the "Next Round" button visible and stores the prepared scenario.
+ * Called by GameManager after scenario/image preparation is complete (if auto-plow is off).
+ * @param {Object} scenario - The prepared scenario object.
+ */
+export function showNextRoundButton(scenario) {
+    if (!scenario) {
+        console.error("ViewManager: showNextRoundButton called with no scenario!");
+        return;
     }
+    console.log("ViewManager: Showing Next Round button.");
+    preparedScenarioForNextRound = scenario; // Store the prepared scenario
 
-    // Call checkEnableNextRoundButton immediately ONLY IF auto-plow is OFF
-    // If auto-plow is on, the button never gets enabled.
-     const autoPlow = document.getElementById('toggle-auto-plow-checkbox')?.checked;
-    if (!autoPlow) {
-        checkEnableNextRoundButton();
+    if (nextRoundButton) {
+        nextRoundButton.classList.remove('hidden');
+        nextRoundButton.disabled = false;
     } else {
-        // Ensure the timeout is cleared if auto-plow IS enabled, as the button enable check won't be needed
-        // Note: The wipe/callback logic in GameManager handles proceeding automatically.
-         // clearTimeout(bloodTimeoutId); // No, keep timeout, it just doesn't enable button
+        console.error("ViewManager: Next Round button not found, cannot show!");
     }
 }
 
 /**
+ * Internal function passed as a callback to the wipe effect.
+ * Calls GameManager to start the next round visually using the stored scenario.
+ */
+function startNextRoundVisuals() {
+    console.log("ViewManager: Wipe complete. Starting next round visuals.");
+    if (!preparedScenarioForNextRound) {
+        console.error("ViewManager: Wipe finished, but no prepared scenario found!");
+        // Handle error state? Reset?
+        return;
+    }
+    // Call GameManager to handle the logic of actually starting the round
+    GameManager.startRoundWithScenario(preparedScenarioForNextRound);
+    preparedScenarioForNextRound = null; // Clear the stored scenario after use
+}
+
+/**
  * Called when the "Next Round" button is clicked.
- * Hides the button and triggers the wipe effect, passing the stored callback to start next round prep.
+ * Hides the button and triggers the wipe effect, which will then call startNextRoundVisuals on completion.
  */
 export function proceedToNextRound() {
-    if (!storedPrepareNextRoundCallback) {
-        console.error("ViewManager: Proceed to next round called, but no callback stored!");
+    if (!preparedScenarioForNextRound) {
+        console.error("ViewManager: Proceed to next round called, but no scenario stored!");
         return;
     }
     if (nextRoundButton) {
@@ -198,11 +194,31 @@ export function proceedToNextRound() {
         nextRoundButton.disabled = true;
     }
 
-    console.log("ViewManager: Proceeding to next round preparation, triggering wipe...");
-    // Trigger the wipe, passing the callback that starts the next round preparation
-    Effects.triggerWipe(storedPrepareNextRoundCallback);
-    storedPrepareNextRoundCallback = null; // Clear the stored callback after use
+    console.log("ViewManager: Proceeding to next round, triggering wipe...");
+    // Reset effects *before* starting the wipe
+    Effects.resetWiper();
+    // Trigger the wipe, passing the function to start the next round visually as the callback
+    Effects.triggerWipe(startNextRoundVisuals);
 }
+
+/**
+ * Triggers the wipe automatically and stores the scenario.
+ * Called by GameManager after scenario/image preparation is complete (if auto-plow is on).
+ * @param {Object} scenario - The prepared scenario object.
+ */
+export function triggerAutoWipeAndStart(scenario) {
+     if (!scenario) {
+        console.error("ViewManager: triggerAutoWipeAndStart called with no scenario!");
+        return;
+    }
+    console.log("ViewManager: Triggering automatic wipe...");
+    preparedScenarioForNextRound = scenario; // Store the prepared scenario
+    // Reset effects *before* starting the wipe
+    Effects.resetWiper();
+    // Trigger the wipe, passing the function to start the next round visually as the callback
+    Effects.triggerWipe(startNextRoundVisuals);
+}
+
 
 /**
  * Resets the view elements to a neutral state by coordinating sub-modules.
@@ -214,7 +230,7 @@ export function resetView() {
         nextRoundButton.classList.add('hidden');
         nextRoundButton.disabled = true;
     }
-    storedPrepareNextRoundCallback = null; // Clear any pending callback
+    preparedScenarioForNextRound = null; // Clear any pending scenario
 
     WindowManager.reset(); // Reset windows (zoom, content) - DOES NOT clear cache
     TrolleyView.reset(); // Reset trolley/windshield visuals

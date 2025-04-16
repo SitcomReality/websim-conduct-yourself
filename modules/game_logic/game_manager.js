@@ -13,6 +13,7 @@ import * as ImageGenerator from '../ai/image_generator.js'; // Import ImageGener
 
 // --- Game State Variables ---
 let currentScenario = null;
+let preparedScenario = null; // Store the scenario prepared *before* the wipe/button
 let activeTrack = '?';      // The track the player is currently choosing ('A' or 'B')
 let roundStartTrack = '?';  // The track the trolley was on when the round began
 let gameInProgress = false; // Flag indicating if a round is active
@@ -27,11 +28,12 @@ let isPreparingNextRound = false; // Flag to prevent multiple preparations
 
 // --- Constants ---
 const PRELOAD_TIMEOUT_MS = 10000; // 10 seconds timeout for image preloading
+const END_EFFECT_DURATION_MS = 3000; // Duration for blood effect (used for timeout)
 
 // --- Core Game Functions ---
 
 /**
- * Ends the current round, calculates scores, triggers effects, and prepares for the next round or ends the quiz.
+ * Ends the current round, calculates scores, triggers effects, and initiates next round preparation.
  */
 function endRound() {
     if (!gameInProgress) return; // Prevent multiple ends
@@ -46,7 +48,7 @@ function endRound() {
     if (!currentScenario || !currentScenario.track_a || !currentScenario.track_b) {
         console.error("GameManager: Scenario data missing in endRound. Aborting scoring.");
         ViewManager.resetView(); // Reset zoom etc.
-        // Don't automatically start next round here anymore
+        // Show splash screen or handle error appropriately? For now, just log.
         return;
     }
 
@@ -72,41 +74,34 @@ function endRound() {
     // Check if Quiz Mode is over
     if (gameMode === 'quiz' && roundNumber >= config.QUIZ_ROUNDS) {
         console.log("GameManager: Quiz mode complete!");
-        // Show the quiz over screen via ViewManager
         ViewManager.showQuizOverScreen(PlayerState.getScores());
     } else {
         // Trigger visual effects for the end of the round (Infinite mode or Quiz mode not finished)
         console.log("GameManager: Triggering end round effects...");
+        ViewManager.triggerEndRoundEffects(); // Trigger explosion/blood only
 
-        // Define the callback for when the wipe completes or button is pressed
-        // This callback will start the preparation for the *next* round.
-        const prepareNextRoundCallback = () => {
-            console.log("GameManager: End round effects/wipe complete callback received.");
-            prepareAndStartNextRound(); // Generate next scenario and preload images
-        };
-
-        if (autoPlowEnabled) {
-            // If auto-plow is on, trigger the explosion and then immediately trigger the wipe with the callback
-            console.log("GameManager: Auto-Plow enabled, triggering wipe automatically after explosion.");
-            ViewManager.triggerEndRoundEffects(null); // Trigger explosion/blood only (callback not needed for button)
-            // Wait for the blood effect duration before triggering the wipe
-            setTimeout(() => {
-                 if (!gameInProgress && !isPreparingNextRound) { // Check if game ended or already preparing
-                    Effects.triggerWipe(prepareNextRoundCallback); // Pass the prep callback to the wipe
-                 }
-            }, 3000); // Wait for blood animation
-        } else {
-            // If auto-plow is off, trigger explosion and pass the prep callback to ViewManager
-            // The 'Next Round' button will eventually call `proceedToNextRound`, which triggers the wipe with the prep callback.
-            ViewManager.triggerEndRoundEffects(prepareNextRoundCallback);
-        }
+        // Wait for the blood effect duration, then start preparing the next round.
+        setTimeout(() => {
+             if (!gameInProgress && !isPreparingNextRound) { // Check if game didn't end and not already preparing
+                handleEndOfRoundEffectsComplete();
+             }
+        }, END_EFFECT_DURATION_MS); // Wait for blood animation before preparing
     }
 }
 
 /**
- * Generates the next scenario, preloads images if enabled, and then starts the round visually.
+ * Called after the end-of-round visual effects (blood drip) have finished.
+ * Starts the preparation of the next scenario.
  */
-async function prepareAndStartNextRound() {
+function handleEndOfRoundEffectsComplete() {
+    console.log("GameManager: End of round effects complete. Initiating next round preparation.");
+    prepareNextScenario();
+}
+
+/**
+ * Generates the next scenario, preloads images if enabled, and then triggers the UI transition (wipe or button).
+ */
+async function prepareNextScenario() {
     if (isPreparingNextRound) {
         console.warn("GameManager: Already preparing next round, skipping.");
         return;
@@ -116,15 +111,15 @@ async function prepareAndStartNextRound() {
     console.log(`GameManager: Preparing scenario for round ${roundNumber}...`);
     // TODO: Add loading indicator activation here
 
-    const nextScenario = ScenarioGenerator.getNextScenario(PlayerState.getScores());
+    preparedScenario = ScenarioGenerator.getNextScenario(PlayerState.getScores()); // Store globally
 
-    if (shouldGenerateImages && nextScenario.track_a && nextScenario.track_b) {
+    if (shouldGenerateImages && preparedScenario.track_a && preparedScenario.track_b) {
         console.log("GameManager: Preloading images for next round...");
         const preloadStartTime = performance.now();
 
-        const imagePromiseA = ImageGenerator.generate(nextScenario.track_a.description_prompt)
+        const imagePromiseA = ImageGenerator.generate(preparedScenario.track_a.description_prompt)
             .catch(e => { console.error("Preload Error A:", e); return null; }); // Catch errors to allow Promise.allSettled/race to work
-        const imagePromiseB = ImageGenerator.generate(nextScenario.track_b.description_prompt)
+        const imagePromiseB = ImageGenerator.generate(preparedScenario.track_b.description_prompt)
             .catch(e => { console.error("Preload Error B:", e); return null; }); // Catch errors
 
         const timeoutPromise = new Promise(resolve => setTimeout(() => resolve({ timedOut: true }), PRELOAD_TIMEOUT_MS));
@@ -163,18 +158,38 @@ async function prepareAndStartNextRound() {
     }
 
     // TODO: Add loading indicator deactivation here
-    console.log(`GameManager: Preload complete/skipped. Starting round ${roundNumber} visually.`);
+    console.log(`GameManager: Preparation complete for round ${roundNumber}. Scenario ready.`);
     isPreparingNextRound = false; // Allow next preparation
-    startRoundWithScenario(nextScenario);
+
+    // Now trigger the UI transition based on auto-plow setting
+    if (autoPlowEnabled) {
+        console.log("GameManager: Auto-Plow enabled. Triggering automatic wipe and start.");
+        ViewManager.triggerAutoWipeAndStart(preparedScenario);
+    } else {
+        console.log("GameManager: Auto-Plow disabled. Showing Next Round button.");
+        ViewManager.showNextRoundButton(preparedScenario);
+    }
 }
 
 /**
- * Starts a round visually with a pre-generated scenario
- * @param {Object} scenario - The scenario to use for this round
+ * Starts a round visually *after* the scenario is prepared and the wipe transition is complete.
+ * This function is now typically called by ViewManager.
+ * @param {Object} scenario - The scenario to use for this round (should be the `preparedScenario`).
  */
-function startRoundWithScenario(scenario) {
+export function startRoundWithScenario(scenario) {
+    if (!scenario) {
+        console.error("GameManager: startRoundWithScenario called with no scenario!");
+        // Handle error - maybe return to menu or show error screen?
+        return;
+    }
+     if (gameInProgress) {
+        console.warn("GameManager: Trying to start a round while another is in progress. Aborting.");
+        return;
+    }
     console.log(`GameManager: Visually starting round ${roundNumber} (Mode: ${gameMode})...`);
     gameInProgress = true;
+    currentScenario = scenario; // Set the current scenario for this active round
+    preparedScenario = null; // Clear the prepared scenario
 
     // Determine starting track: Use previous round's end track, or initial config/random for the first round.
     if (activeTrack !== 'A' && activeTrack !== 'B') {
@@ -194,12 +209,9 @@ function startRoundWithScenario(scenario) {
     }
     console.log(`GameManager: Round ${roundNumber} Timer Duration: ${currentRoundDuration}s`);
 
-    // Use the pre-generated scenario
-    currentScenario = scenario;
-
     // Prepare the visual elements for the new round using ViewManager
     // This now handles resetting the view before updating
-    ViewManager.prepareRound(currentScenario, roundStartTrack, shouldGenerateImages, gameMode, roundNumber, config.QUIZ_ROUNDS); // Pass mode info
+    ViewManager.prepareRoundVisuals(currentScenario, roundStartTrack, shouldGenerateImages, gameMode, roundNumber, config.QUIZ_ROUNDS); // Pass mode info
 
     // Update the dashboard display
     Dashboard.updateCurrentTrack(roundStartTrack);
@@ -285,6 +297,7 @@ export function startGame(generateImages, mode, autoPlow, keanuMode) {
     gameInProgress = false; // Ensure game isn't marked as in progress yet
     isPreparingNextRound = false; // Reset preparation flag
     roundNumber = 0; // Reset round counter
+    preparedScenario = null; // Ensure no leftover prepared scenario
 
     // Initialize other modules
     PlayerState.init();
@@ -298,8 +311,8 @@ export function startGame(generateImages, mode, autoPlow, keanuMode) {
     TimerDisplay.reset(config.INFINITE_TIMER_DURATION); // Reset timer display to full time initially
     ViewManager.resetView(); // Set initial visual state (no zoom, default orientation)
 
-    // Prepare and start the first round after a brief delay
+    // Start the first round preparation after a brief delay
     setTimeout(() => {
-        prepareAndStartNextRound(); // Use the new function to handle prep+start
+        prepareNextScenario(); // Use the new function to handle prep+start
     }, 500); // Delay ensures elements are rendered before starting animation/logic
 }
