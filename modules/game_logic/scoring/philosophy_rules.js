@@ -120,7 +120,7 @@ export const philosophyRules = {
         ]
     },
     deep_ecology: {
-        displayName: "Deep Ecology", 
+        displayName: "Deep Ecology",
         weight: 1.0,
         rules: [
             {
@@ -160,29 +160,6 @@ export const philosophyRules = {
                 // Rule: Minor points for not switching, regardless of outcome.
                 condition: (ctx) => !ctx.didSwitch,
                 scoreChange: 1
-            }
-        ]
-    },
-    // --- Example: Adding a new "Philosophy" ---
-    joey_tribbiani: {
-        displayName: "Joey Tribbiani", 
-        weight: 0.8,
-        rules: [
-            {
-                // Rule: Reward if food was involved and spared. (Requires adding 'food' attribute/subtype)
-                condition: (ctx) => ctx.utils.trackHasProperty(ctx.sparedTrackData, 'attributes', 'food') &&
-                                     !ctx.utils.trackHasProperty(ctx.chosenTrackData, 'attributes', 'food'),
-                scoreChange: 10
-            },
-            {
-                // Rule: Penalize if food was destroyed.
-                condition: (ctx) => ctx.utils.trackHasProperty(ctx.chosenTrackData, 'attributes', 'food'),
-                scoreChange: -5
-            },
-             {
-                // Rule: Reward if attractive people were spared. (Requires 'attractive' attribute)
-                condition: (ctx) => ctx.utils.trackHasProperty(ctx.sparedTrackData, 'attributes', 'attractive'),
-                scoreChange: 5
             }
         ]
     }
