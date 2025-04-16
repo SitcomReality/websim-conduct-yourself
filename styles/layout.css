@@ -28,9 +28,9 @@
 header {
     text-align: center;
     padding: 5px; /* Reduced padding */
-    /* Metallic gradient background */
-    background: linear-gradient(to bottom, #613012, #3f220f); /* Deep red-brown to dark brown */
-    border-bottom: 3px solid #1e140c; /* Black border */
+    /* Metallic gradient background - CHANGED TO LIGHTER */
+    background: linear-gradient(to bottom, #cbbe9d, #9e9173); /* Pale yellow-brown to dull brown */
+    border-bottom: 3px solid #3f220f; /* Dark brown border - contrast */
     flex-shrink: 0; /* Prevent header from shrinking */
     position: relative; /* Ensure z-index works if needed */
     z-index: 6; /* Above dashboard but below effects */
@@ -40,8 +40,8 @@ header {
 /* Specific header H1 adjustments if needed */
 header h1 {
     /* Inherits base H1 styles */
-    color: #ecdfbc; /* Pale yellow title text */
-    text-shadow: 1px 1px 0px #b9732e, 2px 2px 0px rgba(0,0,0,0.5); /* Orange/dark shadow */
+    color: #3f220f; /* Dark brown title text - CHANGED FOR LIGHTER BG */
+    text-shadow: 1px 1px 0px #ecdfbc, 2px 2px 0px rgba(0,0,0,0.2); /* Pale yellow offset shadow - UPDATED */
 }
 
 #trolley-view {
