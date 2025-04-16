@@ -10,19 +10,20 @@
 
 /* Specific states for windshield positioning based on trolley.png layout */
 .windshield-state-a {
-    left: 92px;
-    right: 515px;
-	top: 64px;
-    bottom: 212px;
+    left: 99px;
+    right: 521px;
+    top: 67px;
+    bottom: 216px;
     border-radius: 20px;
 }
 
+
 .windshield-state-b {
-    left: 515px;
-    right: 92px;
-    top: 64px;
-    bottom: 212px;
-    border-radius: 18px;
+    left: 521px;
+    right: 99px;
+    top: 67px;
+    bottom: 216px;
+    border-radius: 20px;
 }
 
 
