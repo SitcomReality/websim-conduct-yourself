@@ -7,11 +7,20 @@
     left: 50%;
     transform: translateX(-50%);
     display: flex;
-    align-items: center; /* Vertically align items */
+    align-items: center; /* Align items vertically in the main row */
     justify-content: center; /* Center items horizontally */
-    gap: 15px; /* Space between captions and timer */
+    gap: 15px; /* Space between captions and central block */
     width: 80%; /* Adjust width as needed */
     z-index: 13; /* Ensure it's above other elements like interior but below effects */
+}
+
+/* New: Container for Timer and Round Counter */
+.console-center {
+    display: flex;
+    flex-direction: column; /* Stack timer and round counter vertically */
+    align-items: center; /* Center items horizontally within this column */
+    gap: 5px; /* Space between timer and round counter */
+    flex-shrink: 0; /* Prevent this block from shrinking */
 }
 
 /* Timer styles moved from base.css and adjusted */
@@ -24,13 +33,23 @@
     border-radius: 4px; /* Slightly less rounded */
     border: 2px solid #86481a; /* Brown-orange border (from interior palette) */
     box-shadow: inset 0 0 5px rgba(0,0,0,0.5), 0 2px 3px rgba(0,0,0,0.4); /* Inner/outer shadow for depth */
-    transition: color 0.2s ease, transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, flex-basis 0.2s ease; /* Added flex-basis transition */
+    transition: color 0.2s ease, transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease; /* Removed flex-basis transition */
     text-align: center;
     padding: 5px 15px 2px; /* Adjusted padding for Rye font baseline and bit wider */
-    flex-shrink: 0; /* Prevent timer from shrinking */
-    /* Removed absolute positioning styles (top, left, right, transform: matrix3d) */
-    /* Timer will now be positioned by the flex container #console-area */
-    order: 0; /* Ensure timer is visually in the middle */
+    /* Removed flex-shrink and order as it's now in its own container */
+}
+
+/* New: Styles for the Round Counter Display within the console */
+#round-counter-display {
+    font-family: 'Limelight', cursive; /* Match dashboard font */
+    font-size: 0.75rem; /* Smaller font */
+    color: #aaa; /* Dim color */
+    background-color: rgba(30, 20, 12, 0.5); /* Dark, semi-transparent */
+    padding: 2px 6px;
+    border-radius: 3px;
+    border: 1px solid #3f220f; /* Dark brown border */
+    white-space: nowrap; /* Prevent wrapping */
+    /* Visibility handled by JS adding/removing 'hidden' class */
 }
 
 /* Style for timer when time is low */
@@ -76,7 +95,7 @@
     flex-basis: 35%; /* Take up a good portion of the width */
     flex-grow: 1; /* Allow growing */
     text-align: center;
-    min-height: 42px; /* Match timer height approx */
+    min-height: 50px; /* Adjusted min-height to fit timer+round counter */
     display: flex; /* Use flex to center text vertically */
     align-items: center;
     justify-content: center;
