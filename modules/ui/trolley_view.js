@@ -10,64 +10,49 @@ export function init() {
     trolleyInterior = document.getElementById('trolley-interior');
     windshield = document.getElementById('windshield');
     if (!trolleyInterior) {
-        console.error("TrolleyView: Failed to find trolley-interior element")
-    } else {
-        console.log("TrolleyView: Found trolley-interior element.");
+        console.error("TrolleyView: Failed to find trolley-interior element!");
     }
     if (!windshield) {
         console.error("TrolleyView: Failed to find windshield element!");
     }
+    reset(); // Set initial state
 }
 
 /**
- * Sets the visual state (flipping, windshield position) based on the active track.
- * @param {string} activeTrack - The track ID ('A' or 'B').
+ * Sets the visual state of the trolley interior (flipped/normal) and windshield position.
+ * @param {string} track - The currently active track ('A' or 'B').
  */
-export function setVisualState(activeTrack) {
-     if (!trolleyInterior || !windshield) {
-        console.warn("TrolleyView: Elements not initialized, cannot set visual state.");
+export function setVisualState(track) {
+    if (!trolleyInterior || !windshield) {
+        console.error("TrolleyView setVisualState: Missing elements!");
         return;
     }
+    // console.log(`TrolleyView: Setting visual state for track: ${track}`); // Debug Log Added
 
-    console.log(`TrolleyView: Setting visual state for track -> ${activeTrack}`);
-
-    // Flip interior based on track B
-    if (activeTrack === 'B') {
-        if (!trolleyInterior.classList.contains('flipped')) {
-            trolleyInterior.classList.add('flipped');
-            console.log("TrolleyView: Added 'flipped' class.");
-        } else {
-             console.log("TrolleyView: 'flipped' class already present.");
-        }
-    } else { // Track A or other
-        if (trolleyInterior.classList.contains('flipped')) {
-            trolleyInterior.classList.remove('flipped');
-            console.log("TrolleyView: Removed 'flipped' class.");
-        } else {
-             console.log("TrolleyView: 'flipped' class already absent.");
-        }
+    // Flip trolley interior based on track
+    if (track === 'B') {
+        // console.log("TrolleyView: Adding 'flipped' class."); // Debug Log Added
+        trolleyInterior.classList.add('flipped');
+    } else {
+        // console.log("TrolleyView: Removing 'flipped' class."); // Debug Log Added
+        trolleyInterior.classList.remove('flipped');
     }
 
-    // Set windshield position based on active track
+    // Set windshield class based on track
     windshield.classList.remove('windshield-state-a', 'windshield-state-b');
-    if (activeTrack === 'A') {
+    if (track === 'A') {
         windshield.classList.add('windshield-state-a');
-    } else if (activeTrack === 'B') {
+    } else if (track === 'B') {
         windshield.classList.add('windshield-state-b');
+    } else {
+        // Default to state A if track is invalid or resetting
+        windshield.classList.add('windshield-state-a');
     }
-    // If track is neither A nor B (e.g., during reset), no class is added, using default styles
 }
 
 /**
- * Resets the TrolleyView visual state (removes flip, default windshield).
+ * Resets the trolley and windshield visuals to a default state (typically facing Track A).
  */
 export function reset() {
-    console.log("TrolleyView: Resetting visual state.");
-    if (trolleyInterior) {
-        trolleyInterior.classList.remove('flipped');
-    }
-    if (windshield) {
-        // Remove specific state classes, relying on default or ViewManager to set later
-        windshield.classList.remove('windshield-state-a', 'windshield-state-b');
-    }
+    setVisualState('A'); // Reset to default state (Track A view)
 }

@@ -200,6 +200,19 @@ function handleStepOnItClick() {
     performStepOnIt();
 }
 
+// --- New: Caption Click Handlers ---
+function handleCaptionClick(targetTrack) {
+    console.log(`Caption clicked for track ${targetTrack}.`);
+    if (switchCallback && typeof gameInProgressRef === 'function' && gameInProgressRef()) {
+        // Call the existing switchCallback, it should handle the logic
+        // of checking if the game is active and if the track is different.
+        switchCallback(targetTrack);
+    } else {
+        console.log("Ignoring caption click (no switch callback, game not in progress, or ref missing).");
+    }
+}
+// --- End New ---
+
 // Exported function for programmatic triggering (e.g., Keanu Mode)
 export function triggerStepOnIt() {
     console.log("Dashboard: Programmatically triggering Step On It.");
@@ -212,14 +225,13 @@ export function init(onSwitch) {
     TimerDisplay.init(timerElement, config.TIMER_DURATION);
 
     if (switchButton) {
-        switchButton.addEventListener('click', (event) => { 
+        switchButton.addEventListener('click', () => {
              // Check if game is running before allowing switch
              if (typeof gameInProgressRef === 'function' && gameInProgressRef()) {
                  const currentTrack = currentTrackDisplay?.textContent || 'A';
                  const targetTrack = (currentTrack === 'A') ? 'B' : 'A';
                  console.log(`Switch button clicked. Current: ${currentTrack}, Requesting switch to: ${targetTrack}`);
                  if (switchCallback) {
-                     // Pass ONLY the string
                      switchCallback(targetTrack);
                  }
              } else {
@@ -240,26 +252,16 @@ export function init(onSwitch) {
         console.error("Step on it button not found during dashboard initialization!");
     }
 
-    // Use named handler for captions to avoid repeating logic
-    const captionClickHandler = (targetTrack) => {
-        console.log(`Caption clicked for track ${targetTrack}.`);
-        if (switchCallback && typeof gameInProgressRef === 'function' && gameInProgressRef()) {
-            // Pass ONLY the string
-            switchCallback(targetTrack);
-        } else {
-            console.log("Ignoring caption click (no switch callback, game not in progress, or ref missing).");
-        }
-    };
-
+    // --- New: Add listeners for captions ---
     if (captionLeft) {
-        captionLeft.addEventListener('click', (event) => captionClickHandler('A')); 
+        captionLeft.addEventListener('click', () => handleCaptionClick('A'));
         console.log("Dashboard initialized, click listener added to left caption.");
     } else {
         console.error("Left caption panel not found during dashboard initialization!");
     }
 
     if (captionRight) {
-        captionRight.addEventListener('click', (event) => captionClickHandler('B')); 
+        captionRight.addEventListener('click', () => handleCaptionClick('B'));
          console.log("Dashboard initialized, click listener added to right caption.");
     } else {
         console.error("Right caption panel not found during dashboard initialization!");
