@@ -1,0 +1,80 @@
+/* styles/components/tutorial.css */
+
+#tutorial-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.75); /* Dark semi-transparent overlay */
+    z-index: 200; /* Above everything else */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    backdrop-filter: blur(3px);
+    outline: none; /* Remove focus outline from the overlay itself */
+}
+
+#tutorial-box {
+    background-color: #1e140c; /* Dark brown background */
+    border: 3px solid #b9732e; /* Orange border */
+    border-radius: 8px;
+    padding: 30px 40px;
+    max-width: 500px;
+    width: 90%;
+    color: #ecdfbc; /* Pale yellow text */
+    box-shadow: 0 5px 20px rgba(0,0,0,0.6), inset 0 0 10px rgba(0,0,0,0.3);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+#tutorial-box h3 {
+    font-family: 'Rye', serif;
+    font-size: 2.2rem;
+    margin-bottom: 10px;
+    color: #ffdd57; /* Brighter gold */
+    text-shadow: 2px 2px 0px #86481a, 3px 3px 3px rgba(0,0,0,0.4);
+    font-weight: normal;
+}
+
+#tutorial-box p {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 1.2rem;
+    line-height: 1.6;
+    color: #ecdfbc;
+    text-shadow: 1px 1px 1px rgba(0,0,0,0.5);
+}
+
+.tutorial-buttons {
+    display: flex;
+    justify-content: space-between; /* Space out buttons */
+    margin-top: 20px;
+    gap: 15px;
+}
+
+#tutorial-box button {
+    font-family: 'Limelight', cursive;
+    padding: 10px 25px;
+    font-size: 1.1rem;
+    font-weight: normal;
+    cursor: pointer;
+    border-radius: 5px;
+    text-transform: uppercase;
+    transition: background 0.1s ease, transform 0.1s ease, box-shadow 0.1s ease;
+    flex-grow: 1; /* Allow buttons to grow */
+}
+
+/* Next button style - prominent */
+#tutorial-next-button {
+    background: linear-gradient(to bottom, #b9732e, #86481a); /* Orange/Brown gradient */
+    color: #1e140c;
+    border: 1px solid #613012;
+    box-shadow: 0 3px 1px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1);
+    text-shadow: 1px 1px 0px rgba(255, 255, 255, 0.2);
+}
+
+#tutorial-next-button:hover {
+    background: linear-gradient(to bottom, #ecdfbc, #b9732e);
+}

@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="styles/components/next_stop_sign.css">
     <link rel="stylesheet" href="styles/components/console.css">
     <link rel="stylesheet" href="styles/components/quiz_over.css">
+    <link rel="stylesheet" href="styles/components/tutorial.css">
     <link rel="stylesheet" href="styles/animations.css">
     <link rel="stylesheet" href="styles/utilities.css">
     <script type="importmap">
@@ -33,6 +34,7 @@
             "particle_system": "./modules/ui/particle_system.js",
             "timer_display": "./modules/ui/console/timer_display.js",
             "quiz_over_view": "./modules/ui/quiz_over_view.js",
+            "tutorial": "./modules/ui/tutorial.js",
             "player_state": "./modules/game_logic/player_state.js",
             "scenario_generator": "./modules/game_logic/scenario_generator.js",
             "image_generator": "./modules/ai/image_generator.js",
@@ -61,19 +63,33 @@
              </label>
              <label for="toggle-images-checkbox">
                  Generate Images
-                 <input type="checkbox" id="toggle-images-checkbox" checked> 
+                 <input type="checkbox" id="toggle-images-checkbox" checked>
              </label>
              <label for="toggle-auto-plow-checkbox">
                  Auto-Plow Mode (Auto Next Round)
-                 <input type="checkbox" id="toggle-auto-plow-checkbox"> 
+                 <input type="checkbox" id="toggle-auto-plow-checkbox">
              </label>
              <label for="toggle-keanu-bullock-checkbox">
-                Keanu Bullock Mode (Auto Step On It) 
-                <input type="checkbox" id="toggle-keanu-bullock-checkbox"> 
+                Keanu Bullock Mode (Auto Step On It)
+                <input type="checkbox" id="toggle-keanu-bullock-checkbox">
              </label>
         </div>
         <button id="start-game-button">Begin</button>
     </div>
+
+    <!-- Tutorial Overlay -->
+    <div id="tutorial-overlay" class="hidden">
+        <div id="tutorial-box">
+            <h3 id="tutorial-title">Welcome, Conductor!</h3>
+            <p id="tutorial-text">Let's go over the controls before things get messy...</p>
+            <div class="tutorial-buttons">
+                <button id="tutorial-skip-button">Skip Tutorial</button>
+                <button id="tutorial-next-button">Next</button>
+            </div>
+        </div>
+    </div>
+    <!-- End Tutorial Overlay -->
+
     <div id="game-container" class="hidden">
         <header>
             <h1>Conduct Yourself</h1>
@@ -136,7 +152,7 @@
             </div>
             <div id="philosophy-scores-container">
             </div>
-            <button id="next-round-button" class="hidden">Next Round</button> <!-- Text will be updated by JS -->
+            <button id="next-round-button" class="hidden">Next Round</button> 
         </footer>
     </div>
 
