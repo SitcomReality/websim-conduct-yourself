@@ -1,8 +1,8 @@
 // Handles the core game loop, round transitions, and coordination between modules.
 
 import { config } from 'config';
-import * as GameState from './game_state.js'; 
-import * as ActionHandler from './action_handler.js'; 
+import * as GameState from './game_state.js';
+import * as ActionHandler from './action_handler.js';
 import * as Dashboard from '../ui/dashboard.js';
 import * as TimerDisplay from '../ui/console/timer_display.js';
 import * as PlayerState from './player_state.js';

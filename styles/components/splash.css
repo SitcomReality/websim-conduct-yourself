@@ -58,7 +58,8 @@
     padding: 0;
     margin: 0 0 5px 0; /* Add bottom margin */
     display: flex;
-    gap: 25px; /* Space between radio buttons */
+    flex-wrap: wrap; /* Allow wrapping if needed */
+    gap: 15px 25px; /* Space between radio buttons/inputs */
     align-items: center; /* Align items vertically */
 }
 
@@ -70,6 +71,7 @@
     margin-right: 15px; /* Space after legend */
     padding: 0;
     text-shadow: 1px 1px 0px #613012, 2px 2px 0px rgba(0,0,0,0.3); /* Red-brown shadow */
+    flex-basis: 100%; /* Make legend take full width */
 }
 
 #splash-screen .settings label {
@@ -80,10 +82,12 @@
     display: flex;
     align-items: center;
     text-shadow: 1px 1px 1px rgba(0,0,0,0.5);
+    gap: 8px; /* Add gap between elements within a label */
 }
 
 #splash-screen .settings input[type="checkbox"],
-#splash-screen .settings input[type="radio"] {
+#splash-screen .settings input[type="radio"],
+#splash-screen .settings input[type="number"] { /* Include number input */
     margin-right: 10px;
     transform: scale(1.3); /* Make controls slightly larger */
     cursor: pointer;
@@ -97,10 +101,37 @@
     position: relative;
     vertical-align: middle; /* Align with text */
      box-shadow: inset 0 0 3px rgba(0,0,0,0.5);
+     /* Remove margin from number input */
+     margin-left: 0;
+     margin-right: 0;
 }
 #splash-screen .settings input[type="radio"] {
     border-radius: 50%; /* Circles for radio buttons */
 }
+
+/* Specific styling for number input */
+#splash-screen .settings input[type="number"] {
+    width: 50px; /* Adjust width */
+    height: auto; /* Let height be determined by font/padding */
+    padding: 3px 5px; /* Add some padding */
+    font-family: 'Limelight', cursive; /* Match label font */
+    font-size: 0.9rem; /* Slightly smaller font size */
+    color: #ecdfbc; /* Match text color */
+    text-align: center;
+    appearance: textfield; /* Attempt to hide spinners (browser dependent) */
+    transform: scale(1); /* Reset scaling for number input */
+}
+/* Hide spinners in WebKit/Blink */
+#splash-screen .settings input[type="number"]::-webkit-outer-spin-button,
+#splash-screen .settings input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+/* Hide spinners in Firefox */
+#splash-screen .settings input[type="number"] {
+    -moz-appearance: textfield;
+}
+
 
 #splash-screen .settings input[type="checkbox"]:checked::before,
 #splash-screen .settings input[type="radio"]:checked::before {

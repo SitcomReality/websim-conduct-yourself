@@ -9,16 +9,24 @@ let roundStartTrack = '?';
 let gameInProgress = false;
 let roundStartTime = 0;
 let _shouldGenerateImages;
-let gameMode = 'infinite';
+// Removed gameMode, it's always 'quiz'
+let totalRounds = 10; // Default value, set on init
 let roundNumber = 0;
-let currentRoundDuration = config.INFINITE_TIMER_DURATION;
+let currentRoundDuration = config.QUIZ_INITIAL_TIMER; // Use initial quiz timer as default
 let autoPlowEnabled = false;
 let keanuBullockEnabled = false;
-let _isPreparingNextRound = false; 
+let _isPreparingNextRound = false;
 
-export function init(genImages, mode, autoPlow, keanu) {
+/**
+ * Initializes the game state.
+ * @param {boolean} genImages - Whether to generate images.
+ * @param {number} rounds - The total number of rounds for the quiz.
+ * @param {boolean} autoPlow - Whether auto-plow is enabled.
+ * @param {boolean} keanu - Whether Keanu Bullock mode is enabled.
+ */
+export function init(genImages, rounds, autoPlow, keanu) {
     _shouldGenerateImages = genImages;
-    gameMode = mode;
+    totalRounds = rounds; // Store the configured total rounds
     autoPlowEnabled = autoPlow;
     keanuBullockEnabled = keanu;
     activeTrack = '?';
@@ -28,9 +36,9 @@ export function init(genImages, mode, autoPlow, keanu) {
     roundNumber = 0;
     currentScenario = null;
     preparedScenario = null;
-    _isPreparingNextRound = false; 
-    currentRoundDuration = config.INFINITE_TIMER_DURATION;
-    console.log("Game State Initialized:", { gameMode, shouldGenerateImages: _shouldGenerateImages, autoPlowEnabled, keanuBullockEnabled });
+    _isPreparingNextRound = false;
+    currentRoundDuration = config.QUIZ_INITIAL_TIMER; // Reset to initial timer
+    console.log("Game State Initialized:", { totalRounds, shouldGenerateImages: _shouldGenerateImages, autoPlowEnabled, keanuBullockEnabled });
 }
 
 // --- Getters ---
@@ -41,12 +49,12 @@ export function getRoundStartTrack() { return roundStartTrack; }
 export function isGameInProgress() { return gameInProgress; }
 export function getRoundStartTime() { return roundStartTime; }
 export function shouldGenerateImages() { return _shouldGenerateImages; }
-export function getGameMode() { return gameMode; }
+export function getTotalRounds() { return totalRounds; } // Getter for total rounds
 export function getRoundNumber() { return roundNumber; }
 export function getCurrentRoundDuration() { return currentRoundDuration; }
 export function isAutoPlowEnabled() { return autoPlowEnabled; }
 export function isKeanuBullockEnabled() { return keanuBullockEnabled; }
-export function isPreparingNextRound() { return _isPreparingNextRound; } 
+export function isPreparingNextRound() { return _isPreparingNextRound; }
 
 // --- Setters ---
 export function setCurrentScenario(scenario) { currentScenario = scenario; }
@@ -56,7 +64,7 @@ export function setRoundStartTrack(track) { roundStartTrack = track; }
 export function setGameInProgress(status) { gameInProgress = status; }
 export function setRoundStartTime(time) { roundStartTime = time; }
 export function setCurrentRoundDuration(duration) { currentRoundDuration = duration; }
-export function setIsPreparingNextRound(status) { _isPreparingNextRound = status; } 
+export function setIsPreparingNextRound(status) { _isPreparingNextRound = status; }
 
 // --- Modifiers ---
 export function incrementRoundNumber() { roundNumber++; }

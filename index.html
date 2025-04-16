@@ -57,11 +57,12 @@
         <div class="settings">
              <fieldset class="mode-selection">
                  <legend>Game Mode:</legend>
-                 <label for="mode-infinite">
-                     <input type="radio" id="mode-infinite" name="game-mode" value="infinite" checked> Infinite
-                 </label>
                  <label for="mode-quiz">
-                     <input type="radio" id="mode-quiz" name="game-mode" value="quiz"> Quiz (30 Rounds)
+                     <input type="radio" id="mode-quiz" name="game-mode" value="quiz" checked> Quiz
+                 </label>
+                 <label for="quiz-length">
+                     Rounds:
+                     <input type="number" id="quiz-length" name="quiz-length" min="5" step="5" value="10">
                  </label>
              </fieldset>
              <label for="toggle-images-checkbox">
@@ -121,7 +122,7 @@
                 </div>
                 <div class="console-center">
                     <div id="timer">30</div>
-                    <div id="round-counter-display" class="hidden">Round: <span id="round-number">1</span>/<span id="total-rounds">30</span></div>
+                    <div id="round-counter-display" class="hidden">Round: <span id="round-number">1</span>/<span id="total-rounds">10</span></div>
                 </div>
                 <div id="caption-right" class="console-caption">
                     <span class="caption-text">Right Caption Area</span>

@@ -12,6 +12,7 @@ const startGameButton = document.getElementById('start-game-button');
 const toggleImagesCheckbox = document.getElementById('toggle-images-checkbox');
 const toggleAutoPlowCheckbox = document.getElementById('toggle-auto-plow-checkbox');
 const toggleKeanuCheckbox = document.getElementById('toggle-keanu-bullock-checkbox');
+const quizLengthInput = document.getElementById('quiz-length'); // Get the new input
 const pauseButton = document.getElementById('pause-button');
 const nextRoundButton = document.getElementById('next-round-button');
 const returnToMenuButton = document.getElementById('return-to-menu-button');
@@ -35,6 +36,7 @@ function showSplashScreen() {
     if (toggleImagesCheckbox) toggleImagesCheckbox.checked = true;
     if (toggleAutoPlowCheckbox) toggleAutoPlowCheckbox.checked = false;
     if (toggleKeanuCheckbox) toggleKeanuCheckbox.checked = false;
+    if (quizLengthInput) quizLengthInput.value = 10; // Reset quiz length to default
 }
 
 function startGame() {
@@ -44,20 +46,22 @@ function startGame() {
     const generateImages = toggleImagesCheckbox.checked;
     const autoPlowEnabled = toggleAutoPlowCheckbox.checked;
     const keanuBullockEnabled = toggleKeanuCheckbox.checked;
-    // Read selected game mode
-    const selectedModeInput = document.querySelector('input[name="game-mode"]:checked');
-    const gameMode = selectedModeInput ? selectedModeInput.value : 'infinite'; // Default to infinite
+    // Read selected game mode (always quiz now)
+    const gameMode = 'quiz';
+    // Read quiz length
+    const totalRounds = parseInt(quizLengthInput.value) || 10; // Default to 10 if invalid
 
     console.log(`Image Generation Enabled: ${generateImages}`);
     console.log(`Auto-Plow Enabled: ${autoPlowEnabled}`);
     console.log(`Keanu Bullock Mode Enabled: ${keanuBullockEnabled}`);
     console.log(`Selected Game Mode: ${gameMode}`);
+    console.log(`Selected Quiz Length: ${totalRounds}`);
 
     gameContainer.classList.remove('hidden');
     pauseButton.classList.remove('hidden'); // Show pause button
 
-    // Initialize and start the game via the RoundManager, passing the mode and settings
-    RoundManager.startGame(generateImages, gameMode, autoPlowEnabled, keanuBullockEnabled);
+    // Initialize and start the game via the RoundManager, passing totalRounds instead of mode
+    RoundManager.startGame(generateImages, totalRounds, autoPlowEnabled, keanuBullockEnabled);
 }
 
 function togglePause() {
