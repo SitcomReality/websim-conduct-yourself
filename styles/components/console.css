@@ -112,6 +112,7 @@
     display: inline-block; /* Needed for overflow/ellipsis to work reliably */
     max-width: 100%; /* Prevent text from pushing arrows out */
   font-family: 'Bricolage Grotesque', sans-serif;
+  text-transform: capitalize;
 }
 
 #caption-left {
