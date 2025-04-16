@@ -144,4 +144,30 @@
     right: 5px; /* Position right arrow on the right edge */
 }
 
-/* Other console element styles can be added here later */
+.choice-result {
+    position: absolute;
+    border-style: dashed;
+    border-width: 2px;
+    border-radius: 5px;
+    transform: rotate(37deg);
+    background-color: #000000;
+    padding: 3px 7px;
+    letter-spacing: 2px;
+    z-index: 20;
+}
+
+.choice-result.left {left: 2%;}
+
+.choice-result.sacrificed {
+    border-color: red;
+    color: #ff0000;
+}
+
+.choice-result.right {
+    right: 2%;
+}
+
+.choice-result.saved {
+    border-color: cyan;
+    color: cyan;
+}
