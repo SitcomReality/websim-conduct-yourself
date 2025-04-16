@@ -2,33 +2,51 @@
 /* Styles related to the console/control elements within the main view */
 
 #timer {
-    font-size: 1.8rem;
-    font-weight: bold;
-    color: #ff4d4d;
-    background-color: #000;
-    border-radius: 5px;
-    border: 1px solid #555;
-    transition: color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+    font-family: 'Rye', serif; /* Match heading font */
+    font-size: 1.9rem; /* Slightly larger */
+    font-weight: normal; /* Rye doesn't need bold */
+    color: #b9732e; /* Light Orange text (from interior palette) */
+    background-color: #1e140c; /* Black background (from interior palette) */
+    border-radius: 4px; /* Slightly less rounded */
+    border: 2px solid #86481a; /* Brown-orange border (from interior palette) */
+    box-shadow: inset 0 0 5px rgba(0,0,0,0.5), 0 2px 3px rgba(0,0,0,0.4); /* Inner/outer shadow for depth */
+    transition: color 0.2s ease, transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
     z-index: 13;
     position: absolute;
-    top: 488px; 
+    top: 488px;
     left: 46%;
     right: 46%;
     transform: matrix3d(1, 0, 0, 0, 0, 1, 0, -0.005, 0, 0, 1, 0, 0, 0, 0, 1);
     text-align: center;
-    padding: 6px 10px 3px;
+    padding: 5px 10px 2px; /* Adjusted padding for Rye font baseline */
 }
 
 /* Style for timer when time is low */
 #timer.low-time {
-    color: #ff0000;
+    color: #ecdfbc; /* Pale yellow (from background palette) - more alert */
     transform: matrix3d(1, 0, 0, 0, 0, 1, 0, -0.005, 0, 0, 1, 0, 0, 0, 0, 1) scale(1.1);
+    animation: pulse-red 1s infinite alternate; /* Add subtle pulse */
 }
 
 /* Style for timer when paused */
 #timer.paused {
-    color: #aaa;
-    background-color: #333;
+    color: #9e9173; /* Dull brown (from background palette) */
+    background-color: #3f220f; /* Dark brown (from interior palette) */
+    border-color: #5f533d; /* Dull darker brown */
+    box-shadow: inset 0 0 4px rgba(0,0,0,0.6);
+    animation: none; /* Stop pulsing when paused */
+}
+
+/* Keyframe for pulsing effect */
+@keyframes pulse-red {
+    from {
+        text-shadow: 0 0 3px #b9732e, 0 0 5px #ecdfbc, 0 0 7px #ff0000;
+        box-shadow: inset 0 0 5px rgba(0,0,0,0.5), 0 2px 3px rgba(0,0,0,0.4), 0 0 8px rgba(255, 0, 0, 0.5);
+    }
+    to {
+        text-shadow: 0 0 5px #b9732e, 0 0 8px #ecdfbc, 0 0 12px #ff0000;
+        box-shadow: inset 0 0 7px rgba(0,0,0,0.6), 0 2px 4px rgba(0,0,0,0.5), 0 0 15px rgba(255, 0, 0, 0.7);
+    }
 }
 
 /* Other console element styles can be added here later */
