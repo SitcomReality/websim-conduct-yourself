@@ -39,7 +39,7 @@
 }
 
 #splash-screen .settings {
-    margin-bottom: 35px; /* Space between settings and button */
+    margin-bottom: 25px; /* Reduced Space between settings and button */
     /* Darker, slightly transparent background */
     background-color: rgba(30, 20, 12, 0.6); /* Darkest brown, semi-transparent */
     padding: 20px 30px; /* Increased padding */

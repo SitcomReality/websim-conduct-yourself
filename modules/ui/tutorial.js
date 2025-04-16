@@ -4,8 +4,6 @@ import * as ViewManager from './view_manager.js';
 import * as GameState from '../game_logic/game_state.js';
 import * as RoundManager from '../game_logic/round_manager.js'; 
 
-const TUTORIAL_STORAGE_KEY = 'conductYourselfTutorialCompleted';
-
 let tutorialOverlay = null;
 let tutorialBox = null;
 let tutorialTitle = null;
@@ -78,31 +76,23 @@ export function init() {
     console.log("Tutorial module initialized.");
 }
 
-export function isCompleted() {
-    return localStorage.getItem(TUTORIAL_STORAGE_KEY) === 'true';
-}
-
-export function markAsCompleted() {
-    localStorage.setItem(TUTORIAL_STORAGE_KEY, 'true');
-}
-
 export function isActive() {
     return tutorialOverlay && !tutorialOverlay.classList.contains('hidden');
 }
 
 /**
  * Shows the tutorial overlay.
- * @param {Object} gameSettings - Game settings needed to start the game after the tutorial.
+ * @param {Object} gameSettings - Game settings needed to start the game after the tutorial is skipped/finished.
  */
 export function show(gameSettings) {
     if (!tutorialOverlay) {
-        console.error("Tutorial: Cannot show, overlay element not found. Starting game directly.");
-        // Don't call startGameAfterTutorial here on init failure
-        // RoundManager.startGame will be called by main.js if tutorial fails to show
+        console.error("Tutorial: Cannot show, overlay element not found.");
+        // Decide how to handle this - maybe just log and do nothing?
+        // The user clicked a button specifically to show it, so erroring is probably best.
         return;
     }
     console.log("Tutorial: Showing...");
-    gameSettingsForStart = gameSettings; // Store settings
+    gameSettingsForStart = gameSettings; // Store settings for potential game start
     tutorialWasShown = true; // Mark that the tutorial was intentionally shown
     currentStep = 0;
     updateStepContent();
@@ -121,13 +111,13 @@ export function hide(triggeredByUser = false) {
     tutorialOverlay.classList.add('hidden');
     removeHighlight();
 
-    // Only mark as completed and start the game if the tutorial was
-    // actually shown and hidden by user action (Skip/Finish) or by finishing the last step.
+    // Only start the game if the tutorial was actually shown and
+    // hidden by user action (Skip/Finish from within the tutorial).
+    // We don't mark as completed anymore.
     if (tutorialWasShown && triggeredByUser) {
-        markAsCompleted(); // Mark only if user explicitly skipped/finished
         startGameAfterTutorial();
     } else if (!triggeredByUser) {
-        console.log("Tutorial: Hide called programmatically, not marking as complete or starting game.");
+        console.log("Tutorial: Hide called programmatically, not starting game.");
         // If hide is called programmatically (like potentially on reset), ensure game doesn't start prematurely
         if (gameSettingsForStart) {
             console.warn("Tutorial: Hide called programmatically but game settings were present. Clearing settings to prevent accidental start.");
@@ -141,6 +131,10 @@ function startGameAfterTutorial() {
     // Check if settings were stored (should only happen if `show` was called)
     if (gameSettingsForStart) {
         console.log("Tutorial: Finished or skipped, proceeding to start game with settings:", gameSettingsForStart);
+        // Hide splash screen explicitly before starting game
+        const splash = document.getElementById('splash-screen');
+        if(splash) splash.classList.add('hidden');
+
         RoundManager.startGame(
             gameSettingsForStart.generateImages,
             gameSettingsForStart.totalRounds,
@@ -149,7 +143,6 @@ function startGameAfterTutorial() {
         );
         gameSettingsForStart = null; // Clear settings after use
     } else {
-        // This case should ideally not happen if hide() logic is correct
         console.warn("Tutorial: Tried to start game after tutorial, but no game settings were stored.");
     }
 }
@@ -195,13 +188,31 @@ function addHighlight(selector) {
         const elements = document.querySelectorAll(selector);
         if (elements.length > 0) {
             elements.forEach(el => {
-                // Check if the game container is hidden before adding highlight
+                // Temporarily show the game container if highlighting elements within it
                 const gameContainer = document.getElementById('game-container');
+                let gameContainerWasHidden = false;
                 if (gameContainer && gameContainer.classList.contains('hidden') && el.closest('#game-container')) {
-                    // Don't highlight elements inside the hidden game container during tutorial steps before it's shown
-                } else {
-                    el.classList.add('tutorial-highlight');
+                     console.log("Tutorial: Temporarily showing game container for highlight.");
+                     gameContainer.style.visibility = 'hidden'; // Keep layout, hide content
+                     gameContainer.style.opacity = '0'; // Prevent seeing it flicker
+                     gameContainer.classList.remove('hidden');
+                     gameContainerWasHidden = true;
+                     // Force reflow to apply the change
+                     void gameContainer.offsetWidth;
                 }
+
+                el.classList.add('tutorial-highlight');
+
+                 // Restore visibility if it was changed
+                 if (gameContainerWasHidden && gameContainer) {
+                     // Use setTimeout to hide it again slightly after the browser has rendered the highlight
+                     setTimeout(() => {
+                        console.log("Tutorial: Re-hiding game container after highlight.");
+                        gameContainer.classList.add('hidden');
+                        gameContainer.style.visibility = ''; // Reset visibility
+                        gameContainer.style.opacity = ''; // Reset opacity
+                    }, 50); // Short delay
+                 }
             });
             highlightedElement = elements.length === 1 ? elements[0] : Array.from(elements);
 
@@ -216,6 +227,17 @@ function addHighlight(selector) {
 }
 
 function removeHighlight() {
+    // Ensure game container is hidden again if it was temporarily shown
+    // (This might be redundant with the setTimeout in addHighlight, but good as a fallback)
+    const gameContainer = document.getElementById('game-container');
+    if (gameContainer && !gameContainer.classList.contains('hidden') && document.getElementById('splash-screen') && !document.getElementById('splash-screen').classList.contains('hidden')) {
+         // If game container is visible AND splash screen is visible, it means tutorial probably showed it. Hide it.
+         console.log("Tutorial: Ensuring game container is hidden after highlight removal.");
+         gameContainer.classList.add('hidden');
+         gameContainer.style.visibility = '';
+         gameContainer.style.opacity = '';
+    }
+
     if (highlightedElement) {
         if (Array.isArray(highlightedElement)) {
             highlightedElement.forEach(el => el.classList.remove('tutorial-highlight'));
