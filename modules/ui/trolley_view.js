@@ -23,19 +23,25 @@ export function init() {
  * @param {string} track - The currently active track ('A' or 'B').
  */
 export function setVisualState(track) {
-    if (!trolleyInterior || !windshield) {
-        console.error("TrolleyView setVisualState: Missing elements!");
-        return;
+    if (!trolleyInterior || !windshield) return;
+
+    console.log(`[TrolleyView] Setting visual state for track: ${track}. Element found: ${!!trolleyInterior}`); // Debug log
+    if (trolleyInterior) {
+        console.log(`[TrolleyView] BEFORE change - classList: ${trolleyInterior.classList}`); // Debug log
     }
-    // console.log(`TrolleyView: Setting visual state for track: ${track}`); // Debug Log Added
 
     // Flip trolley interior based on track
     if (track === 'B') {
-        // console.log("TrolleyView: Adding 'flipped' class."); // Debug Log Added
         trolleyInterior.classList.add('flipped');
+        console.log(`[TrolleyView] Attempted to ADD .flipped`); // Debug log
     } else {
-        // console.log("TrolleyView: Removing 'flipped' class."); // Debug Log Added
         trolleyInterior.classList.remove('flipped');
+         console.log(`[TrolleyView] Attempted to REMOVE .flipped`); // Debug log
+    }
+
+    if (trolleyInterior) {
+        // Log the classList again *immediately* after the operation
+        console.log(`[TrolleyView] AFTER change - classList: ${trolleyInterior.classList}`); // Debug log
     }
 
     // Set windshield class based on track
