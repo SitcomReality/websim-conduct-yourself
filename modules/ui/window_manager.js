@@ -163,7 +163,8 @@ export function updateViews(scenario, generateImages, gameInProgress, scenarioId
 
     // --- Track A ---
     if (trackAData) {
-        NextStopSign.updateSign('left', `Track A: ${trackAData.description_prompt}`);
+        // Update NextStopSign without the prefix
+        NextStopSign.updateSign('left', trackAData.description_prompt);
         const originalPromptA = trackAData.description_prompt;
 
         if (viewGenerateImages && originalPromptA) {
@@ -206,7 +207,8 @@ export function updateViews(scenario, generateImages, gameInProgress, scenarioId
 
     // --- Track B ---
     if (trackBData) {
-        NextStopSign.updateSign('right', `Track B: ${trackBData.description_prompt}`);
+         // Update NextStopSign without the prefix
+        NextStopSign.updateSign('right', trackBData.description_prompt);
         const originalPromptB = trackBData.description_prompt;
 
         if (viewGenerateImages && originalPromptB) {

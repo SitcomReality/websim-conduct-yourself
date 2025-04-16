@@ -34,7 +34,7 @@ export function init() {
 /**
  * Updates the text content and starts the scrolling animation for a specific sign.
  * @param {'left' | 'right'} side - Which sign to update.
- * @param {string} text - The text to display.
+ * @param {string} text - The text to display (should NOT include "Track A:" or "Track B:").
  */
 export function updateSign(side, text) {
     const textElement = (side === 'left') ? textLeft : textRight;
@@ -47,9 +47,9 @@ export function updateSign(side, text) {
     textElement.style.animationDuration = '';
     textElement.style.animationName = 'none';
 
-    // Update text content
+    // Update text content - Remove the Track prefix logic here
     const padding = " \u00A0 \u00A0 \u00A0 ";
-    textElement.textContent = text + padding;
+    textElement.textContent = text + padding; // Use the provided text directly
 
     requestAnimationFrame(() => {
         void textElement.offsetWidth;
