@@ -1,6 +1,6 @@
 // Manages the particle explosion effect.
 
-const SPRITESHEET_URL = '/trolleyparts_spritesheet.png';
+const SPRITESHEET_URL = '../../trolleyparts_spritesheet.png';
 const SPRITE_SHEET_WIDTH_PX = 640;
 const SPRITE_SHEET_HEIGHT_PX = 256;
 const SPRITE_COLS = 5;
